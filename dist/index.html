@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>MANNEQUIN — Combo Lab</title>
+<style>
+  :root { color-scheme: dark; }
+  html, body {
+    margin: 0; height: 100%; overflow: hidden;
+    background:
+      radial-gradient(120% 80% at 50% 0%, #12181f 0%, #08090b 55%, #05060700 100%),
+      #050607;
+  }
+  #wrap {
+    position: fixed; inset: 0;
+    display: grid; place-items: center;
+  }
+  canvas {
+    display: block;
+    background: #000;
+    border-radius: 4px;
+    box-shadow:
+      0 0 0 1px #1d2329,
+      0 0 0 6px rgba(255,255,255,0.02),
+      0 30px 90px rgba(0,0,0,.75);
+    touch-action: none;
+  }
+  #boot {
+    position: fixed; inset: 0; display: grid; place-items: center;
+    color: #cfd6dc; font: 12px/1.6 monospace; letter-spacing: .18em;
+    background: #08090a; transition: opacity .25s ease;
+  }
+  #boot.hide { opacity: 0; pointer-events: none; }
+
+  /* On-screen controls. They exist only on a phone or tablet, and only take
+     touches on the buttons, so every other tap still reaches the canvas. */
+  #touch { position: fixed; inset: 0; z-index: 20; display: none; pointer-events: none; }
+  body.touch-on #touch { display: block; }
+  #touch .cluster {
+    position: absolute; display: none; gap: 7px; pointer-events: auto;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  }
+  #touch.playing .cluster { display: grid; }
+  #touch .dpad {
+    left: calc(8px + env(safe-area-inset-left, 0px));
+    grid-template-columns: repeat(3, min(15vw, 56px));
+    grid-template-rows: repeat(3, min(13vw, 48px));
+  }
+  #touch .dpad .up { grid-area: 1 / 2; }
+  #touch .dpad .left { grid-area: 2 / 1; }
+  #touch .dpad .right { grid-area: 2 / 3; }
+  #touch .dpad .down { grid-area: 3 / 2; }
+  #touch .acts {
+    right: calc(8px + env(safe-area-inset-right, 0px));
+    grid-template-columns: repeat(3, min(16vw, 62px));
+    grid-template-rows: repeat(2, min(11vw, 44px));
+  }
+  #touch .acts .s { grid-area: 1 / 1; }
+  #touch .acts .p { grid-area: 1 / 2; }
+  #touch .acts .d { grid-area: 1 / 3; }
+  #touch .acts .l { grid-area: 2 / 1; }
+  #touch .acts .m { grid-area: 2 / 2; }
+  #touch .acts .h { grid-area: 2 / 3; }
+  #touch .btn {
+    font: 700 10px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+    letter-spacing: .06em; color: #d8ecf1; padding: 0;
+    background: rgba(8, 14, 18, 0.58);
+    border: 1px solid rgba(150, 200, 215, 0.38); border-radius: 10px;
+    touch-action: none; user-select: none; -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #touch .btn.on {
+    background: rgba(47, 214, 230, 0.45);
+    border-color: #74e8f4; color: #04161b;
+  }
+  #touch .btn.menu {
+    position: absolute; display: none; pointer-events: auto;
+    top: calc(8px + env(safe-area-inset-top, 0px));
+    right: calc(8px + env(safe-area-inset-right, 0px));
+    width: 58px; height: 32px; font-size: 9px;
+  }
+  #touch.fighting .btn.menu { display: block; }
+  @media (orientation: landscape) {
+    #touch .dpad {
+      grid-template-columns: repeat(3, 46px);
+      grid-template-rows: repeat(3, 36px);
+    }
+    #touch .acts {
+      grid-template-columns: repeat(3, 52px);
+      grid-template-rows: repeat(2, 32px);
+    }
+    #touch .btn { font-size: 9px; }
+  }
+</style>
+</head>
+<body>
+  <div id="wrap"><canvas id="game" width="1920" height="1080"></canvas></div>
+  <div id="boot">LOADING…</div>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

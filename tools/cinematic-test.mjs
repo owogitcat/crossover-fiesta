@@ -1,0 +1,160 @@
+// Headless test for the shot-timeline player.
+// Run: node tools/cinematic-test.mjs
+//
+// It plays every registered shot file with stub fighters and a stub renderer,
+// then checks the total damage, the final state, and the camera on every frame.
+
+import { REIMU_SP3 } from '../src/cinematics/reimu-sp3.js';
+import { MARISA_SP3 } from '../src/cinematics/marisa-sp3.js';
+import { ShotPlayer } from '../src/cinematic/player.js';
+import { validateShot } from '../src/cinematic/schema.js';
+import { STAGE_W, WALL, TUNE } from '../src/config.js';
+
+const DATA = [REIMU_SP3, MARISA_SP3];
+
+let failed = 0;
+function check(name, ok, detail) {
+  if (ok) console.log('PASS  ' + name);
+  else {
+    failed++;
+    console.log('FAIL  ' + name + (detail ? '  ->  ' + detail : ''));
+  }
+}
+
+const noop = () => {};
+const vfx = new Proxy({}, { get: () => noop });
+const sfx = { hitSound: noop, special: noop, voice: noop };
+
+function makeGame() {
+  const game = {
+    camera: {
+      x: 640,
+      y: 0,
+      yOffset: 0,
+      zoom: 1.1,
+      free: false,
+      shakeAmp: 0,
+      shakeTimer: 0,
+      shake() {
+        this.lastShake = 0;
+      },
+    },
+    vfx,
+    hitTotal: 0,
+    registerHit(attacker, defender, dmg) {
+      this.hitTotal += dmg;
+    },
+    hud: { clearSubtitle: noop },
+    setBanner: noop,
+  };
+  return game;
+}
+
+function fighter(side, x, facing, charId) {
+  return {
+    side,
+    x,
+    y: 0,
+    facing,
+    health: 1000,
+    state: 'idle',
+    stateFrame: 0,
+    stun: 0,
+    flash: 0,
+    vx: 0,
+    vy: 0,
+    inputEnabled: true,
+    animOverride: null,
+    move: null,
+    grounded: true,
+    char: { id: charId, cinematicScale: 1 },
+    setAnim(name, frame) {
+      this.anim = name;
+      this.animFrame = frame;
+    },
+    knockOut() {
+      this.state = 'ko';
+    },
+  };
+}
+
+function run(data) {
+  const tag = data.id;
+
+  // 1. The data must pass its own schema.
+  const v = validateShot(data);
+  check(`${tag}: schema validates`, v.ok, v.errors.join('; '));
+  check(`${tag}: the hit list adds up to ${data.damage}`, v.total === data.damage, 'total ' + v.total);
+  check(
+    `${tag}: level 3 costs 3 bars`,
+    data.cost === 3 && TUNE.superCost[data.level] === 300,
+    'cost ' + data.cost
+  );
+
+  // 2. Play every frame.
+  const game = makeGame();
+  const a = fighter('p1', data.staging.attacker.x, 1, data.character);
+  const d = fighter('p2', data.staging.defender.x, -1, data.character === 'reimu' ? 'marisa' : 'reimu');
+  const p = new ShotPlayer(game, a, d, data, { sfx });
+
+  let breaches = 0;
+  let firstBreach = '';
+  const shotsSeen = new Set();
+  for (let f = 1; f <= p.frames; f++) {
+    p.update(f);
+    const shot = p.shotAt(f - 1);
+    shotsSeen.add(shot.id);
+    const r = shot.camera.range || data.cameraLimits;
+    const cam = game.camera;
+    const badX = cam.x < r.x[0] - 1e-6 || cam.x > r.x[1] + 1e-6;
+    const badY = cam.yOffset < r.y[0] - 1e-6 || cam.yOffset > r.y[1] + 1e-6;
+    const badZ = cam.zoom < r.zoom[0] - 1e-6 || cam.zoom > r.zoom[1] + 1e-6;
+    const badGlobal =
+      cam.x < 0 || cam.x > STAGE_W || cam.yOffset < -80 || cam.yOffset > 400 || cam.zoom < 0.9 || cam.zoom > 8;
+    if (badX || badY || badZ || badGlobal) {
+      breaches++;
+      if (!firstBreach) {
+        firstBreach = `frame ${f} shot ${shot.id} x ${cam.x.toFixed(1)} y ${cam.yOffset.toFixed(1)} z ${cam.zoom.toFixed(2)}`;
+      }
+    }
+  }
+  check(`${tag}: no frame leaves the camera range`, breaches === 0, `${breaches} frames, first ${firstBreach}`);
+  check(`${tag}: every shot plays`, shotsSeen.size === data.shots.length, [...shotsSeen].join(', '));
+
+  // 3. Damage.
+  const expected = data.hits.reduce((n, h) => n + h.dmg, 0);
+  check(`${tag}: damage is ${data.damage}`, p.damage === data.damage, 'player ' + p.damage);
+  check(`${tag}: the foe lost exactly ${expected}`, d.health === 1000 - expected, 'health ' + d.health);
+  check(`${tag}: the hits reached the hit counter`, game.hitTotal === expected, 'registerHit ' + game.hitTotal);
+  check(`${tag}: every hit landed once`, p.hits === data.hits.length, 'hits ' + p.hits);
+  check(`${tag}: the attacker took no damage`, a.health === 1000, 'health ' + a.health);
+
+  // 4. Final state.
+  const end = p.endState();
+  check(
+    `${tag}: the foe ends in a knockdown`,
+    d.state === 'knockdown' && end.defender.state === 'knockdown',
+    d.state
+  );
+  check(`${tag}: the knockdown has stun`, d.stun === TUNE.knockdownStun, 'stun ' + d.stun);
+  check(`${tag}: the attacker ends idle`, end.attacker.state === 'idle', end.attacker.state);
+  check(
+    `${tag}: both end grounded inside the walls`,
+    end.attacker.y === 0 &&
+      end.defender.y === 0 &&
+      end.attacker.x >= WALL + 30 &&
+      end.attacker.x <= STAGE_W - WALL - 30 &&
+      end.defender.x >= WALL + 30 &&
+      end.defender.x <= STAGE_W - WALL - 30,
+    `${end.attacker.x} / ${end.defender.x}`
+  );
+
+  // 5. The knockdown must fall on the last hit.
+  const last = data.hits[data.hits.length - 1];
+  check(`${tag}: the last hit is the big one`, last.big === true, 'at ' + last.at);
+}
+
+for (const data of DATA) run(data);
+
+console.log(failed ? `\n${failed} check(s) failed` : '\nall checks passed');
+process.exit(failed ? 1 : 0);

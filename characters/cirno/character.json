@@ -1,0 +1,1324 @@
+{
+  "id": "cirno",
+  "name": "CIRNO",
+  "tag": "STRONGEST ICE FAIRY",
+  "arcade": { "rank": 1, "stage": "bamboo" },
+  "style": "RUSHDOWN / FROSTBITE",
+  "signature": "ICE SHARD SLOWS THE FOE. THEN THE RUSH FREEZES THEM.",
+  "healthScale": 0.78,
+  "cinematicScale": 0.85,
+  "stats": {
+    "walk": 1.12,
+    "dash": 1.15,
+    "jump": 1.05,
+    "airDash": 1
+  },
+  "supers": "moves",
+  "airSpecial": "623SA",
+  "glide": {
+    "fallSpeed": 1.15,
+    "frames": 42,
+    "drift": 1.6
+  },
+  "headJump": {
+    "bounce": 8.4,
+    "dmg": 10,
+    "width": 24,
+    "cooldown": 26
+  },
+  "sprite": {
+    "type": "gif",
+    "scale": 0.29,
+    "flip": true,
+    "portrait": [
+      43,
+      12,
+      150,
+      150
+    ],
+    "sources": {
+      "idle": {
+        "src": "cirnoidle.gif",
+        "pivot": [
+          118,
+          324
+        ],
+        "fps": 10
+      },
+      "walk": {
+        "src": "cirnowalkfwd.gif",
+        "pivot": [
+          78,
+          312
+        ],
+        "fps": 10
+      },
+      "walkback": {
+        "src": "cirnowalkback.gif",
+        "pivot": [
+          178,
+          312
+        ],
+        "fps": 10
+      },
+      "crouch": {
+        "src": "cirnocrouch.gif",
+        "pivot": [
+          116,
+          304
+        ],
+        "fps": 30
+      },
+      "block": {
+        "src": "cirnocrouch.gif",
+        "pivot": [
+          116,
+          304
+        ],
+        "fps": 30
+      },
+      "crouchblock": {
+        "src": "cirnocrouch.gif",
+        "pivot": [
+          116,
+          304
+        ],
+        "fps": 30
+      },
+      "dash": {
+        "src": "cirnodash.gif",
+        "pivot": [
+          112,
+          244
+        ],
+        "fps": 16
+      },
+      "dashback": {
+        "src": "cirnodash.gif",
+        "pivot": [
+          112,
+          244
+        ],
+        "fps": 16
+      },
+      "jump": {
+        "src": "cirnojump.gif",
+        "pivot": [
+          118,
+          300
+        ],
+        "fps": 10
+      },
+      "fall": {
+        "src": "cirnojump.gif",
+        "pivot": [
+          118,
+          300
+        ],
+        "fps": 10
+      },
+      "hit": {
+        "src": "cirnopain.gif",
+        "pivot": [
+          180,
+          292
+        ],
+        "fps": 12,
+        "once": true
+      },
+      "launch": {
+        "src": "cirnoknocked.gif",
+        "pivot": [
+          92,
+          268
+        ],
+        "fps": 18,
+        "once": true
+      },
+      "knockdown": {
+        "src": "cirnoknocked.gif",
+        "pivot": [
+          92,
+          268
+        ],
+        "fps": 24
+      },
+      "getup": {
+        "src": "cirnoknocked.gif",
+        "pivot": [
+          92,
+          268
+        ],
+        "fps": 20,
+        "once": true
+      },
+      "ko": {
+        "src": "cirnodead.gif",
+        "pivot": [
+          210,
+          152
+        ],
+        "fps": 24
+      },
+      "intro": {
+        "src": "cirnodance.gif",
+        "pivot": [
+          106,
+          320
+        ],
+        "fps": 14,
+        "once": true
+      },
+      "win": {
+        "src": "cirnodance.gif",
+        "pivot": [
+          106,
+          320
+        ],
+        "fps": 14,
+        "once": true
+      },
+      "5L": {
+        "src": "cirnolight.gif",
+        "pivot": [
+          122,
+          308
+        ],
+        "fps": 30
+      },
+      "2L": {
+        "src": "cirnolight.gif",
+        "pivot": [
+          122,
+          308
+        ],
+        "fps": 30
+      },
+      "jL": {
+        "src": "cirnolight.gif",
+        "pivot": [
+          122,
+          308
+        ],
+        "fps": 30
+      },
+      "5M": {
+        "src": "cirnokicky.gif",
+        "pivot": [
+          128,
+          300
+        ],
+        "fps": 22
+      },
+      "2M": {
+        "src": "cirnokicky.gif",
+        "pivot": [
+          128,
+          300
+        ],
+        "fps": 22
+      },
+      "5H": {
+        "src": "cirnoheavy.gif",
+        "pivot": [
+          106,
+          320
+        ],
+        "fps": 20
+      },
+      "2H": {
+        "src": "cirnoheavy.gif",
+        "pivot": [
+          106,
+          320
+        ],
+        "fps": 20
+      },
+      "jM": {
+        "src": "cirnoairspin.gif",
+        "pivot": [
+          266,
+          268
+        ],
+        "fps": 22
+      },
+      "jH": {
+        "src": "cirnoheavy.gif",
+        "pivot": [
+          106,
+          320
+        ],
+        "fps": 20
+      },
+      "jS": {
+        "src": "cirnoicehammer.gif",
+        "pivot": [
+          96,
+          328
+        ],
+        "fps": 18
+      },
+      "236S": {
+        "src": "cirnoiceshard.gif",
+        "pivot": [
+          160,
+          292
+        ],
+        "fps": 18
+      },
+      "623S": {
+        "src": "cirnosnowman.gif",
+        "pivot": [
+          106,
+          320
+        ],
+        "fps": 16
+      },
+      "623SA": {
+        "src": "cirnosnowman.gif",
+        "pivot": [
+          106,
+          320
+        ],
+        "fps": 16
+      },
+      "214S": {
+        "src": "cirnospinattack.gif",
+        "pivot": [
+          188,
+          324
+        ],
+        "fps": 22
+      },
+      "412S": {
+        "src": "cirnoclaymorestart.gif",
+        "pivot": [
+          132,
+          328
+        ],
+        "fps": 18
+      },
+      "SP1": {
+        "src": "cirnoiceshard.gif",
+        "pivot": [
+          160,
+          292
+        ],
+        "fps": 18
+      },
+      "SP2": {
+        "src": "cirnoicehammer.gif",
+        "pivot": [
+          96,
+          328
+        ],
+        "fps": 16
+      },
+      "SP3": {
+        "src": "cirnomegahammer.gif",
+        "pivot": [
+          184,
+          292
+        ],
+        "fps": 16
+      },
+      "VANISH": {
+        "src": "cirnodash.gif",
+        "pivot": [
+          112,
+          244
+        ],
+        "fps": 16
+      },
+      "BURST": {
+        "src": "cirnospinattack.gif",
+        "pivot": [
+          188,
+          324
+        ],
+        "fps": 22
+      }
+    }
+  },
+  "palette": {
+    "body": "#f2fbff",
+    "shade": "#cfe9f7",
+    "edge": "#2b5b74",
+    "joint": "#eaf6ff",
+    "dark": "#9fc6d8",
+    "accent": "#7fd8ff",
+    "ghost": "#bfefff"
+  },
+  "theme": {
+    "backdrop": "frost",
+    "motif": "ice",
+    "glow": "#bfefff",
+    "cinematic": "freeze",
+    "freezeKO": true,
+    "iceVfx": true,
+    "superTag": "PERFECT FREEZE",
+    "l3": {
+      "lines": [
+        {
+          "at": 30,
+          "text": "FREEZE. NOW STAY STILL."
+        },
+        {
+          "at": 150,
+          "text": "I AM THE STRONGEST!"
+        },
+        {
+          "at": 232,
+          "text": "AND THAT IS THAT."
+        }
+      ],
+      "beats": [
+        {
+          "at": 6,
+          "anim": "SP3",
+          "frame": 0,
+          "hold": 30
+        },
+        {
+          "at": 46,
+          "anim": "214S",
+          "frame": 6,
+          "hold": 34
+        },
+        {
+          "at": 100,
+          "anim": "5H",
+          "frame": 3,
+          "hold": 30
+        }
+      ]
+    }
+  },
+  "sound": {
+    "iceCast": "cirno/ice_cast.wav",
+    "iceShard": "cirno/ice_shard.wav",
+    "iceSlam": "cirno/ice_slam.wav",
+    "iceSpin": "cirno/ice_spin.wav",
+    "iceGrab": "cirno/ice_grab.wav",
+    "iceRain": "cirno/ice_rain.wav",
+    "iceHammer": "cirno/ice_hammer.wav",
+    "iceUltimate": "cirno/ice_ultimate.wav",
+    "freezeCrack": "cirno/freeze_crack.wav"
+  },
+  "intro": {
+    "entrance": "peek",
+    "p1": [
+      "I AM THE STRONGEST!",
+      "YOU CAN CONCEDE NOW. SAVES TIME."
+    ],
+    "p2": [
+      "A RIVAL? FOR ME? HOW NICE.",
+      "I WILL EVEN GO EASY. FOR ONE SECOND."
+    ],
+    "win": [
+      "NINE. THAT IS MY SCORE.",
+      "THE STRONGEST WINS. AGAIN."
+    ]
+  },
+  "statuses": [
+    {
+      "id": "chill",
+      "name": "CHILL",
+      "color": "#bfefff",
+      "max": 3,
+      "duration": 300,
+      "onFull": {
+        "effect": "freeze",
+        "frames": 36,
+        "immune": 180,
+        "breakOnHit": true
+      }
+    }
+  ],
+  "tutorial": {
+    "outro": "PERFECT! THAT IS HOW THE STRONGEST FIGHTS! WRITE IT DOWN!",
+    "lessons": [
+      {
+        "title": "ICE SHARD",
+        "say": "PRESS U! A SHARD! IT FLIES STRAIGHT. LIKE ME!",
+        "prompt": "PRESS U",
+        "goals": [["use:236S", "FIRE AN ICE SHARD"]]
+      },
+      {
+        "title": "SNOWMAN KICK",
+        "say": "FORWARD AND U! SNOWMAN! KICK! SHARDS EVERYWHERE! GREAT, RIGHT?",
+        "prompt": "FORWARD + U",
+        "goals": [["use:623S", "KICK THE SNOWMAN"]]
+      },
+      {
+        "title": "ICE SWORD SPIN",
+        "say": "DOWN AND U! SPIN THE SWORD! THREE HITS! COUNT THEM!",
+        "prompt": "DOWN + U",
+        "goals": [["use:214S", "SPIN THE ICE SWORD"]]
+      },
+      {
+        "title": "CLAYMORE SLAM",
+        "say": "BACK AND U! GRAB THEM! SLAM! THEY CANNOT EVEN BLOCK IT!",
+        "prompt": "BACK + U",
+        "goals": [["use:412S", "SLAM THEM WITH THE CLAYMORE"]]
+      },
+      {
+        "title": "ICICLE RAIN",
+        "say": "I THEN J! ICICLES FROM THE SKY! NOT FAIR? I AM THE STRONGEST!",
+        "prompt": "I THEN J",
+        "goals": [["use:SP1", "USE YOUR LEVEL 1 SUPER"]]
+      },
+      {
+        "title": "ICE HAMMER",
+        "say": "I THEN K! HAMMER! GROUND! BOOM! TWO BARS WELL SPENT!",
+        "prompt": "I THEN K",
+        "goals": [["use:SP2", "USE YOUR LEVEL 2 SUPER"]]
+      }
+    ]
+  },
+  "voice": {
+    "intro": "cirno-intro.mp3",
+    "236S": "cirno-236s.mp3",
+    "623S": "cirno-623s.mp3",
+    "214S": "cirno-214s.mp3",
+    "412S": "cirno-412s.mp3",
+    "SP1": "cirno-sp1.mp3",
+    "SP2": "cirno-sp2.mp3",
+    "win": "cirno-win.mp3",
+    "lose": "cirno-lose.mp3"
+  },
+  "moves": {
+    "5L": {
+      "name": "FAIRY JAB",
+      "cmd": "L",
+      "note": "Fast poke. Starts the light chain and adds chill.",
+      "style": "punch",
+      "cancelWin": 13,
+      "startup": 3,
+      "active": 2,
+      "recovery": 6,
+      "dmg": 24,
+      "hitstun": 14,
+      "blockstun": 10,
+      "hitstop": 5,
+      "guard": "mid",
+      "box": {
+        "x": 12,
+        "y": 60,
+        "w": 28,
+        "h": 16
+      },
+      "push": 1.6,
+      "status": [
+        "chill",
+        1
+      ],
+      "gatling": [
+        "5M",
+        "2M",
+        "5H",
+        "2H"
+      ],
+      "specialCancel": true,
+      "superCancel": true,
+      "meter": {
+        "hit": 10,
+        "block": 5,
+        "whiff": 3
+      }
+    },
+    "5M": {
+      "name": "COLD ELBOW",
+      "cmd": "M",
+      "note": "Short step, short reach. Second chill stack.",
+      "style": "punchHeavy",
+      "cancelWin": 12,
+      "startup": 5,
+      "active": 3,
+      "recovery": 9,
+      "dmg": 40,
+      "hitstun": 17,
+      "blockstun": 12,
+      "hitstop": 6,
+      "push": 2.6,
+      "step": {
+        "vx": 1.4,
+        "frames": 3
+      },
+      "box": {
+        "x": 14,
+        "y": 58,
+        "w": 36,
+        "h": 20
+      },
+      "status": [
+        "chill",
+        1
+      ],
+      "gatling": [
+        "5H",
+        "2H"
+      ],
+      "specialCancel": true,
+      "superCancel": true,
+      "meter": {
+        "hit": 12,
+        "block": 6,
+        "whiff": 3
+      }
+    },
+    "5H": {
+      "name": "ICICLE SWING",
+      "fx": "ice",
+      "cmd": "H",
+      "note": "Her best normal. Third stack freezes a standing foe.",
+      "style": "kick",
+      "cancelWin": 10,
+      "startup": 8,
+      "active": 3,
+      "recovery": 14,
+      "dmg": 58,
+      "hitstun": 20,
+      "blockstun": 15,
+      "hitstop": 8,
+      "push": 3.4,
+      "step": {
+        "vx": 1.8,
+        "frames": 3
+      },
+      "box": {
+        "x": 12,
+        "y": 44,
+        "w": 46,
+        "h": 32
+      },
+      "status": [
+        "chill",
+        1
+      ],
+      "gatling": [
+        "2H"
+      ],
+      "specialCancel": true,
+      "superCancel": true,
+      "jumpCancel": true,
+      "meter": {
+        "hit": 15,
+        "block": 7,
+        "whiff": 4
+      }
+    },
+    "2L": {
+      "name": "FROST TOE",
+      "cmd": "2 + L",
+      "note": "Low poke. Block it sitting down.",
+      "style": "low",
+      "cancelWin": 13,
+      "startup": 4,
+      "active": 2,
+      "recovery": 7,
+      "dmg": 22,
+      "hitstun": 13,
+      "blockstun": 9,
+      "hitstop": 5,
+      "guard": "low",
+      "push": 1.4,
+      "box": {
+        "x": 12,
+        "y": 6,
+        "w": 28,
+        "h": 16
+      },
+      "status": [
+        "chill",
+        1
+      ],
+      "gatling": [
+        "5L",
+        "2M",
+        "5M",
+        "2H"
+      ],
+      "specialCancel": true,
+      "superCancel": true,
+      "meter": {
+        "hit": 10,
+        "block": 5,
+        "whiff": 3
+      }
+    },
+    "2M": {
+      "name": "SNOW KICK",
+      "cmd": "2 + M",
+      "note": "Long low kick. Chains into the launcher.",
+      "style": "low",
+      "cancelWin": 12,
+      "startup": 6,
+      "active": 3,
+      "recovery": 10,
+      "dmg": 34,
+      "hitstun": 16,
+      "blockstun": 11,
+      "hitstop": 6,
+      "guard": "low",
+      "push": 2.2,
+      "box": {
+        "x": 12,
+        "y": 4,
+        "w": 36,
+        "h": 20
+      },
+      "status": [
+        "chill",
+        1
+      ],
+      "gatling": [
+        "2H",
+        "5H"
+      ],
+      "specialCancel": true,
+      "superCancel": true,
+      "meter": {
+        "hit": 12,
+        "block": 6,
+        "whiff": 3
+      }
+    },
+    "2H": {
+      "name": "FROST UPPER",
+      "cmd": "2 + H",
+      "note": "Launcher. Hold UP to chase.",
+      "style": "launcher",
+      "cancelWin": 10,
+      "startup": 9,
+      "active": 4,
+      "recovery": 19,
+      "dmg": 56,
+      "hitstun": 22,
+      "blockstun": 15,
+      "hitstop": 9,
+      "guard": "mid",
+      "push": 1.4,
+      "box": {
+        "x": 12,
+        "y": 40,
+        "w": 48,
+        "h": 66
+      },
+      "launch": {
+        "x": 0.6,
+        "y": 12.6
+      },
+      "status": [
+        "chill",
+        1
+      ],
+      "gatling": [],
+      "specialCancel": true,
+      "superCancel": true,
+      "jumpCancel": true,
+      "meter": {
+        "hit": 14,
+        "block": 7,
+        "whiff": 4
+      }
+    },
+    "jL": {
+      "name": "AIR POKE",
+      "cmd": "AIR L",
+      "note": "Quick air jab. UP cancels into a jump.",
+      "style": "airPunch",
+      "cancelWin": 15,
+      "startup": 3,
+      "active": 3,
+      "recovery": 7,
+      "dmg": 22,
+      "hitstun": 16,
+      "blockstun": 11,
+      "hitstop": 5,
+      "guard": "high",
+      "push": 0.8,
+      "box": {
+        "x": 10,
+        "y": 30,
+        "w": 34,
+        "h": 24
+      },
+      "status": [
+        "chill",
+        1
+      ],
+      "gatling": [
+        "jM",
+        "jH"
+      ],
+      "specialCancel": true,
+      "superCancel": true,
+      "meter": {
+        "hit": 10,
+        "block": 5,
+        "whiff": 2
+      }
+    },
+    "jM": {
+      "name": "AIR SPIN",
+      "fx": "iceSpin",
+      "cmd": "AIR M",
+      "note": "Air kick. Good after a chase jump.",
+      "style": "airKick",
+      "cancelWin": 13,
+      "startup": 5,
+      "active": 4,
+      "recovery": 10,
+      "dmg": 36,
+      "hitstun": 19,
+      "blockstun": 13,
+      "hitstop": 6,
+      "guard": "high",
+      "push": 1.2,
+      "box": {
+        "x": 8,
+        "y": 18,
+        "w": 42,
+        "h": 32
+      },
+      "status": [
+        "chill",
+        1
+      ],
+      "gatling": [
+        "jH"
+      ],
+      "specialCancel": true,
+      "superCancel": true,
+      "meter": {
+        "hit": 12,
+        "block": 6,
+        "whiff": 3
+      }
+    },
+    "jH": {
+      "name": "AIR HAMMER",
+      "cmd": "AIR H",
+      "note": "Heavy air swing. Short range, heavy chill.",
+      "style": "airKick",
+      "cancelWin": 12,
+      "startup": 6,
+      "active": 5,
+      "recovery": 13,
+      "dmg": 56,
+      "hitstun": 22,
+      "blockstun": 15,
+      "hitstop": 8,
+      "guard": "high",
+      "push": 2,
+      "box": {
+        "x": 6,
+        "y": 8,
+        "w": 50,
+        "h": 44
+      },
+      "status": [
+        "chill",
+        1
+      ],
+      "gatling": [],
+      "specialCancel": true,
+      "superCancel": true,
+      "meter": {
+        "hit": 15,
+        "block": 7,
+        "whiff": 3
+      }
+    },
+    "jS": {
+      "name": "ICE DIVE",
+      "fx": "ice",
+      "cmd": "AIR SPECIAL",
+      "note": "Dive with an ice sword. Knocks down.",
+      "style": "dive",
+      "startup": 10,
+      "active": 34,
+      "recovery": 12,
+      "dmg": 46,
+      "hitstun": 22,
+      "blockstun": 14,
+      "hitstop": 8,
+      "guard": "high",
+      "push": 2.2,
+      "box": {
+        "x": 6,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "knockdown": true,
+      "dive": true,
+      "diveVx": 3.6,
+      "grav": 1.5,
+      "status": [
+        "chill",
+        1
+      ],
+      "gatling": [],
+      "specialCancel": false,
+      "superCancel": true,
+      "meter": {
+        "hit": 14,
+        "block": 7,
+        "whiff": 4
+      }
+    },
+    "236S": {
+      "name": "ICE SHARD",
+      "sound": "iceCast",
+      "fx": "ice",
+      "cmd": "SPECIAL",
+      "note": "A shard flies straight. One chill stack, and FROSTBITE: the foe walks and dashes slow.",
+      "style": "cast",
+      "startup": 9,
+      "active": 1,
+      "recovery": 20,
+      "dmg": 0,
+      "hitstun": 16,
+      "blockstun": 10,
+      "hitstop": 5,
+      "guard": "mid",
+      "box": {
+        "x": 18,
+        "y": 56,
+        "w": 18,
+        "h": 18
+      },
+      "projectile": {
+        "kind": "shard",
+        "speed": 8.4,
+        "w": 18,
+        "h": 10,
+        "dmg": 26,
+        "hitstun": 16,
+        "blockstun": 10,
+        "hitstop": 5,
+        "guard": "mid",
+        "life": 90,
+        "chip": 3,
+        "spawnY": 58,
+        "color": "#dff6ff",
+        "slow": {
+          "frames": 96,
+          "scale": 0.55,
+          "name": "FROSTBITE"
+        },
+        "status": [
+          "chill",
+          1
+        ]
+      },
+      "gatling": [],
+      "specialCancel": true,
+      "superCancel": true,
+      "meter": {
+        "hit": 10,
+        "block": 5,
+        "whiff": 4
+      }
+    },
+    "623S": {
+      "name": "SNOWMAN KICK",
+      "sound": "iceSlam",
+      "fx": "ice",
+      "cmd": "FORWARD + SPECIAL",
+      "note": "Builds a snowman and kicks it apart. The shards chill.",
+      "style": "cast",
+      "startup": 12,
+      "active": 2,
+      "recovery": 22,
+      "dmg": 0,
+      "hitstun": 16,
+      "blockstun": 10,
+      "hitstop": 6,
+      "guard": "mid",
+      "box": {
+        "x": 10,
+        "y": 20,
+        "w": 60,
+        "h": 60
+      },
+      "projectile": {
+        "kind": "snowman",
+        "speed": 0,
+        "at": -9,
+        "offsetX": 54,
+        "spawnY": 22,
+        "w": 42,
+        "h": 46,
+        "dmg": 0,
+        "hitstun": 16,
+        "blockstun": 10,
+        "hitstop": 6,
+        "guard": "mid",
+        "life": 150,
+        "fragile": true,
+        "color": "#f2fbff",
+        "burst": {
+          "kind": "shard",
+          "speed": 9.5,
+          "w": 130,
+          "h": 64,
+          "dmg": 34,
+          "hitstun": 20,
+          "blockstun": 13,
+          "hitstop": 8,
+          "guard": "mid",
+          "life": 8,
+          "pierce": true,
+          "status": [
+            "chill",
+            1
+          ],
+          "color": "#d9f4ff"
+        }
+      },
+      "gatling": [],
+      "specialCancel": true,
+      "superCancel": true,
+      "meter": {
+        "hit": 10,
+        "block": 5,
+        "whiff": 5
+      }
+    },
+    "623SA": {
+      "name": "SNOWMAN SLAM",
+      "sound": "iceSlam",
+      "cmd": "AIR FORWARD + SPECIAL",
+      "note": "Rides a snowman down. Ground slam, knocks down.",
+      "style": "dive",
+      "stance": "air",
+      "startup": 8,
+      "active": 30,
+      "recovery": 14,
+      "dmg": 54,
+      "hitstun": 24,
+      "blockstun": 14,
+      "hitstop": 8,
+      "guard": "high",
+      "push": 2,
+      "box": {
+        "x": -14,
+        "y": -6,
+        "w": 56,
+        "h": 60
+      },
+      "knockdown": true,
+      "dive": true,
+      "grav": 1.8,
+      "status": [
+        "chill",
+        1
+      ],
+      "projectile": {
+        "kind": "snowman",
+        "speed": 0,
+        "offsetX": 0,
+        "spawnY": 6,
+        "vy": -1,
+        "gravity": 0.5,
+        "w": 36,
+        "h": 40,
+        "dmg": 26,
+        "hitstun": 18,
+        "blockstun": 12,
+        "hitstop": 6,
+        "guard": "mid",
+        "life": 70,
+        "color": "#f2fbff",
+        "status": [
+          "chill",
+          1
+        ]
+      },
+      "gatling": [],
+      "specialCancel": false,
+      "superCancel": false,
+      "meter": {
+        "hit": 12,
+        "block": 6,
+        "whiff": 4
+      }
+    },
+    "214S": {
+      "name": "ICE SWORD SPIN",
+      "sound": "iceSpin",
+      "cmd": "DOWN + SPECIAL",
+      "note": "Three spins with an ice sword. The last one knocks down.",
+      "style": "rush",
+      "startup": 11,
+      "active": 12,
+      "recovery": 18,
+      "dmg": 14,
+      "hitstun": 14,
+      "blockstun": 10,
+      "hitstop": 4,
+      "guard": "mid",
+      "push": 1.6,
+      "box": {
+        "x": -8,
+        "y": 16,
+        "w": 76,
+        "h": 64
+      },
+      "riseSelf": 5.5,
+      "fx": "iceSpin",
+      "multi": [
+        {
+          "at": 0,
+          "len": 4,
+          "dmg": 14,
+          "status": null
+        },
+        {
+          "at": 5,
+          "len": 4,
+          "dmg": 16,
+          "status": null
+        },
+        {
+          "at": 10,
+          "len": 4,
+          "dmg": 28,
+          "hitstun": 26,
+          "blockstun": 14,
+          "hitstop": 8,
+          "knockdown": true,
+          "status": [
+            "chill",
+            1
+          ]
+        }
+      ],
+      "status": null,
+      "gatling": [],
+      "specialCancel": true,
+      "superCancel": true,
+      "meter": {
+        "hit": 12,
+        "block": 6,
+        "whiff": 5
+      }
+    },
+    "412S": {
+      "name": "CLAYMORE SLAM",
+      "sound": "iceGrab",
+      "fx": "grab",
+      "grab": {
+        "hold": 24,
+        "throw": {
+          "vx": 5.5,
+          "vy": 8
+        }
+      },
+      "cmd": "BACK + SPECIAL",
+      "note": "Command grab. Spins the foe and slams them down. Cannot be blocked.",
+      "style": "rush",
+      "startup": 7,
+      "active": 3,
+      "recovery": 24,
+      "dmg": 66,
+      "hitstun": 26,
+      "blockstun": 0,
+      "hitstop": 10,
+      "guard": "mid",
+      "push": 3.6,
+      "box": {
+        "x": 6,
+        "y": 26,
+        "w": 46,
+        "h": 60
+      },
+      "knockdown": true,
+      "unblockable": true,
+      "status": [
+        "chill",
+        2
+      ],
+      "gatling": [],
+      "specialCancel": false,
+      "superCancel": false,
+      "meter": {
+        "hit": 14,
+        "block": 0,
+        "whiff": 6
+      }
+    },
+    "SP1": {
+      "name": "ICICLE RAIN",
+      "sound": "iceRain",
+      "fx": "iceRain",
+      "cmd": "SUPER + L",
+      "note": "Level 1. Four icicles fall in front of her.",
+      "style": "super1",
+      "startup": 12,
+      "active": 1,
+      "recovery": 26,
+      "dmg": 0,
+      "hitstun": 16,
+      "blockstun": 10,
+      "hitstop": 4,
+      "guard": "mid",
+      "invuln": [
+        0,
+        10
+      ],
+      "superFreeze": 12,
+      "cost": 0,
+      "level": 1,
+      "box": {
+        "x": 18,
+        "y": 50,
+        "w": 24,
+        "h": 24
+      },
+      "projectile": {
+        "kind": "shard",
+        "count": 4,
+        "speed": 1.6,
+        "spawnY": 150,
+        "spreadY": 40,
+        "gravity": 0.5,
+        "w": 18,
+        "h": 12,
+        "dmg": 22,
+        "hitstun": 16,
+        "blockstun": 10,
+        "hitstop": 4,
+        "guard": "mid",
+        "life": 100,
+        "chip": 2,
+        "color": "#eaf9ff"
+      },
+      "gatling": [],
+      "superCancel": false,
+      "meter": {
+        "hit": 0,
+        "block": 0,
+        "whiff": 0
+      }
+    },
+    "SP2": {
+      "name": "ICE HAMMER",
+      "sound": "iceHammer",
+      "fx": "iceHammer",
+      "cmd": "SUPER + M",
+      "note": "Level 2. A huge ice hammer pounds the ground.",
+      "style": "super2",
+      "startup": 16,
+      "active": 4,
+      "recovery": 22,
+      "dmg": 26,
+      "hitstun": 22,
+      "blockstun": 14,
+      "hitstop": 8,
+      "guard": "mid",
+      "push": 3,
+      "invuln": [
+        0,
+        12
+      ],
+      "superFreeze": 14,
+      "cost": 0,
+      "level": 2,
+      "box": {
+        "x": -10,
+        "y": 8,
+        "w": 96,
+        "h": 88
+      },
+      "status": null,
+      "multi": [
+        {
+          "at": 5,
+          "len": 2,
+          "dmg": 30,
+          "status": null
+        },
+        {
+          "at": 10,
+          "len": 3,
+          "dmg": 34,
+          "status": null
+        },
+        {
+          "at": 15,
+          "len": 5,
+          "dmg": 46,
+          "hitstun": 30,
+          "blockstun": 16,
+          "hitstop": 12,
+          "knockdown": true,
+          "status": [
+            "chill",
+            1
+          ]
+        }
+      ],
+      "gatling": [],
+      "superCancel": false,
+      "meter": {
+        "hit": 0,
+        "block": 0,
+        "whiff": 0
+      }
+    },
+    "SP3": {
+      "name": "PERFECT FREEZE",
+      "sound": "iceUltimate",
+      "cmd": "SUPER + H",
+      "note": "Level 3. A cinematic finisher. A KO leaves the foe in the ice.",
+      "style": "super3",
+      "startup": 12,
+      "active": 4,
+      "recovery": 24,
+      "dmg": 60,
+      "hitstun": 26,
+      "blockstun": 16,
+      "hitstop": 10,
+      "guard": "mid",
+      "push": 0,
+      "cost": 0,
+      "level": 3,
+      "cinematicOnHit": true,
+      "invuln": [
+        0,
+        16
+      ],
+      "box": {
+        "x": 8,
+        "y": 20,
+        "w": 76,
+        "h": 76
+      },
+      "gatling": []
+    },
+    "VANISH": {
+      "name": "ICE STEP",
+      "cmd": "BACK + DRIVE"
+    },
+    "BURST": {
+      "name": "FROST BURST",
+      "fx": "iceSpin",
+      "dmg": 48,
+      "push": 7,
+      "status": [
+        "chill",
+        1
+      ],
+      "box": {
+        "x": -24,
+        "y": 14,
+        "w": 92,
+        "h": 70
+      }
+    }
+  }
+}

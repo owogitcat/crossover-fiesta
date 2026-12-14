@@ -1,0 +1,1570 @@
+{
+  "id": "remilia",
+  "name": "REMILIA",
+  "tag": "SCARLET MOON VAMPIRE",
+  "arcade": {
+    "rank": 4,
+    "stage": "sky"
+  },
+  "style": "FLIGHT / REKKA / THIRST",
+  "signature": "NO FIREBALL. SHE FLIES, SWARMS AND BITES. HER SPECIAL IS A THREE-HIT CLAW SERIES; HITS FILL THIRST.",
+  "healthScale": 0.96,
+  "stats": {
+    "walk": 1.08,
+    "dash": 1.04,
+    "jump": 1.06,
+    "airDash": 1.2
+  },
+  "glide": {
+    "frames": 26,
+    "fallSpeed": 0.7,
+    "drift": 2.4
+  },
+  "blood": {
+    "max": 100,
+    "start": 60,
+    "onHit": 5,
+    "color": "#e5384f"
+  },
+  "palette": {
+    "body": "#2a2a4a",
+    "shade": "#1a1a33",
+    "edge": "#0b0b18",
+    "joint": "#c42a3e",
+    "dark": "#3a1020",
+    "accent": "#e5384f",
+    "ghost": "#ff8a97"
+  },
+  "intro": {
+    "entrance": "mist",
+    "p1": [
+      "THE NIGHT IS MINE. YOU ARE ONLY A GUEST.",
+      "BLEED WELL. I AM THIRSTY."
+    ],
+    "p2": [
+      "A HUMAN, IN MY GARDEN?",
+      "HOW RUDE. HOW DELICIOUS."
+    ],
+    "win": [
+      "A SHORT MEAL. COME BACK WHEN YOU ARE FULLER."
+    ]
+  },
+  "palettes": [
+    {
+      "name": "SCARLET",
+      "hue": null,
+      "hair": null
+    }
+  ],
+  "sprite": {
+    "type": "gif",
+    "scale": 0.28,
+    "flip": true,
+    "portrait": [
+      165,
+      85,
+      230,
+      220
+    ],
+    "sources": {
+      "idle": {
+        "src": "remiliaidle.gif",
+        "pivot": [
+          280,
+          439
+        ],
+        "fps": 10
+      },
+      "walk": {
+        "src": "remiliawalk.gif",
+        "pivot": [
+          258,
+          391
+        ],
+        "fps": 10
+      },
+      "walkback": {
+        "src": "remiliawalk.gif",
+        "pivot": [
+          258,
+          391
+        ],
+        "fps": 10
+      },
+      "crouch": {
+        "src": "remiliacrouch.gif",
+        "pivot": [
+          150,
+          255
+        ],
+        "fps": 30,
+        "count": 1
+      },
+      "crouchblock": {
+        "src": "remiliacrouch.gif",
+        "pivot": [
+          150,
+          255
+        ],
+        "fps": 30,
+        "count": 1
+      },
+      "block": {
+        "src": "remiliaguard.gif",
+        "pivot": [
+          212,
+          355
+        ],
+        "fps": 30,
+        "count": 1
+      },
+      "dash": {
+        "src": "remiliajumpdash.gif",
+        "pivot": [
+          230,
+          467
+        ],
+        "fps": 18
+      },
+      "dashback": {
+        "src": "remiliajumpdash.gif",
+        "pivot": [
+          230,
+          467
+        ],
+        "fps": 18
+      },
+      "jump": {
+        "src": "remiliajump.gif",
+        "pivot": [
+          218,
+          499
+        ],
+        "fps": 16
+      },
+      "fall": {
+        "src": "remiliajump.gif",
+        "pivot": [
+          218,
+          499
+        ],
+        "fps": 16
+      },
+      "hit": {
+        "src": "remiliapain.gif",
+        "pivot": [
+          236,
+          455
+        ],
+        "fps": 10,
+        "once": true
+      },
+      "launch": {
+        "src": "remiliapain.gif",
+        "pivot": [
+          236,
+          455
+        ],
+        "fps": 10,
+        "once": true
+      },
+      "knockdown": {
+        "src": "remiliadeath.gif",
+        "pivot": [
+          162,
+          171
+        ],
+        "fps": 30,
+        "count": 1
+      },
+      "ko": {
+        "src": "remiliadeath.gif",
+        "pivot": [
+          162,
+          171
+        ],
+        "fps": 30,
+        "count": 1
+      },
+      "intro": {
+        "src": "remiliaidle.gif",
+        "pivot": [
+          280,
+          439
+        ],
+        "fps": 10
+      },
+      "win": {
+        "src": "remilialaugh.gif",
+        "pivot": [
+          282,
+          475
+        ],
+        "fps": 12
+      },
+      "taunt": {
+        "src": "remiliacute.gif",
+        "pivot": [
+          264,
+          475
+        ],
+        "fps": 12
+      },
+      "5L": {
+        "src": "remilialight.gif",
+        "pivot": [
+          218,
+          363
+        ],
+        "fps": 26
+      },
+      "2L": {
+        "src": "remiliaheadbutt.gif",
+        "pivot": [
+          276,
+          463
+        ],
+        "fps": 22
+      },
+      "jL": {
+        "src": "remiliaairlight.gif",
+        "pivot": [
+          300,
+          399
+        ],
+        "fps": 20
+      },
+      "5M": {
+        "src": "remiliamediumslashtwohits.gif",
+        "pivot": [
+          236,
+          459
+        ],
+        "fps": 22
+      },
+      "2M": {
+        "src": "remiliaspinnies.gif",
+        "pivot": [
+          252,
+          459
+        ],
+        "fps": 22
+      },
+      "jM": {
+        "src": "remiliaairmedium.gif",
+        "pivot": [
+          306,
+          411
+        ],
+        "fps": 18
+      },
+      "5H": {
+        "src": "remiliachainwhip.gif",
+        "pivot": [
+          282,
+          475
+        ],
+        "fps": 20
+      },
+      "2H": {
+        "src": "remiliaupper.gif",
+        "pivot": [
+          238,
+          459
+        ],
+        "fps": 18
+      },
+      "jH": {
+        "src": "remiliaairheavy.gif",
+        "pivot": [
+          240,
+          423
+        ],
+        "fps": 18
+      },
+      "jS": {
+        "src": "remiliawingdrill.gif",
+        "pivot": [
+          284,
+          447
+        ],
+        "fps": 18
+      },
+      "236S": {
+        "src": "remilialight.gif",
+        "pivot": [
+          218,
+          363
+        ],
+        "fps": 26
+      },
+      "623S": {
+        "src": "remiliaupper.gif",
+        "pivot": [
+          238,
+          459
+        ],
+        "fps": 18
+      },
+      "214S": {
+        "src": "remiliaslashandhide.gif",
+        "pivot": [
+          230,
+          439
+        ],
+        "fps": 16
+      },
+      "412S": {
+        "src": "remiliaupper.gif",
+        "pivot": [
+          238,
+          459
+        ],
+        "fps": 18
+      },
+      "j236S": {
+        "src": "remiliaspearofgungir.gif",
+        "pivot": [
+          540,
+          583
+        ],
+        "fps": 16
+      },
+      "j623S": {
+        "src": "remiliaupper.gif",
+        "pivot": [
+          238,
+          459
+        ],
+        "fps": 18
+      },
+      "j214S": {
+        "src": "remiliawingdrill.gif",
+        "pivot": [
+          284,
+          447
+        ],
+        "fps": 18
+      },
+      "j412S": {
+        "src": "remiliaslashandhide.gif",
+        "pivot": [
+          230,
+          439
+        ],
+        "fps": 16
+      },
+      "SP1": {
+        "src": "remiliachainwhip.gif",
+        "pivot": [
+          282,
+          475
+        ],
+        "fps": 20
+      },
+      "SP2": {
+        "src": "remiliawingdrill.gif",
+        "pivot": [
+          284,
+          447
+        ],
+        "fps": 18
+      },
+      "SP3": {
+        "src": "remiliaspearofgungir.gif",
+        "pivot": [
+          540,
+          583
+        ],
+        "fps": 16
+      },
+      "BURST": {
+        "src": "remiliaairheavy.gif",
+        "pivot": [
+          240,
+          423
+        ],
+        "fps": 18
+      },
+      "VANISH": {
+        "src": "remiliaairdash.gif",
+        "pivot": [
+          278,
+          543
+        ],
+        "fps": 18
+      },
+      "236S2": {
+        "src": "remiliamediumslashtwohits.gif",
+        "pivot": [
+          236,
+          459
+        ],
+        "fps": 22
+      },
+      "236S3L": {
+        "src": "remiliaslashandhide.gif",
+        "pivot": [
+          230,
+          439
+        ],
+        "fps": 16
+      },
+      "236S3M": {
+        "src": "remiliachainwhip.gif",
+        "pivot": [
+          282,
+          475
+        ],
+        "fps": 20
+      },
+      "236S3H": {
+        "src": "remiliagatesofhell.gif",
+        "pivot": [
+          254,
+          455
+        ],
+        "fps": 12
+      }
+    }
+  },
+  "spriteNotes": "All 25 GIFs feed the pack. Pivots come from the transparent box of the first frame of each file: the body centre under the hips, and the lowest opaque row at the feet. The idle file also stands in for the intro pose, because the folder has no separate intro art.",
+  "theme": {
+    "backdrop": "violet",
+    "motif": "bat",
+    "glow": "#e5384f",
+    "bats": true,
+    "superTag": "SCARLET MOON",
+    "l3": {
+      "lines": [
+        {
+          "at": 26,
+          "text": "The moon is red tonight."
+        },
+        {
+          "at": 120,
+          "text": "Do not look away. It is rude."
+        },
+        {
+          "at": 210,
+          "text": "Scarlet Moon. Sleep."
+        }
+      ],
+      "beats": [
+        {
+          "at": 4,
+          "anim": "236S",
+          "frame": 0,
+          "hold": 26
+        },
+        {
+          "at": 60,
+          "anim": "5H",
+          "frame": 2,
+          "hold": 20
+        },
+        {
+          "at": 118,
+          "anim": "623S",
+          "frame": 2,
+          "hold": 22
+        },
+        {
+          "at": 196,
+          "anim": "SP3",
+          "frame": 3,
+          "hold": 30
+        }
+      ]
+    }
+  },
+  "tutorial": [
+    {
+      "title": "FLIGHT",
+      "text": "HOLD UP WHILE SHE FALLS TO GLIDE. HER AIR GAME IS THE WHOLE POINT."
+    },
+    {
+      "title": "DASH",
+      "text": "HER FORWARD DASH ENDS IN THE AIR. DASH IN, THEN FLY OR ATTACK."
+    },
+    {
+      "title": "REKKA",
+      "text": "SPECIAL STARTS A CLAW SERIES. PRESS SPECIAL AGAIN, THEN A BUTTON FOR THE FINISHER."
+    },
+    {
+      "title": "THIRST",
+      "text": "CLEAN HITS FILL THE RED BAR. SPECIALS SPEND IT."
+    },
+    {
+      "title": "AIR SPECIALS",
+      "text": "IN THE AIR: SPECIAL, FORWARD, DOWN AND BACK PLUS SPECIAL ALL DIFFER."
+    }
+  ],
+  "voice": {
+    "intro": "remilia-intro.mp3",
+    "win": [
+      "remilia-win-1.mp3",
+      "remilia-win-2.mp3",
+      "remilia-win-3.mp3"
+    ],
+    "lose": [
+      "remilia-lose-1.mp3",
+      "remilia-lose-2.mp3"
+    ],
+    "hurt": "remilia-hurt.mp3",
+    "236S": "remilia-236s.mp3",
+    "236S2": "remilia-236s2.mp3",
+    "236S3L": "remilia-236s3l.mp3",
+    "236S3M": "remilia-236s3m.mp3",
+    "236S3H": "remilia-236s3h.mp3",
+    "623S": "remilia-623s.mp3",
+    "j623S": "remilia-j623s.mp3",
+    "214S": "remilia-214s.mp3",
+    "412S": "remilia-412s.mp3",
+    "SP1": "remilia-sp1.mp3",
+    "SP2": "remilia-sp2.mp3",
+    "SP3": "remilia-sp3.mp3"
+  },
+  "moves": {
+    "5L": {
+      "name": "DOUBLE CLAW",
+      "cmd": "L",
+      "stop": "medium",
+      "shake": 1.15,
+      "note": "Two quick cuts on a 3-frame start. Small damage, good THIRST.",
+      "startup": 3,
+      "active": 2,
+      "recovery": 9,
+      "dmg": 17,
+      "hitstun": 13,
+      "blockstun": 9,
+      "hitstop": 4,
+      "bloodGain": 3,
+      "push": 1.4,
+      "box": {
+        "x": 12,
+        "y": 58,
+        "w": 38,
+        "h": 20
+      },
+      "multi": [
+        {
+          "at": 3,
+          "len": 2,
+          "dmg": 17,
+          "hitstop": 4,
+          "push": 2.2
+        }
+      ],
+      "fx": "blood",
+      "meter": {
+        "hit": 12,
+        "block": 6,
+        "whiff": 3
+      },
+      "sound": "slashL"
+    },
+    "5M": {
+      "name": "WING FLURRY",
+      "cmd": "M",
+      "stop": "heavy",
+      "shake": 1.3,
+      "note": "Three light cuts that drag the foe in. Buttons are not her damage.",
+      "startup": 5,
+      "active": 3,
+      "recovery": 12,
+      "dmg": 15,
+      "hitstun": 16,
+      "blockstun": 11,
+      "hitstop": 3,
+      "bloodGain": 3,
+      "push": 0.7,
+      "pull": 10,
+      "step": {
+        "vx": 1.5,
+        "frames": 3
+      },
+      "box": {
+        "x": 10,
+        "y": 50,
+        "w": 44,
+        "h": 30
+      },
+      "multi": [
+        {
+          "at": 4,
+          "len": 2,
+          "dmg": 15,
+          "hitstop": 3,
+          "pull": 10
+        },
+        {
+          "at": 8,
+          "len": 2,
+          "dmg": 18,
+          "hitstop": 4,
+          "pull": 12,
+          "push": 1.2
+        }
+      ],
+      "fx": "blood",
+      "meter": {
+        "hit": 14,
+        "block": 7,
+        "whiff": 3
+      },
+      "sound": "slashM"
+    },
+    "5H": {
+      "name": "WHIP OF FATE",
+      "cmd": "H",
+      "stop": "heavy",
+      "shake": 1.6,
+      "note": "Long whip arc. Big damage and the best THIRST gain.",
+      "startup": 10,
+      "active": 5,
+      "recovery": 18,
+      "dmg": 78,
+      "hitstun": 23,
+      "blockstun": 16,
+      "bloodGain": 8,
+      "push": 3.6,
+      "pull": 10,
+      "box": {
+        "x": 10,
+        "y": 34,
+        "w": 74,
+        "h": 44
+      },
+      "fx": "blood",
+      "meter": {
+        "hit": 18,
+        "block": 9,
+        "whiff": 4
+      },
+      "sound": "slashH",
+      "cue": "slashH"
+    },
+    "2L": {
+      "name": "LOW CLAW",
+      "cmd": "2 + L",
+      "stop": "medium",
+      "shake": 1.1,
+      "note": "Low poke. Block it sitting down.",
+      "startup": 5,
+      "active": 3,
+      "recovery": 9,
+      "dmg": 24,
+      "hitstun": 14,
+      "blockstun": 10,
+      "bloodGain": 4,
+      "push": 1.4,
+      "box": {
+        "x": 10,
+        "y": 4,
+        "w": 36,
+        "h": 20
+      },
+      "fx": "blood",
+      "meter": {
+        "hit": 11,
+        "block": 5,
+        "whiff": 3
+      },
+      "sound": "slashL"
+    },
+    "2M": {
+      "name": "SPINNING HEEL",
+      "cmd": "2 + M",
+      "stop": "heavy",
+      "shake": 1.35,
+      "fx": "spin",
+      "note": "Low spin. Chains into the launcher.",
+      "startup": 7,
+      "active": 4,
+      "recovery": 13,
+      "dmg": 40,
+      "hitstun": 17,
+      "blockstun": 12,
+      "bloodGain": 5,
+      "push": 2.2,
+      "box": {
+        "x": 10,
+        "y": 2,
+        "w": 50,
+        "h": 24
+      },
+      "meter": {
+        "hit": 14,
+        "block": 7,
+        "whiff": 3
+      },
+      "sound": "slashM"
+    },
+    "2H": {
+      "name": "CRIMSON LIFT",
+      "cmd": "2 + H",
+      "stop": "launcher",
+      "shake": 1.7,
+      "note": "Launcher. Hold UP to chase the foe.",
+      "startup": 9,
+      "active": 4,
+      "recovery": 20,
+      "dmg": 66,
+      "hitstun": 24,
+      "blockstun": 16,
+      "bloodGain": 6,
+      "push": 1.2,
+      "launch": {
+        "x": 0.8,
+        "y": 13.4
+      },
+      "step": {
+        "vx": 1.4,
+        "frames": 3
+      },
+      "box": {
+        "x": 10,
+        "y": 36,
+        "w": 56,
+        "h": 72
+      },
+      "fx": "bats",
+      "meter": {
+        "hit": 16,
+        "block": 8,
+        "whiff": 4
+      },
+      "sound": "blow",
+      "cue": "blow"
+    },
+    "jL": {
+      "name": "AIR CLAW",
+      "cmd": "AIR L",
+      "stop": "medium",
+      "shake": 1.1,
+      "fx": "blood",
+      "note": "Fast air poke.",
+      "startup": 3,
+      "active": 4,
+      "recovery": 9,
+      "dmg": 24,
+      "hitstun": 17,
+      "blockstun": 12,
+      "bloodGain": 3,
+      "push": 0.8,
+      "box": {
+        "x": 8,
+        "y": 28,
+        "w": 38,
+        "h": 28
+      },
+      "meter": {
+        "hit": 11,
+        "block": 5,
+        "whiff": 2
+      },
+      "sound": "slashL"
+    },
+    "jM": {
+      "name": "AIR FANG",
+      "cmd": "AIR M",
+      "stop": "heavy",
+      "shake": 1.3,
+      "fx": "blood",
+      "note": "Air kick. Good after a chase jump.",
+      "startup": 5,
+      "active": 4,
+      "recovery": 11,
+      "dmg": 38,
+      "hitstun": 20,
+      "blockstun": 14,
+      "bloodGain": 4,
+      "push": 1.4,
+      "box": {
+        "x": 6,
+        "y": 16,
+        "w": 46,
+        "h": 34
+      },
+      "meter": {
+        "hit": 14,
+        "block": 6,
+        "whiff": 3
+      },
+      "sound": "slashM"
+    },
+    "jH": {
+      "name": "MOON KICK",
+      "cmd": "AIR H",
+      "stop": "heavy",
+      "shake": 1.6,
+      "fx": "bats",
+      "note": "Heavy air swing. Ends most air strings.",
+      "startup": 7,
+      "active": 6,
+      "recovery": 15,
+      "dmg": 58,
+      "hitstun": 23,
+      "blockstun": 16,
+      "bloodGain": 5,
+      "push": 2,
+      "box": {
+        "x": 5,
+        "y": 6,
+        "w": 54,
+        "h": 48
+      },
+      "meter": {
+        "hit": 17,
+        "block": 8,
+        "whiff": 3
+      },
+      "sound": "slashH"
+    },
+    "jS": {
+      "name": "WING DRILL",
+      "cmd": "AIR SPECIAL",
+      "stop": "heavy",
+      "shake": 1.7,
+      "note": "Wings first, straight down. Costs blood.",
+      "startup": 8,
+      "active": 34,
+      "recovery": 12,
+      "dmg": 54,
+      "hitstun": 22,
+      "blockstun": 14,
+      "bloodCost": 10,
+      "push": 2.4,
+      "knockdown": true,
+      "dive": true,
+      "diveVx": 2.6,
+      "box": {
+        "x": 4,
+        "y": 0,
+        "w": 34,
+        "h": 32
+      },
+      "fx": "bats",
+      "meter": {
+        "hit": 15,
+        "block": 7,
+        "whiff": 4
+      },
+      "sound": "slashH"
+    },
+    "236S": {
+      "name": "SCARLET RAKE",
+      "cmd": "SPECIAL",
+      "stop": "heavy",
+      "shake": 1.6,
+      "note": "First claw of a three-hit series. Press SPECIAL again inside the gap.",
+      "startup": 6,
+      "active": 3,
+      "recovery": 12,
+      "dmg": 26,
+      "hitstun": 18,
+      "blockstun": 12,
+      "hitstop": 7,
+      "bloodCost": 6,
+      "push": 1.2,
+      "pull": 6,
+      "box": {
+        "x": 10,
+        "y": 52,
+        "w": 46,
+        "h": 30
+      },
+      "fx": "blood",
+      "gatling": [],
+      "specialCancel": true,
+      "superCancel": true,
+      "meter": {
+        "hit": 12,
+        "block": 6,
+        "whiff": 4
+      },
+      "sound": "slashM"
+    },
+    "623S": {
+      "name": "MOON RISE",
+      "cmd": "FORWARD + SPECIAL",
+      "stop": "launcher",
+      "shake": 1.8,
+      "flash": 0.2,
+      "note": "She flies up. Hold UP to hover, then pick an air special. Costs 18 THIRST.",
+      "startup": 5,
+      "active": 6,
+      "recovery": 16,
+      "dmg": 34,
+      "hitstun": 22,
+      "blockstun": 13,
+      "hitstop": 6,
+      "bloodCost": 18,
+      "push": 0.8,
+      "invuln": [
+        0,
+        7
+      ],
+      "riseSelf": 7.4,
+      "jumpCancel": true,
+      "box": {
+        "x": 6,
+        "y": 30,
+        "w": 40,
+        "h": 74
+      },
+      "multi": [
+        {
+          "at": 6,
+          "len": 4,
+          "dmg": 40,
+          "hitstop": 9,
+          "launch": {
+            "x": 0.5,
+            "y": 9
+          },
+          "push": 1
+        }
+      ],
+      "fx": "bats",
+      "meter": {
+        "hit": 18,
+        "block": 9,
+        "whiff": 5
+      },
+      "sound": "jumpSp"
+    },
+    "214S": {
+      "name": "CHARM BITE",
+      "cmd": "DOWN + SPECIAL",
+      "stop": "heavy",
+      "shake": 1.9,
+      "note": "A bite that cannot be blocked. Drinks health, and the foe goes drowsy.",
+      "startup": 9,
+      "active": 2,
+      "recovery": 28,
+      "dmg": 38,
+      "hitstun": 30,
+      "blockstun": 14,
+      "bloodCost": 15,
+      "drain": 26,
+      "unblockable": true,
+      "slow": {
+        "frames": 100,
+        "scale": 0.62
+      },
+      "push": 1.4,
+      "pull": 16,
+      "box": {
+        "x": 8,
+        "y": 30,
+        "w": 40,
+        "h": 52
+      },
+      "fx": "blood",
+      "meter": {
+        "hit": 16,
+        "block": 8,
+        "whiff": 5
+      },
+      "sound": "grab"
+    },
+    "412S": {
+      "name": "SWARM UPPERCUT",
+      "cmd": "BACK + SPECIAL",
+      "stop": "launcher",
+      "shake": 1.8,
+      "note": "She becomes a bat swarm and rises with three hits. The last hit launches.",
+      "startup": 6,
+      "active": 5,
+      "recovery": 24,
+      "dmg": 26,
+      "hitstun": 20,
+      "blockstun": 12,
+      "hitstop": 6,
+      "guard": "mid",
+      "bloodCost": 14,
+      "push": 0.8,
+      "riseSelf": 4.6,
+      "invuln": [
+        0,
+        6
+      ],
+      "box": {
+        "x": 6,
+        "y": 26,
+        "w": 44,
+        "h": 78
+      },
+      "multi": [
+        {
+          "at": 6,
+          "len": 3,
+          "dmg": 24,
+          "hitstop": 6
+        },
+        {
+          "at": 14,
+          "len": 4,
+          "dmg": 34,
+          "hitstop": 9,
+          "launch": {
+            "x": 1.2,
+            "y": 10
+          }
+        }
+      ],
+      "fx": "swarm",
+      "gatling": [],
+      "specialCancel": true,
+      "superCancel": true,
+      "meter": {
+        "hit": 16,
+        "block": 8,
+        "whiff": 5
+      },
+      "sound": "elec",
+      "cue": "expL"
+    },
+    "j236S": {
+      "name": "AIR RAKE",
+      "cmd": "AIR SPECIAL",
+      "stop": "heavy",
+      "shake": 1.6,
+      "note": "A two-hit claw in the air. No shot, just claws.",
+      "style": "airKick",
+      "stance": "air",
+      "startup": 5,
+      "active": 4,
+      "recovery": 12,
+      "dmg": 26,
+      "hitstun": 18,
+      "blockstun": 12,
+      "hitstop": 6,
+      "guard": "high",
+      "bloodCost": 8,
+      "push": 1.4,
+      "box": {
+        "x": 6,
+        "y": 14,
+        "w": 48,
+        "h": 40
+      },
+      "multi": [
+        {
+          "at": 5,
+          "len": 3,
+          "dmg": 24,
+          "hitstop": 6,
+          "push": 1.2
+        }
+      ],
+      "fx": "blood",
+      "gatling": [],
+      "specialCancel": false,
+      "superCancel": true,
+      "meter": {
+        "hit": 14,
+        "block": 7,
+        "whiff": 4
+      },
+      "sound": "slashM"
+    },
+    "j623S": {
+      "name": "BAT ASCENT",
+      "cmd": "FORWARD + AIR SPECIAL",
+      "stop": "launcher",
+      "shake": 1.9,
+      "note": "A rising spiral of bats. Costs 18 THIRST.",
+      "style": "dp",
+      "stance": "air",
+      "startup": 5,
+      "active": 5,
+      "recovery": 20,
+      "dmg": 58,
+      "hitstun": 26,
+      "blockstun": 15,
+      "hitstop": 9,
+      "guard": "mid",
+      "bloodCost": 18,
+      "push": 1,
+      "launch": {
+        "x": 1.2,
+        "y": 9
+      },
+      "invuln": [
+        0,
+        6
+      ],
+      "riseSelf": 4.2,
+      "box": {
+        "x": 8,
+        "y": 18,
+        "w": 36,
+        "h": 62
+      },
+      "fx": "bats",
+      "gatling": [],
+      "specialCancel": false,
+      "superCancel": true,
+      "meter": {
+        "hit": 16,
+        "block": 8,
+        "whiff": 4
+      },
+      "sound": "elec"
+    },
+    "j214S": {
+      "name": "NIGHT DIVE",
+      "cmd": "DOWN + AIR SPECIAL",
+      "stop": "heavy",
+      "shake": 1.7,
+      "note": "A plain dive. Fast, cheap, and it knocks the foe down.",
+      "style": "dive",
+      "stance": "air",
+      "startup": 5,
+      "active": 10,
+      "recovery": 12,
+      "dmg": 38,
+      "hitstun": 20,
+      "blockstun": 12,
+      "hitstop": 7,
+      "guard": "high",
+      "bloodCost": 8,
+      "push": 2,
+      "knockdown": true,
+      "dive": true,
+      "diveVx": 1.8,
+      "box": {
+        "x": 2,
+        "y": 0,
+        "w": 36,
+        "h": 40
+      },
+      "fx": "bats",
+      "gatling": [],
+      "specialCancel": false,
+      "superCancel": true,
+      "meter": {
+        "hit": 14,
+        "block": 7,
+        "whiff": 4
+      },
+      "sound": "slashH"
+    },
+    "j412S": {
+      "name": "BAT SWARM",
+      "cmd": "BACK + AIR SPECIAL",
+      "stop": "heavy",
+      "shake": 1.8,
+      "note": "Sends a swarm backward to catch a chase. Costs 12 THIRST.",
+      "style": "cast",
+      "stance": "air",
+      "startup": 8,
+      "active": 8,
+      "recovery": 16,
+      "dmg": 38,
+      "hitstun": 22,
+      "blockstun": 13,
+      "hitstop": 8,
+      "guard": "mid",
+      "bloodCost": 12,
+      "push": 3.2,
+      "box": {
+        "x": -78,
+        "y": 10,
+        "w": 116,
+        "h": 56
+      },
+      "fx": "bats",
+      "gatling": [],
+      "specialCancel": false,
+      "superCancel": true,
+      "meter": {
+        "hit": 14,
+        "block": 7,
+        "whiff": 4
+      },
+      "sound": "elec"
+    },
+    "SP1": {
+      "name": "SCARLET CAGE",
+      "cmd": "SUPER + L",
+      "note": "Level 1. A chain spears the foe and a cage of links snaps shut. The cage bursts into bats.",
+      "startup": 10,
+      "active": 8,
+      "recovery": 34,
+      "dmg": 34,
+      "hitstun": 26,
+      "blockstun": 14,
+      "hitstop": 10,
+      "stop": "super",
+      "shake": 2,
+      "push": 1.2,
+      "pull": 22,
+      "box": {
+        "x": 6,
+        "y": 24,
+        "w": 96,
+        "h": 78
+      },
+      "invuln": [
+        0,
+        16
+      ],
+      "level": 1,
+      "cost": 0,
+      "fx": "cage",
+      "multi": [
+        {
+          "at": 6,
+          "len": 3,
+          "dmg": 30,
+          "hitstop": 10,
+          "pull": 20,
+          "stop": "heavy",
+          "shake": 1.6
+        },
+        {
+          "at": 13,
+          "len": 3,
+          "dmg": 34,
+          "hitstop": 11,
+          "pull": 16,
+          "stop": "heavy",
+          "shake": 1.8
+        },
+        {
+          "at": 20,
+          "len": 5,
+          "dmg": 66,
+          "hitstop": 14,
+          "push": 3.4,
+          "launch": {
+            "x": 2.6,
+            "y": 10.5
+          },
+          "stop": "launcher",
+          "shake": 2.6,
+          "flash": 0.42
+        }
+      ],
+      "meter": {
+        "hit": 0,
+        "block": 0,
+        "whiff": 0
+      },
+      "superFreeze": 14,
+      "sound": "slashH",
+      "cue": "expL"
+    },
+    "SP2": {
+      "name": "NIGHTFALL DIVE",
+      "cmd": "SUPER + M (IN THE AIR)",
+      "shake": 2.2,
+      "note": "Level 2. She rushes forward through the air. With 40 THIRST it becomes a German suplex.",
+      "stance": "air",
+      "startup": 6,
+      "active": 12,
+      "recovery": 24,
+      "dmg": 58,
+      "hitstun": 28,
+      "blockstun": 14,
+      "hitstop": 9,
+      "guard": "high",
+      "push": 2.6,
+      "dive": true,
+      "diveVx": 5.8,
+      "invuln": [
+        0,
+        10
+      ],
+      "unblockable": true,
+      "drain": 18,
+      "grab": {
+        "hold": 30,
+        "throw": {
+          "vx": -3.2,
+          "vy": 6.4
+        }
+      },
+      "grabBlood": {
+        "need": 40,
+        "cost": 40
+      },
+      "multi": [],
+      "box": {
+        "x": 2,
+        "y": 0,
+        "w": 44,
+        "h": 48
+      },
+      "fx": "bats",
+      "level": 2,
+      "cost": 0,
+      "gatling": [],
+      "specialCancel": false,
+      "superCancel": false,
+      "meter": {
+        "hit": 0,
+        "block": 0,
+        "whiff": 0
+      },
+      "superFreeze": 8,
+      "stop": "super",
+      "moveSelf": {
+        "vx": 4.2,
+        "frames": 22
+      },
+      "sound": "jumpSp"
+    },
+    "SP3": {
+      "name": "GUNGNIR",
+      "cmd": "SUPER + H",
+      "shake": 2.5,
+      "note": "Level 3. One huge spear. If it connects, the gates of hell open.",
+      "startup": 12,
+      "active": 6,
+      "recovery": 34,
+      "dmg": 0,
+      "hitstun": 40,
+      "blockstun": 18,
+      "hitstop": 14,
+      "guard": "mid",
+      "push": 6,
+      "box": {
+        "x": 0,
+        "y": 0,
+        "w": 1,
+        "h": 1
+      },
+      "invuln": [
+        0,
+        18
+      ],
+      "superFreeze": 14,
+      "cinematic": false,
+      "cinematicOnHit": false,
+      "onHitFx": "gates",
+      "level": 3,
+      "cost": 0,
+      "fx": "spear",
+      "gatling": [],
+      "superCancel": false,
+      "meter": {
+        "hit": 0,
+        "block": 0,
+        "whiff": 0
+      },
+      "stop": "super",
+      "projectile": {
+        "kind": "spear",
+        "color": "#e5384f",
+        "speed": 11,
+        "w": 150,
+        "h": 26,
+        "dmg": 240,
+        "hitstun": 40,
+        "blockstun": 18,
+        "hitstop": 14,
+        "guard": "mid",
+        "life": 60,
+        "chip": 24,
+        "pierce": true,
+        "push": 6,
+        "spawnY": 58,
+        "launch": {
+          "x": 2.2,
+          "y": 9
+        },
+        "onHitFx": "gates",
+        "cue": "expH"
+      },
+      "sound": "expH"
+    },
+    "BURST": {
+      "name": "SCARLET BURST",
+      "cmd": "DRIVE (IN HITSTUN)",
+      "note": "Escape a combo. Costs one bar.",
+      "dmg": 54,
+      "box": {
+        "x": -30,
+        "y": 10,
+        "w": 110,
+        "h": 80
+      },
+      "push": 7
+    },
+    "VANISH": {
+      "name": "BAT STEP"
+    },
+    "236S2": {
+      "name": "SCARLET RAKE II",
+      "cmd": "SPECIAL AGAIN",
+      "stop": "heavy",
+      "shake": 1.6,
+      "note": "Second claw. Press SPECIAL again to finish; the button picks the finisher.",
+      "startup": 6,
+      "active": 3,
+      "recovery": 14,
+      "dmg": 30,
+      "hitstun": 18,
+      "blockstun": 12,
+      "hitstop": 7,
+      "stance": "stand",
+      "bloodCost": 6,
+      "push": 1.0,
+      "pull": 8,
+      "box": {
+        "x": 10,
+        "y": 50,
+        "w": 48,
+        "h": 32
+      },
+      "fx": "blood",
+      "gatling": [],
+      "specialCancel": true,
+      "superCancel": true,
+      "meter": {
+        "hit": 12,
+        "block": 6,
+        "whiff": 4
+      },
+      "sound": "slashM"
+    },
+    "236S3L": {
+      "name": "CRIMSON CROSS",
+      "cmd": "SPECIAL, SPECIAL + L",
+      "stop": "heavy",
+      "shake": 1.8,
+      "note": "Finisher (L). Two fast cuts that drag the foe in. Cheapest, best for combos.",
+      "startup": 7,
+      "active": 3,
+      "recovery": 16,
+      "dmg": 44,
+      "hitstun": 22,
+      "blockstun": 14,
+      "hitstop": 8,
+      "stance": "stand",
+      "bloodCost": 10,
+      "push": 1.0,
+      "pull": 14,
+      "box": {
+        "x": 10,
+        "y": 46,
+        "w": 52,
+        "h": 40
+      },
+      "fx": "blood",
+      "gatling": [],
+      "specialCancel": true,
+      "superCancel": true,
+      "meter": {
+        "hit": 14,
+        "block": 7,
+        "whiff": 4
+      },
+      "sound": "slashH"
+    },
+    "236S3M": {
+      "name": "SCARLET BRAND",
+      "cmd": "SPECIAL, SPECIAL + M",
+      "stop": "heavy",
+      "shake": 2,
+      "flash": 0.3,
+      "note": "Finisher (M). A whip that knocks the foe down. Good damage in the middle.",
+      "startup": 9,
+      "active": 4,
+      "recovery": 18,
+      "dmg": 58,
+      "hitstun": 22,
+      "blockstun": 15,
+      "hitstop": 9,
+      "stance": "stand",
+      "bloodCost": 12,
+      "push": 3.4,
+      "pull": 12,
+      "knockdown": true,
+      "box": {
+        "x": 10,
+        "y": 38,
+        "w": 72,
+        "h": 44
+      },
+      "fx": "chain",
+      "gatling": [],
+      "specialCancel": true,
+      "superCancel": true,
+      "meter": {
+        "hit": 16,
+        "block": 8,
+        "whiff": 4
+      },
+      "sound": "slashH",
+      "cue": "slashH"
+    },
+    "236S3H": {
+      "name": "HELL CLAW",
+      "cmd": "SPECIAL, SPECIAL + H",
+      "stop": "launcher",
+      "shake": 2.3,
+      "flash": 0.34,
+      "note": "Finisher (H). Biggest damage and a launch. Slowest to start.",
+      "startup": 12,
+      "active": 5,
+      "recovery": 22,
+      "dmg": 74,
+      "hitstun": 26,
+      "blockstun": 16,
+      "hitstop": 11,
+      "stance": "stand",
+      "bloodCost": 15,
+      "push": 1.4,
+      "pull": 10,
+      "launch": {
+        "x": 1.4,
+        "y": 10
+      },
+      "box": {
+        "x": 8,
+        "y": 30,
+        "w": 60,
+        "h": 70
+      },
+      "fx": "bats",
+      "gatling": [],
+      "specialCancel": true,
+      "superCancel": true,
+      "meter": {
+        "hit": 18,
+        "block": 9,
+        "whiff": 5
+      },
+      "sound": "slashH",
+      "cue": "expL"
+    }
+  },
+  "supers": "moves",
+  "rekka": {
+    "stages": [
+      "236S",
+      "236S2"
+    ],
+    "finisher": {
+      "L": "236S3L",
+      "M": "236S3M",
+      "H": "236S3H"
+    },
+    "default": "L",
+    "window": 16
+  },
+  "dash": {
+    "type": "rise",
+    "toAir": {
+      "vy": 8.4,
+      "vx": 4.2
+    },
+    "color": "#e5384f"
+  }
+}

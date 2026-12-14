@@ -1,0 +1,957 @@
+{
+  "id": "marisa",
+  "name": "MARISA",
+  "tag": "ORDINARY MAGICIAN",
+  "arcade": { "rank": 2, "stage": "sky" },
+  "style": "SPACING / PULL",
+  "signature": "BROOM HOOKS DRAG THE FOE IN. BROOM RUSH HAS ARMOR.",
+  "palette": {
+    "body": "#f4f1e8",
+    "shade": "#d8d2c2",
+    "edge": "#1a1a1a",
+    "joint": "#ffd25e",
+    "dark": "#2a2a2a",
+    "accent": "#ffd25e",
+    "ghost": "#ffd25e"
+  },
+  "theme": {
+    "backdrop": "stars",
+    "motif": "star",
+    "glow": "#ffd25e",
+    "trail": "rainbow",
+    "cinematic": "broom",
+    "l3": {
+      "lines": [
+        {
+          "at": 22,
+          "text": "Watch closely. I do this once."
+        },
+        {
+          "at": 96,
+          "text": "Rainbow at full power!"
+        },
+        {
+          "at": 196,
+          "text": "That was the warm-up. Here it comes."
+        }
+      ],
+      "beats": [
+        {
+          "at": 4,
+          "anim": "SP3",
+          "frame": 0,
+          "hold": 24
+        },
+        {
+          "at": 58,
+          "anim": "236S",
+          "frame": 4,
+          "hold": 20
+        },
+        {
+          "at": 198,
+          "anim": "5H",
+          "frame": 3,
+          "hold": 22
+        }
+      ]
+    }
+  },
+  "sound": {
+    "hitL": "marisa/m_hit_l.wav",
+    "hitM": "marisa/m_hit_m.wav",
+    "hitHPunch": "marisa/m_hit_h.wav",
+    "hitHKick": "marisa/m_hit_kick.wav",
+    "blow": "marisa/m_launch.wav",
+    "guard": "marisa/m_guard.wav",
+    "energy": "marisa/m_cast.wav",
+    "elec": "marisa/m_elec.wav",
+    "expL": "marisa/m_exp_l.wav",
+    "expH": "marisa/m_exp_h.wav",
+    "jump": "marisa/m_jump.wav",
+    "jumpAir": "marisa/m_jump_air.wav",
+    "jumpSp": "marisa/m_jump_sp.wav"
+  },
+  "stats": {
+    "walk": 1.14,
+    "dash": 1.2,
+    "jump": 1.04,
+    "airDash": 1.12
+  },
+  "intro": {
+    "entrance": "crash",
+    "p1": [
+      "STARS OUT. BROOM READY.",
+      "KEEP UP, IF YOU CAN."
+    ],
+    "p2": [
+      "I NEVER MISS. EVER.",
+      "ONE SPARK IS ENOUGH."
+    ],
+    "win": [
+      "TOO EASY. NEXT!",
+      "MAGIC AND SPEED. PERFECT."
+    ]
+  },
+  "palettes": [
+    {
+      "name": "CLASSIC",
+      "hue": null,
+      "hair": null
+    }
+  ],
+  "sprite": {
+    "type": "gif",
+    "scale": 0.25,
+    "flip": true,
+    "portrait": [
+      20,
+      28,
+      180,
+      112
+    ],
+    "sources": {
+      "idle": {
+        "src": "marisaidle.gif",
+        "pivot": [
+          113,
+          399
+        ],
+        "fps": 10
+      },
+      "walk": {
+        "src": "marisawalk.gif",
+        "pivot": [
+          126,
+          399
+        ],
+        "fps": 10
+      },
+      "walkback": {
+        "src": "marisawalk.gif",
+        "pivot": [
+          126,
+          399
+        ],
+        "fps": 10
+      },
+      "crouch": {
+        "src": "marisacrouch.gif",
+        "pivot": [
+          99,
+          303
+        ],
+        "fps": 30,
+        "count": 1
+      },
+      "block": {
+        "src": "marisaguard.gif",
+        "pivot": [
+          123,
+          435
+        ],
+        "fps": 30,
+        "count": 1
+      },
+      "crouchblock": {
+        "src": "marisacrouchguard.gif",
+        "pivot": [
+          123,
+          347
+        ],
+        "fps": 30,
+        "count": 1
+      },
+      "dash": {
+        "src": "marisadash.gif",
+        "pivot": [
+          122,
+          387
+        ],
+        "fps": 20
+      },
+      "dashback": {
+        "src": "marisadashback.gif",
+        "pivot": [
+          170,
+          415
+        ],
+        "fps": 16
+      },
+      "jump": {
+        "src": "marisajumpandfall.gif",
+        "pivot": [
+          164,
+          475
+        ],
+        "fps": 12
+      },
+      "fall": {
+        "src": "marisajumpandfall.gif",
+        "pivot": [
+          164,
+          475
+        ],
+        "fps": 12
+      },
+      "hit": {
+        "src": "marisaguard.gif",
+        "pivot": [
+          123,
+          435
+        ],
+        "fps": 30,
+        "count": 1
+      },
+      "launch": {
+        "src": "marisajumpandfall.gif",
+        "pivot": [
+          164,
+          475
+        ],
+        "fps": 14,
+        "once": true
+      },
+      "knockdown": {
+        "src": "marisacrouch.gif",
+        "pivot": [
+          99,
+          303
+        ],
+        "fps": 30,
+        "count": 1
+      },
+      "ko": {
+        "src": "marisacrouch.gif",
+        "pivot": [
+          99,
+          303
+        ],
+        "fps": 30,
+        "count": 1
+      },
+      "getup": {
+        "src": "marisacrouch.gif",
+        "pivot": [
+          99,
+          303
+        ],
+        "fps": 30,
+        "count": 1
+      },
+      "intro": {
+        "src": "marisaintropose.gif",
+        "pivot": [
+          214,
+          519
+        ],
+        "fps": 14,
+        "once": true
+      },
+      "win": {
+        "src": "marisawin.gif",
+        "pivot": [
+          214,
+          531
+        ],
+        "fps": 12,
+        "once": true
+      },
+      "5L": {
+        "src": "marisalight.gif",
+        "pivot": [
+          118,
+          391
+        ],
+        "fps": 30
+      },
+      "2L": {
+        "src": "marisatoetap.gif",
+        "pivot": [
+          133,
+          371
+        ],
+        "fps": 30
+      },
+      "jL": {
+        "src": "marisalight.gif",
+        "pivot": [
+          118,
+          391
+        ],
+        "fps": 30
+      },
+      "5M": {
+        "src": "marisamedium.gif",
+        "pivot": [
+          166,
+          467
+        ],
+        "fps": 18
+      },
+      "2M": {
+        "src": "marisalowkick.gif",
+        "pivot": [
+          216,
+          315
+        ],
+        "fps": 18
+      },
+      "jM": {
+        "src": "marisaairmagicattack.gif",
+        "pivot": [
+          184,
+          403
+        ],
+        "fps": 18
+      },
+      "5H": {
+        "src": "marisaheavy.gif",
+        "pivot": [
+          177,
+          487
+        ],
+        "fps": 20
+      },
+      "jH": {
+        "src": "marisajumpkick.gif",
+        "pivot": [
+          168,
+          419
+        ],
+        "fps": 20
+      },
+      "2H": {
+        "src": "marisabroomupper.gif",
+        "pivot": [
+          167,
+          487
+        ],
+        "fps": 18
+      },
+      "jS": {
+        "src": "marisajumpkick.gif",
+        "pivot": [
+          168,
+          419
+        ],
+        "fps": 18
+      },
+      "236S": {
+        "src": "marisaminibeam.gif",
+        "pivot": [
+          216,
+          447
+        ],
+        "fps": 22
+      },
+      "623S": {
+        "src": "marisabroomupper.gif",
+        "pivot": [
+          167,
+          487
+        ],
+        "fps": 20
+      },
+      "214S": {
+        "src": "marisabroomdash.gif",
+        "pivot": [
+          212,
+          355
+        ],
+        "fps": 22
+      },
+      "VANISH": {
+        "src": "marisabroomdash.gif",
+        "pivot": [
+          212,
+          355
+        ],
+        "fps": 22
+      },
+      "BURST": {
+        "src": "marisabomb.gif",
+        "pivot": [
+          110,
+          391
+        ],
+        "fps": 20
+      },
+      "SP1": {
+        "src": "marisaminibeam.gif",
+        "pivot": [
+          216,
+          447
+        ],
+        "fps": 24,
+        "once": true
+      },
+      "SP2": {
+        "src": "marisabomb.gif",
+        "pivot": [
+          110,
+          391
+        ],
+        "fps": 20
+      },
+      "SP3": {
+        "src": "marisamasterspark.gif",
+        "pivot": [
+          216,
+          447
+        ],
+        "fps": 20,
+        "once": true
+      }
+    }
+  },
+  "tutorial": {
+    "outro": "SEE? ORDINARY MAGICIAN. EXTRAORDINARY RESULTS. NOW GO PRACTISE!",
+    "lessons": [
+      {
+        "title": "STAR SHOWER",
+        "say": "PRESS U! STARS! LOTS OF THEM! TRY TO DODGE ALL THAT!",
+        "prompt": "PRESS U",
+        "goals": [["use:236S", "CALL DOWN THE STARS"]]
+      },
+      {
+        "title": "RAINBOW LIFT",
+        "say": "HOLD FORWARD AND PRESS U. UP THEY GO! I LOVE THIS PART.",
+        "prompt": "FORWARD + U",
+        "goals": [["use:623S", "LIFT THEM INTO THE SKY"]]
+      },
+      {
+        "title": "BROOM RUSH",
+        "say": "HOLD DOWN AND PRESS U. I GO FAST. THEY GO FLYING.",
+        "prompt": "DOWN + U",
+        "goals": [["use:214S", "RUSH THEM ON THE BROOM"]]
+      },
+      {
+        "title": "STAR SWEEP",
+        "say": "HOLD BACK AND PRESS U. SWEEP THE FLOOR WITH THEM. NO MOP NEEDED.",
+        "prompt": "BACK + U",
+        "goals": [["use:412S", "SWEEP THE STAGE"]]
+      },
+      {
+        "title": "STAR BEAM",
+        "say": "PRESS I, THEN J. A BIG BEAM. MY FAVOURITE. ONE BAR.",
+        "prompt": "I THEN J",
+        "goals": [["use:SP1", "USE YOUR LEVEL 1 SUPER"]]
+      },
+      {
+        "title": "STAR INSTALL",
+        "say": "PRESS I, THEN K. EVERY HIT CALLS A STAR. UNFAIR? SURE. FUN? VERY.",
+        "prompt": "I THEN K",
+        "goals": [["use:SP2", "USE YOUR LEVEL 2 SUPER"]]
+      }
+    ]
+  },
+  "voice": {
+    "intro": "marisa-intro.mp3",
+    "236S": "marisa-236s.mp3",
+    "623S": "marisa-623s.mp3",
+    "214S": "marisa-214s.mp3",
+    "412S": "marisa-412s.mp3",
+    "SP1": "marisa-sp1.mp3",
+    "SP3": "marisa-sp3.mp3",
+    "win": "marisa-win.mp3",
+    "lose": "marisa-lose.mp3"
+  },
+  "moves": {
+    "5L": {
+      "name": "SPARK JAB",
+      "note": "Fast star jab. Opens the rush.",
+      "cmd": "L",
+      "startup": 3,
+      "active": 2,
+      "recovery": 6,
+      "dmg": 20,
+      "hitstun": 14,
+      "blockstun": 10,
+      "hitstop": 5,
+      "push": 1.2,
+      "box": {
+        "x": 14,
+        "y": 62,
+        "w": 32,
+        "h": 18
+      },
+      "fx": "star",
+      "meter": {
+        "hit": 12,
+        "block": 6,
+        "whiff": 3
+      }
+    },
+    "5M": {
+      "name": "BROOM HOOK",
+      "note": "Hooks the foe closer. Keeps the rush on.",
+      "cmd": "M",
+      "startup": 5,
+      "active": 3,
+      "recovery": 10,
+      "dmg": 36,
+      "hitstun": 17,
+      "blockstun": 12,
+      "hitstop": 6,
+      "push": 0.5,
+      "pull": 10,
+      "box": {
+        "x": 14,
+        "y": 52,
+        "w": 48,
+        "h": 26
+      },
+      "step": {
+        "vx": 2.2,
+        "frames": 3
+      },
+      "fx": "star",
+      "meter": {
+        "hit": 14,
+        "block": 7,
+        "whiff": 3
+      }
+    },
+    "5H": {
+      "name": "RAINBOW SWEEP",
+      "note": "Wide broom sweep. Drags the foe in.",
+      "cmd": "H",
+      "startup": 9,
+      "active": 4,
+      "recovery": 15,
+      "dmg": 62,
+      "hitstun": 21,
+      "blockstun": 15,
+      "hitstop": 8,
+      "push": 0.8,
+      "pull": 14,
+      "box": {
+        "x": 12,
+        "y": 42,
+        "w": 62,
+        "h": 36
+      },
+      "step": {
+        "vx": 2.6,
+        "frames": 4
+      },
+      "fx": "rainbow",
+      "meter": {
+        "hit": 18,
+        "block": 9,
+        "whiff": 4
+      }
+    },
+    "2L": {
+      "name": "TOE SPARK",
+      "note": "Low spark. Starts the low chain.",
+      "cmd": "2 + L",
+      "startup": 3,
+      "active": 2,
+      "recovery": 7,
+      "dmg": 18,
+      "hitstun": 13,
+      "blockstun": 9,
+      "hitstop": 5,
+      "push": 1.2,
+      "box": {
+        "x": 12,
+        "y": 6,
+        "w": 30,
+        "h": 16
+      },
+      "fx": "star",
+      "meter": {
+        "hit": 11,
+        "block": 5,
+        "whiff": 3
+      }
+    },
+    "2M": {
+      "name": "LOW BROOM",
+      "note": "Low broom slide. Pulls in on hit.",
+      "cmd": "2 + M",
+      "startup": 6,
+      "active": 3,
+      "recovery": 11,
+      "dmg": 34,
+      "hitstun": 16,
+      "blockstun": 11,
+      "hitstop": 6,
+      "push": 0.6,
+      "pull": 8,
+      "box": {
+        "x": 12,
+        "y": 4,
+        "w": 46,
+        "h": 20
+      },
+      "step": {
+        "vx": 1.6,
+        "frames": 3
+      },
+      "fx": "star",
+      "meter": {
+        "hit": 14,
+        "block": 7,
+        "whiff": 3
+      }
+    },
+    "2H": {
+      "name": "MAGIC LIFT",
+      "note": "Star lift. Hold UP to chase the foe.",
+      "cmd": "2 + H",
+      "startup": 8,
+      "active": 4,
+      "recovery": 19,
+      "dmg": 52,
+      "hitstun": 25,
+      "blockstun": 15,
+      "hitstop": 7,
+      "push": 0.6,
+      "box": {
+        "x": 12,
+        "y": 38,
+        "w": 58,
+        "h": 78
+      },
+      "launch": {
+        "x": 0.6,
+        "y": 14.4
+      },
+      "step": {
+        "vx": 1.8,
+        "frames": 3
+      },
+      "fx": "star",
+      "meter": {
+        "hit": 16,
+        "block": 8,
+        "whiff": 4
+      }
+    },
+    "jL": {
+      "name": "AIR TAP",
+      "note": "Fast air poke. Rushes in.",
+      "cmd": "AIR L",
+      "startup": 2,
+      "active": 4,
+      "recovery": 7,
+      "dmg": 18,
+      "hitstun": 16,
+      "blockstun": 11,
+      "hitstop": 5,
+      "push": 0.4,
+      "box": {
+        "x": 10,
+        "y": 30,
+        "w": 38,
+        "h": 26
+      },
+      "fx": "star",
+      "meter": {
+        "hit": 11,
+        "block": 5,
+        "whiff": 2
+      }
+    },
+    "jM": {
+      "name": "AIR BROOM",
+      "note": "Air broom. Sucks the foe toward you.",
+      "cmd": "AIR M",
+      "startup": 4,
+      "active": 4,
+      "recovery": 10,
+      "dmg": 34,
+      "hitstun": 19,
+      "blockstun": 13,
+      "hitstop": 6,
+      "push": 0.2,
+      "pull": 12,
+      "box": {
+        "x": 8,
+        "y": 16,
+        "w": 48,
+        "h": 34
+      },
+      "fx": "star",
+      "meter": {
+        "hit": 14,
+        "block": 6,
+        "whiff": 3
+      }
+    },
+    "jH": {
+      "name": "METEOR KICK",
+      "note": "Hard air kick. Big juggle starter.",
+      "cmd": "AIR H",
+      "startup": 6,
+      "active": 6,
+      "recovery": 14,
+      "dmg": 58,
+      "hitstun": 24,
+      "blockstun": 15,
+      "hitstop": 8,
+      "push": 1.2,
+      "box": {
+        "x": 6,
+        "y": 8,
+        "w": 54,
+        "h": 48
+      },
+      "fx": "rainbow",
+      "meter": {
+        "hit": 18,
+        "block": 8,
+        "whiff": 3
+      }
+    },
+    "jS": {
+      "name": "SHOOTING STAR",
+      "note": "Dive with a star trail. Knocks down.",
+      "cmd": "AIR SPECIAL",
+      "startup": 8,
+      "active": 36,
+      "recovery": 12,
+      "dmg": 54,
+      "hitstun": 22,
+      "blockstun": 14,
+      "hitstop": 7,
+      "box": {
+        "x": 4,
+        "y": 0,
+        "w": 38,
+        "h": 38
+      },
+      "knockdown": true,
+      "dive": true,
+      "fx": "rainbow",
+      "meter": {
+        "hit": 16,
+        "block": 8,
+        "whiff": 4
+      }
+    },
+    "236S": {
+      "name": "STAR SHOWER",
+      "note": "Fires three stars in a fan. Covers the rush.",
+      "cmd": "SPECIAL",
+      "startup": 9,
+      "active": 1,
+      "recovery": 23,
+      "dmg": 0,
+      "box": {
+        "x": 20,
+        "y": 60,
+        "w": 20,
+        "h": 22
+      },
+      "projectile": {
+        "kind": "star",
+        "count": 3,
+        "spreadY": 13,
+        "spreadV": 0.25,
+        "color": "#ffd25e",
+        "speed": 8.4,
+        "w": 18,
+        "h": 18,
+        "dmg": 24,
+        "hitstun": 16,
+        "blockstun": 10,
+        "hitstop": 5,
+        "guard": "mid",
+        "life": 100,
+        "chip": 3,
+        "spawnY": 64
+      },
+      "fx": "star",
+      "meter": {
+        "hit": 15,
+        "block": 8,
+        "whiff": 5
+      }
+    },
+    "623S": {
+      "name": "RAINBOW LIFT",
+      "note": "Rising broom. Two hits, then chase up.",
+      "cmd": "FORWARD + SPECIAL",
+      "startup": 4,
+      "active": 4,
+      "recovery": 26,
+      "dmg": 44,
+      "hitstun": 22,
+      "blockstun": 15,
+      "hitstop": 7,
+      "push": 0.4,
+      "box": {
+        "x": 8,
+        "y": 30,
+        "w": 40,
+        "h": 72
+      },
+      "launch": {
+        "x": 0.8,
+        "y": 13.4
+      },
+      "multi": [
+        {
+          "at": 6,
+          "len": 2,
+          "dmg": 36,
+          "hitstun": 24,
+          "hitstop": 6,
+          "launch": {
+            "x": 1,
+            "y": 13.2
+          }
+        }
+      ],
+      "invuln": [
+        0,
+        8
+      ],
+      "riseSelf": 3.6,
+      "fx": "rainbow",
+      "meter": {
+        "hit": 20,
+        "block": 10,
+        "whiff": 6
+      }
+    },
+    "214S": {
+      "name": "BROOM RUSH",
+      "note": "Crosses up behind the foe. ARMOR: takes one hit.",
+      "cmd": "DOWN + SPECIAL",
+      "startup": 8,
+      "active": 5,
+      "recovery": 15,
+      "dmg": 56,
+      "hitstun": 22,
+      "blockstun": 13,
+      "hitstop": 8,
+      "push": 0.6,
+      "box": {
+        "x": 10,
+        "y": 14,
+        "w": 54,
+        "h": 58
+      },
+      "moveSelf": {
+        "vx": 0,
+        "frames": 0
+      },
+      "warp": {
+        "behind": true
+      },
+      "armor": 1,
+      "fx": "rainbow",
+      "meter": {
+        "hit": 16,
+        "block": 8,
+        "whiff": 5
+      }
+    },
+    "412S": {
+      "name": "STAR SWEEP",
+      "note": "Low broom sweep. Drags the foe in.",
+      "cmd": "BACK + SPECIAL",
+      "anim": "5H",
+      "style": "low",
+      "startup": 11,
+      "active": 4,
+      "recovery": 19,
+      "dmg": 58,
+      "hitstun": 22,
+      "blockstun": 14,
+      "hitstop": 8,
+      "guard": "low",
+            "box": { "x": 10, "y": 0, "w": 64, "h": 30 },
+      "push": 0.8,
+      "pull": 20,
+      "step": {
+        "vx": 1.4,
+        "frames": 3
+      },
+      "fx": "rainbow",
+      "meter": {
+        "hit": 16,
+        "block": 8,
+        "whiff": 5
+      }
+    },
+    "SP1": {
+      "name": "STAR BEAM",
+      "note": "Level 1. Rides the broom through the foe.",
+      "cmd": "SUPER + L",
+      "dmg": 130,
+      "cost": 0,
+      "level": 1,
+      "box": {
+        "x": 0,
+        "y": 0,
+        "w": 1,
+        "h": 1
+      }
+    },
+    "SP2": {
+      "name": "STAR INSTALL",
+      "note": "Level 2. Homing stars follow every hit.",
+      "cmd": "SUPER + M",
+      "dmg": 0,
+      "cost": 0,
+      "level": 2,
+      "install": true,
+      "box": {
+        "x": 0,
+        "y": 0,
+        "w": 1,
+        "h": 1
+      }
+    },
+    "SP3": {
+      "name": "MASTER SPARK",
+      "note": "Level 3. A huge rainbow beam.",
+      "beam": true,
+      "cmd": "SUPER + H",
+      "startup": 12,
+      "active": 4,
+      "recovery": 24,
+      "dmg": 60,
+      "hitstun": 26,
+      "blockstun": 16,
+      "hitstop": 10,
+      "push": 0,
+      "box": {
+        "x": 10,
+        "y": 26,
+        "w": 84,
+        "h": 74
+      },
+      "cost": 0,
+      "level": 3,
+      "cinematicOnHit": true,
+      "invuln": [
+        0,
+        16
+      ]
+    },
+    "BURST": {
+              "name": "STAR BURST",
+        "note": "Escape a combo in a ring of stars.",
+        "cmd": "DRIVE (IN HITSTUN)",
+        "dmg": 48,
+        "box": {
+          "x": -32,
+          "y": 10,
+          "w": 112,
+          "h": 80
+        },
+      "push": 6
+    },
+    "VANISH": {
+      "name": "BROOM STEP",
+      "anim": "VANISH"
+    }
+  }
+}

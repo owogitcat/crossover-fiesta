@@ -1,0 +1,21 @@
+{
+  "id": "mannequin",
+  "name": "SPRITE TEST",
+  "tag": "ASSET PACK TEST",
+  "sprite": {
+    "type": "sheet",
+    "src": "test-sheet.bmp",
+    "frameW": 96,
+    "frameH": 120,
+    "pivot": [48, 118],
+    "scale": 1,
+    "animations": {
+      "idle": { "start": 0, "count": 4, "fps": 6 },
+      "walk": { "start": 0, "count": 4, "fps": 10 },
+      "5L": { "start": 0, "count": 4, "fps": 18 },
+      "5M": { "start": 0, "count": 4, "fps": 18 },
+      "5H": { "start": 0, "count": 4, "fps": 18 },
+      "2H": { "start": 0, "count": 4, "fps": 18 }
+    }
+  }
+}

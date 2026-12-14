@@ -1,0 +1,1386 @@
+{
+  "id": "patchouli",
+  "name": "PATCHOULI",
+  "tag": "VOICELESS SCHOLAR",
+  "arcade": { "rank": 3, "stage": "bamboo" },
+  "style": "ZONING / ELEMENTS",
+  "signature": "EACH CAST TAKES THE NEXT ELEMENT. BOOK SWEEP HAS ARMOR.",
+  "healthScale": 0.85,
+  "stats": {
+    "walk": 0.68,
+    "dash": 0.82,
+    "jump": 1.12,
+    "airDash": 0.72
+  },
+  "supers": "moves",
+  "dash": {
+    "type": "teleport",
+    "distance": 92,
+    "color": "#b07dff",
+    "invuln": 5
+  },
+  "shield": {
+    "color": "#b07dff"
+  },
+  "sprite": {
+    "type": "gif",
+    "scale": 0.25,
+    "flip": true,
+    "portrait": [
+      62,
+      14,
+      118,
+      118
+    ],
+    "sources": {
+      "idle": {
+        "src": "patchidle.gif",
+        "pivot": [
+          122,
+          415
+        ],
+        "fps": 10
+      },
+      "walk": {
+        "src": "patchwalk.gif",
+        "pivot": [
+          102,
+          395
+        ],
+        "fps": 8.6
+      },
+      "walkback": {
+        "src": "patchwalk.gif",
+        "pivot": [
+          102,
+          395
+        ],
+        "fps": 8.6
+      },
+      "crouch": {
+        "src": "patchcrouch.gif",
+        "pivot": [
+          103,
+          287
+        ],
+        "fps": 30
+      },
+      "block": {
+        "src": "patchcrouch.gif",
+        "pivot": [
+          103,
+          287
+        ],
+        "fps": 20
+      },
+      "crouchblock": {
+        "src": "patchcrouch.gif",
+        "pivot": [
+          103,
+          287
+        ],
+        "fps": 20
+      },
+      "dash": {
+        "src": "patchdash.gif",
+        "pivot": [
+          162,
+          399
+        ],
+        "fps": 20
+      },
+      "dashback": {
+        "src": "patchdash.gif",
+        "pivot": [
+          162,
+          399
+        ],
+        "fps": 15
+      },
+      "jump": {
+        "src": "patchjumpandfall.gif",
+        "pivot": [
+          130,
+          407
+        ],
+        "fps": 10
+      },
+      "fall": {
+        "src": "patchjumpandfall.gif",
+        "pivot": [
+          130,
+          407
+        ],
+        "fps": 10
+      },
+      "hit": {
+        "src": "patchhurt.gif",
+        "pivot": [
+          165,
+          399
+        ],
+        "fps": 3,
+        "once": true
+      },
+      "launch": {
+        "src": "patchknocked.gif",
+        "pivot": [
+          274,
+          339
+        ],
+        "fps": 20,
+        "once": true
+      },
+      "knockdown": {
+        "src": "patchknocked.gif",
+        "pivot": [
+          274,
+          339
+        ],
+        "fps": 30
+      },
+      "ko": {
+        "src": "patchdead.gif",
+        "pivot": [
+          230,
+          155
+        ],
+        "fps": 30
+      },
+      "getup": {
+        "src": "patchknocked.gif",
+        "pivot": [
+          274,
+          339
+        ],
+        "fps": 20,
+        "once": true
+      },
+      "intro": {
+        "src": "patchintro.gif",
+        "pivot": [
+          107,
+          379
+        ],
+        "fps": 18,
+        "once": true
+      },
+      "win": {
+        "src": "patchpoint.gif",
+        "pivot": [
+          157,
+          395
+        ],
+        "fps": 18,
+        "once": true
+      },
+      "5L": {
+        "src": "patchlight.gif",
+        "pivot": [
+          126,
+          419
+        ],
+        "fps": 34
+      },
+      "2L": {
+        "src": "patchlight.gif",
+        "pivot": [
+          126,
+          419
+        ],
+        "fps": 34
+      },
+      "jL": {
+        "src": "patchlight.gif",
+        "pivot": [
+          126,
+          419
+        ],
+        "fps": 34
+      },
+      "5M": {
+        "src": "patchbookslam.gif",
+        "pivot": [
+          204,
+          475
+        ],
+        "fps": 16
+      },
+      "2M": {
+        "src": "patchbookslam.gif",
+        "pivot": [
+          204,
+          475
+        ],
+        "fps": 16
+      },
+      "jM": {
+        "src": "patchbookslam.gif",
+        "pivot": [
+          204,
+          475
+        ],
+        "fps": 16
+      },
+      "5H": {
+        "src": "patcharcaneslashheavy.gif",
+        "pivot": [
+          139,
+          395
+        ],
+        "fps": 23
+      },
+      "jH": {
+        "src": "patcharcaneslashheavy.gif",
+        "pivot": [
+          139,
+          395
+        ],
+        "fps": 23
+      },
+      "2H": {
+        "src": "patchbookblade.gif",
+        "pivot": [
+          301,
+          395
+        ],
+        "fps": 20
+      },
+      "jS": {
+        "src": "patcharcaneboopmedium.gif",
+        "pivot": [
+          76,
+          395
+        ],
+        "fps": 18
+      },
+      "236S": {
+        "src": "patchsummerfireball.gif",
+        "pivot": [
+          301,
+          395
+        ],
+        "fps": 16
+      },
+      "623S": {
+        "src": "patchwindyupper.gif",
+        "pivot": [
+          164,
+          407
+        ],
+        "fps": 22
+      },
+      "214S": {
+        "src": "patchwaterburst.gif",
+        "pivot": [
+          142,
+          403
+        ],
+        "fps": 18
+      },
+      "412S": {
+        "src": "patchicewall.gif",
+        "pivot": [
+          200,
+          395
+        ],
+        "fps": 18
+      },
+      "VANISH": {
+        "src": "patchdash.gif",
+        "pivot": [
+          162,
+          399
+        ],
+        "fps": 12
+      },
+      "BURST": {
+        "src": "patchgemattack.gif",
+        "pivot": [
+          164,
+          395
+        ],
+        "fps": 24
+      },
+      "SP1": {
+        "src": "patchfiretornado.gif",
+        "pivot": [
+          161,
+          407
+        ],
+        "fps": 20,
+        "once": true
+      },
+      "SP2": {
+        "src": "patchsawsend.gif",
+        "pivot": [
+          136,
+          395
+        ],
+        "fps": 24,
+        "once": true
+      },
+      "SP3": {
+        "src": "patchgemattack.gif",
+        "pivot": [
+          164,
+          395
+        ],
+        "fps": 20,
+        "once": true
+      }
+    }
+  },
+  "palette": {
+    "body": "#6f4fa8",
+    "shade": "#4b3277",
+    "edge": "#160f22",
+    "joint": "#d9c8ff",
+    "dark": "#2a1f3a",
+    "accent": "#c9a6f2",
+    "ghost": "#b07dff"
+  },
+  "theme": {
+    "backdrop": "violet",
+    "motif": "gem",
+    "glow": "#b07dff",
+    "cinematic": "gems",
+    "gems": [
+      "#ff7d5e",
+      "#6fc9ff",
+      "#8fe36b",
+      "#cfe3ff",
+      "#d9a066"
+    ],
+    "superTag": "FIVE ELEMENT SEAL",
+    "l3": {
+      "lines": [
+        {
+          "at": 36,
+          "text": "FIVE ELEMENTS. ALL AT ONCE."
+        },
+        {
+          "at": 128,
+          "text": "I WARNED YOU ONCE."
+        },
+        {
+          "at": 232,
+          "text": "FILED UNDER: DEFEAT."
+        }
+      ],
+      "beats": [
+        {
+          "at": 8,
+          "anim": "SP3",
+          "frame": 0,
+          "hold": 26
+        },
+        {
+          "at": 70,
+          "anim": "5H",
+          "frame": 4,
+          "hold": 22
+        },
+        {
+          "at": 170,
+          "anim": "2H",
+          "frame": 6,
+          "hold": 26
+        }
+      ]
+    }
+  },
+  "intro": {
+    "entrance": "statue",
+    "p1": [
+      "THE LIBRARY IS CLOSED.",
+      "THIS WILL BE BRIEF, AND PAINFUL."
+    ],
+    "p2": [
+      "ANOTHER LOUD VISITOR.",
+      "I WILL NOTE YOUR MISTAKES."
+    ],
+    "win": [
+      "DO NOT TOUCH THE BOOKS.",
+      "FILED UNDER: DEFEAT."
+    ]
+  },
+  "sound": {
+    "hitL": "patchouli/wood.wav",
+    "hitM": "patchouli/wood.wav",
+    "hitHPunch": "patchouli/metal.wav",
+    "hitHKick": "patchouli/metal.wav",
+    "guard": "patchouli/guard.wav",
+    "jump": "patchouli/cast.wav",
+    "jumpAir": "patchouli/cast.wav",
+    "jumpSp": "patchouli/cast.wav",
+    "blow": "patchouli/earth.wav",
+    "energy": "patchouli/cast.wav",
+    "elec": "patchouli/cast.wav",
+    "expL": "patchouli/exp_l.wav",
+    "expH": "patchouli/boom.wav",
+    "fire": "patchouli/fire.wav",
+    "water": "patchouli/water.wav",
+    "wood": "patchouli/wood.wav",
+    "metal": "patchouli/metal.wav",
+    "earth": "patchouli/earth.wav",
+    "ice": "patchouli/ice.wav"
+  },
+  "elements": [
+    {
+      "id": "fire",
+      "name": "FIRE",
+      "color": "#ff7d5e",
+      "cue": "fire",
+      "spell": {
+        "kind": "flame",
+        "w": 20,
+        "h": 20,
+        "dmg": 52,
+        "chip": 9,
+        "speed": 6.2,
+        "burn": {
+          "frames": 72,
+          "dmg": 4,
+          "every": 18
+        }
+      },
+      "body": {
+        "dmg": 70,
+        "hitstun": 26,
+        "color": "#ff7d5e",
+        "cue": "fire",
+        "burn": {
+          "frames": 60,
+          "dmg": 3,
+          "every": 20
+        }
+      },
+      "solid": {
+        "kind": "pillar",
+        "w": 22,
+        "h": 110,
+        "dmg": 18,
+        "burn": {
+          "frames": 50,
+          "dmg": 3,
+          "every": 20
+        }
+      },
+      "field": {
+        "dmg": 16,
+        "burn": {
+          "frames": 60,
+          "dmg": 3,
+          "every": 20
+        }
+      }
+    },
+    {
+      "id": "water",
+      "name": "WATER",
+      "color": "#6fc9ff",
+      "cue": "water",
+      "spell": {
+        "kind": "wave",
+        "w": 22,
+        "h": 18,
+        "dmg": 40,
+        "speed": 5.8,
+        "slow": {
+          "frames": 90,
+          "scale": 0.55
+        }
+      },
+      "body": {
+        "dmg": 56,
+        "hitstun": 24,
+        "color": "#6fc9ff",
+        "cue": "water",
+        "slow": {
+          "frames": 80,
+          "scale": 0.55
+        }
+      },
+      "solid": {
+        "kind": "pillar",
+        "w": 24,
+        "h": 90,
+        "dmg": 10,
+        "slow": {
+          "frames": 60,
+          "scale": 0.55
+        }
+      },
+      "field": {
+        "dmg": 10,
+        "slow": {
+          "frames": 60,
+          "scale": 0.5
+        }
+      }
+    },
+    {
+      "id": "wood",
+      "name": "WOOD",
+      "color": "#8fe36b",
+      "cue": "wood",
+      "spell": {
+        "kind": "leaf",
+        "dmg": 42,
+        "speed": 3.4,
+        "w": 16,
+        "h": 16,
+        "life": 180,
+        "homing": true,
+        "homeTurn": 0.09
+      },
+      "body": {
+        "dmg": 60,
+        "hitstun": 30,
+        "color": "#8fe36b",
+        "cue": "wood"
+      },
+      "solid": {
+        "kind": "pillar",
+        "w": 26,
+        "h": 96,
+        "dmg": 14,
+        "slow": {
+          "frames": 60,
+          "scale": 0.7
+        }
+      },
+      "field": {
+        "dmg": 12,
+        "slow": {
+          "frames": 50,
+          "scale": 0.7
+        }
+      }
+    },
+    {
+      "id": "metal",
+      "name": "METAL",
+      "color": "#cfe3ff",
+      "cue": "metal",
+      "spell": {
+        "kind": "shard",
+        "dmg": 34,
+        "speed": 9.4,
+        "w": 10,
+        "h": 10,
+        "life": 120,
+        "hitstun": 16,
+        "pierce": true
+      },
+      "body": {
+        "dmg": 78,
+        "hitstun": 22,
+        "color": "#cfe3ff",
+        "cue": "metal"
+      },
+      "solid": {
+        "kind": "pillar",
+        "w": 18,
+        "h": 86,
+        "dmg": 30,
+        "rehit": 40
+      },
+      "field": {
+        "dmg": 20
+      }
+    },
+    {
+      "id": "earth",
+      "name": "EARTH",
+      "color": "#d9a066",
+      "cue": "earth",
+      "spell": {
+        "kind": "rock",
+        "dmg": 64,
+        "speed": 3.6,
+        "hitstop": 10,
+        "w": 20,
+        "h": 20
+      },
+      "body": {
+        "dmg": 72,
+        "hitstun": 24,
+        "push": 5.5,
+        "color": "#d9a066",
+        "cue": "earth"
+      },
+      "solid": {
+        "kind": "pillar",
+        "w": 30,
+        "h": 104,
+        "dmg": 0
+      },
+      "field": {
+        "dmg": 18,
+        "push": 1.2
+      }
+    },
+    {
+      "id": "ice",
+      "name": "ICE",
+      "color": "#bfefff",
+      "cue": "ice",
+      "spell": {
+        "kind": "crystal",
+        "dmg": 76,
+        "speed": 3.2,
+        "hitstun": 24,
+        "hitstop": 10,
+        "w": 20,
+        "h": 24,
+        "life": 130
+      },
+      "body": {
+        "dmg": 64,
+        "hitstun": 28,
+        "color": "#bfefff",
+        "cue": "ice",
+        "slow": {
+          "frames": 70,
+          "scale": 0.6
+        }
+      },
+      "solid": {
+        "kind": "pillar",
+        "w": 26,
+        "h": 100,
+        "dmg": 16,
+        "slow": {
+          "frames": 50,
+          "scale": 0.6
+        }
+      },
+      "field": {
+        "dmg": 14,
+        "slow": {
+          "frames": 70,
+          "scale": 0.6
+        }
+      }
+    }
+  ],
+  "tutorial": {
+    "outro": "LESSON RECORDED. DO NOT MAKE ME REPEAT IT.",
+    "lessons": [
+      {
+        "title": "ELEMENT ORB",
+        "say": "PRESS U. AN ORB. WHICH ELEMENT IT BECOMES IS YOUR PROBLEM, NOT MINE.",
+        "prompt": "PRESS U",
+        "goals": [["use:236S", "SEND AN ELEMENT ORB"]]
+      },
+      {
+        "title": "ARCANE SAW",
+        "say": "HOLD FORWARD AND PRESS U. A SAW. IT KEEPS GOING AFTER YOU STOP.",
+        "prompt": "FORWARD + U",
+        "goals": [["use:623S", "LAUNCH AN ARCANE SAW"]]
+      },
+      {
+        "title": "ICE WALL",
+        "say": "HOLD DOWN AND PRESS U. A WALL. YOU MAY STOP WALKING INTO ME.",
+        "prompt": "DOWN + U",
+        "goals": [["use:214S", "RAISE AN ICE WALL"]]
+      },
+      {
+        "title": "THIN BEAM",
+        "say": "HOLD BACK AND PRESS U. A LINE. SHORT, THIN, EFFICIENT.",
+        "prompt": "BACK + U",
+        "goals": [["use:412S", "FIRE A THIN BEAM"]]
+      },
+      {
+        "title": "ARCANE BEAM",
+        "say": "PRESS I, THEN J. ONE BAR. A BEAM IS A SIMPLE ARGUMENT.",
+        "prompt": "I THEN J",
+        "goals": [["use:SP1", "USE YOUR LEVEL 1 SUPER"]]
+      },
+      {
+        "title": "ELEMENTAL FIELD",
+        "say": "PRESS I, THEN K. STAND IN IT AND LEARN SOMETHING.",
+        "prompt": "I THEN K",
+        "goals": [["use:SP2", "USE YOUR LEVEL 2 SUPER"]]
+      }
+    ]
+  },
+  "voice": {
+    "intro": "patchouli-intro.mp3",
+    "236S": "patchouli-236s.mp3",
+    "623S": "patchouli-623s.mp3",
+    "214S": "patchouli-214s.mp3",
+    "412S": "patchouli-412s.mp3",
+    "jS": "patchouli-js.mp3",
+    "SP1": "patchouli-sp1.mp3",
+    "SP3": "patchouli-sp3.mp3",
+    "win": "patchouli-win.mp3",
+    "lose": "patchouli-lose.mp3"
+  },
+  "moves": {
+    "5L": {
+      "name": "INDEX STRIKE",
+      "note": "Slow book jab. Huge for a light, so it covers the walk-in.",
+      "style": "punch",
+      "startup": 7,
+      "active": 3,
+      "recovery": 11,
+      "dmg": 30,
+      "hitstun": 16,
+      "blockstun": 12,
+      "hitstop": 6,
+      "push": 2,
+      "box": {
+        "x": 14,
+        "y": 56,
+        "w": 42,
+        "h": 24
+      },
+      "gatling": [
+        "5M",
+        "2M",
+        "5H",
+        "2H"
+      ],
+      "chain": [
+        "2L"
+      ],
+      "meter": {
+        "hit": 8,
+        "block": 4,
+        "whiff": 2
+      }
+    },
+    "5M": {
+      "name": "SHELF SHOVE",
+      "note": "Long arm, long recovery. The first real wall.",
+      "style": "punchHeavy",
+      "startup": 10,
+      "active": 4,
+      "recovery": 14,
+      "dmg": 54,
+      "hitstun": 19,
+      "blockstun": 14,
+      "hitstop": 7,
+      "push": 3,
+      "step": {
+        "vx": 1.1,
+        "frames": 3
+      },
+      "box": {
+        "x": 12,
+        "y": 44,
+        "w": 58,
+        "h": 34
+      },
+      "gatling": [
+        "5H",
+        "2H"
+      ],
+      "chain": [
+        "2M"
+      ],
+      "meter": {
+        "hit": 10,
+        "block": 5,
+        "whiff": 3
+      }
+    },
+    "5H": {
+      "name": "BOOK SWEEP",
+      "note": "Wide heavy. ARMOR: takes one hit through the swing.",
+      "style": "kick",
+      "fx": "arcSlash",
+      "startup": 14,
+      "active": 5,
+      "recovery": 20,
+      "dmg": 84,
+      "hitstun": 23,
+      "blockstun": 17,
+      "hitstop": 10,
+      "armor": 1,
+      "push": 4.4,
+      "step": {
+        "vx": 1.2,
+        "frames": 4
+      },
+      "box": {
+        "x": 10,
+        "y": 36,
+        "w": 72,
+        "h": 50
+      },
+      "gatling": [
+        "2H"
+      ],
+      "chain": [
+        "2H"
+      ],
+      "meter": {
+        "hit": 14,
+        "block": 7,
+        "whiff": 4
+      }
+    },
+    "2L": {
+      "name": "LOW INDEX",
+      "note": "Low poke. Her only fast button, and it is not fast.",
+      "style": "low",
+      "startup": 8,
+      "active": 3,
+      "recovery": 12,
+      "dmg": 26,
+      "hitstun": 15,
+      "blockstun": 11,
+      "hitstop": 6,
+      "push": 1.8,
+      "box": {
+        "x": 12,
+        "y": 4,
+        "w": 42,
+        "h": 20
+      },
+      "gatling": [
+        "2M",
+        "5M",
+        "2H"
+      ],
+      "chain": [
+        "5L"
+      ],
+      "meter": {
+        "hit": 8,
+        "block": 4,
+        "whiff": 2
+      }
+    },
+    "2M": {
+      "name": "LOW SHELF",
+      "note": "Long low. Reaches past most jabs.",
+      "style": "low",
+      "startup": 11,
+      "active": 4,
+      "recovery": 15,
+      "dmg": 46,
+      "hitstun": 18,
+      "blockstun": 13,
+      "hitstop": 7,
+      "push": 2.8,
+      "step": {
+        "vx": 0.8,
+        "frames": 3
+      },
+      "box": {
+        "x": 10,
+        "y": 2,
+        "w": 56,
+        "h": 26
+      },
+      "gatling": [
+        "2H",
+        "5H"
+      ],
+      "chain": [
+        "5M"
+      ],
+      "meter": {
+        "hit": 10,
+        "block": 5,
+        "whiff": 3
+      }
+    },
+    "2H": {
+      "name": "TOME LIFT",
+      "note": "Launcher. The book goes up; so does the visitor.",
+      "style": "launcher",
+      "startup": 12,
+      "active": 5,
+      "recovery": 24,
+      "dmg": 68,
+      "hitstun": 24,
+      "blockstun": 16,
+      "hitstop": 10,
+      "push": 1.5,
+      "launch": {
+        "x": 0.6,
+        "y": 12.8
+      },
+      "step": {
+        "vx": 1.1,
+        "frames": 3
+      },
+      "box": {
+        "x": 10,
+        "y": 36,
+        "w": 62,
+        "h": 76
+      },
+      "gatling": [],
+      "meter": {
+        "hit": 12,
+        "block": 6,
+        "whiff": 4
+      }
+    },
+    "jL": {
+      "name": "AIR INDEX",
+      "note": "Slow air poke with a wide cover.",
+      "style": "airPunch",
+      "startup": 5,
+      "active": 5,
+      "recovery": 10,
+      "dmg": 28,
+      "hitstun": 18,
+      "blockstun": 13,
+      "hitstop": 6,
+      "push": 0.8,
+      "box": {
+        "x": 8,
+        "y": 28,
+        "w": 46,
+        "h": 32
+      },
+      "gatling": [
+        "jM",
+        "jH"
+      ],
+      "meter": {
+        "hit": 8,
+        "block": 4,
+        "whiff": 2
+      }
+    },
+    "jM": {
+      "name": "AIR SHELF",
+      "note": "Air medium. Keeps the foe in front of her.",
+      "style": "airKick",
+      "startup": 7,
+      "active": 5,
+      "recovery": 12,
+      "dmg": 44,
+      "hitstun": 20,
+      "blockstun": 14,
+      "hitstop": 7,
+      "push": 1.4,
+      "box": {
+        "x": 6,
+        "y": 16,
+        "w": 52,
+        "h": 40
+      },
+      "gatling": [
+        "jH"
+      ],
+      "meter": {
+        "hit": 10,
+        "block": 5,
+        "whiff": 3
+      }
+    },
+    "jH": {
+      "name": "AIR TOME",
+      "note": "Big air heavy. The only air hit that is worth the risk.",
+      "style": "airKick",
+      "startup": 9,
+      "active": 6,
+      "recovery": 16,
+      "dmg": 72,
+      "hitstun": 23,
+      "blockstun": 16,
+      "hitstop": 10,
+      "push": 2.2,
+      "box": {
+        "x": 4,
+        "y": 6,
+        "w": 62,
+        "h": 54
+      },
+      "gatling": [],
+      "meter": {
+        "hit": 12,
+        "block": 6,
+        "whiff": 4
+      }
+    },
+    "jS": {
+      "name": "FALLING TOME",
+      "note": "Dive. Knocks down, so she can set a zone.",
+      "style": "dive",
+      "startup": 12,
+      "active": 34,
+      "recovery": 14,
+      "dmg": 58,
+      "hitstun": 22,
+      "blockstun": 14,
+      "hitstop": 8,
+      "push": 2.4,
+      "knockdown": true,
+      "dive": true,
+      "diveVx": 4.2,
+      "fx": "starfall",
+      "box": {
+        "x": 4,
+        "y": 0,
+        "w": 44,
+        "h": 44
+      },
+      "gatling": [],
+      "meter": {
+        "hit": 12,
+        "block": 6,
+        "whiff": 4
+      }
+    },
+    "236S": {
+      "name": "ELEMENT ORB",
+      "note": "Casts the next element. The queue advances.",
+      "style": "cast",
+      "startup": 16,
+      "active": 1,
+      "recovery": 26,
+      "dmg": 0,
+      "hitstun": 20,
+      "blockstun": 12,
+      "hitstop": 7,
+      "guard": "mid",
+      "elementCast": true,
+      "box": {
+        "x": 20,
+        "y": 60,
+        "w": 20,
+        "h": 22
+      },
+      "projectile": {
+        "kind": "star",
+        "speed": 5.2,
+        "w": 14,
+        "h": 14,
+        "dmg": 50,
+        "hitstun": 20,
+        "blockstun": 12,
+        "hitstop": 7,
+        "guard": "mid",
+        "life": 150,
+        "chip": 6,
+        "spawnY": 64
+      },
+      "gatling": [],
+      "meter": {
+        "hit": 10,
+        "block": 5,
+        "whiff": 4
+      }
+    },
+    "623S": {
+      "name": "ARCANE SAW",
+      "note": "Forward plus special. A heavy saw: it arcs, lands, and skips.",
+      "style": "cast",
+      "cmd": "FORWARD + SPECIAL",
+      "startup": 14,
+      "active": 1,
+      "recovery": 30,
+      "dmg": 0,
+      "hitstun": 22,
+      "blockstun": 13,
+      "hitstop": 8,
+      "guard": "mid",
+      "launch": null,
+      "riseSelf": 0,
+      "invuln": [
+        0,
+        0
+      ],
+      "box": {
+        "x": 20,
+        "y": 46,
+        "w": 22,
+        "h": 22
+      },
+      "projectile": {
+        "kind": "saw",
+        "speed": 6.4,
+        "vy": 4.4,
+        "gravity": 0.26,
+        "bounce": 0.5,
+        "spawnY": 54,
+        "w": 30,
+        "h": 30,
+        "dmg": 60,
+        "hitstun": 24,
+        "blockstun": 14,
+        "hitstop": 9,
+        "guard": "mid",
+        "life": 170,
+        "chip": 8,
+        "color": "#cfd9e6",
+        "cue": "metal"
+      },
+      "gatling": [],
+      "meter": {
+        "hit": 12,
+        "block": 6,
+        "whiff": 5
+      }
+    },
+    "214S": {
+      "name": "ICE WALL",
+      "note": "Down plus special. Ice spouts up and waits. Strike it and it bursts.",
+      "style": "cast",
+      "cmd": "DOWN + SPECIAL",
+      "startup": 18,
+      "active": 1,
+      "recovery": 26,
+      "dmg": 0,
+      "hitstun": 18,
+      "blockstun": 12,
+      "hitstop": 6,
+      "guard": "mid",
+      "invuln": [
+        0,
+        4
+      ],
+      "moveSelf": null,
+      "knockdown": false,
+      "box": {
+        "x": 16,
+        "y": 30,
+        "w": 22,
+        "h": 40
+      },
+      "projectile": {
+        "kind": "crystalwall",
+        "speed": 0,
+        "offsetX": 74,
+        "spawnY": 59,
+        "w": 48,
+        "h": 118,
+        "dmg": 0,
+        "hitstun": 16,
+        "blockstun": 12,
+        "hitstop": 6,
+        "guard": "mid",
+        "life": 480,
+        "solid": true,
+        "fragile": true,
+        "rise": 14,
+        "color": "#bfefff",
+        "cue": "ice",
+        "burst": {
+          "kind": "crystal",
+          "speed": 0,
+          "w": 190,
+          "h": 140,
+          "dmg": 34,
+          "hitstun": 22,
+          "blockstun": 13,
+          "hitstop": 9,
+          "guard": "mid",
+          "life": 6,
+          "pierce": true,
+          "color": "#e8fbff",
+          "cue": "ice"
+        }
+      },
+      "gatling": [],
+      "meter": {
+        "hit": 8,
+        "block": 4,
+        "whiff": 4
+      }
+    },
+    "412S": {
+      "name": "THIN BEAM",
+      "note": "Back plus special. A needle of arcane light, the full width of the stage.",
+      "style": "cast",
+      "cmd": "BACK + SPECIAL",
+      "startup": 12,
+      "active": 1,
+      "recovery": 20,
+      "dmg": 0,
+      "hitstun": 20,
+      "blockstun": 12,
+      "hitstop": 8,
+      "guard": "mid",
+      "box": {
+        "x": 18,
+        "y": 52,
+        "w": 20,
+        "h": 20
+      },
+      "projectile": {
+        "kind": "beam",
+        "speed": 0,
+        "spawnY": 56,
+        "w": 720,
+        "h": 14,
+        "dmg": 58,
+        "hitstun": 22,
+        "blockstun": 12,
+        "hitstop": 8,
+        "guard": "mid",
+        "life": 12,
+        "pierce": true,
+        "chip": 7,
+        "color": "#d9c8ff",
+        "cue": "metal"
+      },
+      "gatling": [],
+      "meter": {
+        "hit": 8,
+        "block": 4,
+        "whiff": 4
+      }
+    },
+    "SP1": {
+      "name": "ARCANE BEAM",
+      "note": "Level 1. She charges, then fires a stage-long beam of raw arcana.",
+      "style": "super1",
+      "startup": 22,
+      "active": 1,
+      "recovery": 30,
+      "dmg": 0,
+      "hitstun": 20,
+      "blockstun": 12,
+      "hitstop": 6,
+      "guard": "mid",
+      "push": 1,
+      "invuln": [
+        0,
+        10
+      ],
+      "cost": 0,
+      "level": 1,
+      "superFreeze": 18,
+      "moveSelf": null,
+      "multi": [],
+      "fx": "charge",
+      "box": {
+        "x": 20,
+        "y": 40,
+        "w": 24,
+        "h": 50
+      },
+      "projectile": {
+        "kind": "beam",
+        "speed": 0,
+        "spawnY": 58,
+        "w": 760,
+        "h": 40,
+        "dmg": 30,
+        "hitstun": 20,
+        "blockstun": 12,
+        "hitstop": 6,
+        "guard": "mid",
+        "life": 24,
+        "rehit": 5,
+        "pierce": true,
+        "chip": 5,
+        "color": "#c9a6f2",
+        "cue": "cast"
+      },
+      "gatling": [],
+      "superCancel": false,
+      "meter": {
+        "hit": 0,
+        "block": 0,
+        "whiff": 0
+      }
+    },
+    "SP2": {
+      "name": "ELEMENTAL FIELD",
+      "note": "Level 2. The current element, left standing as a zone.",
+      "style": "super2",
+      "startup": 16,
+      "active": 1,
+      "recovery": 34,
+      "dmg": 0,
+      "hitstun": 12,
+      "blockstun": 8,
+      "hitstop": 5,
+      "guard": "mid",
+      "elementCast": true,
+      "elementKey": "field",
+      "projectile": {
+        "kind": "field",
+        "speed": 0,
+        "offsetX": 64,
+        "w": 120,
+        "h": 104,
+        "dmg": 14,
+        "hitstun": 12,
+        "blockstun": 8,
+        "hitstop": 5,
+        "guard": "mid",
+        "life": 240,
+        "rehit": 24,
+        "pierce": true,
+        "spawnY": 40,
+        "chip": 3
+      },
+      "invuln": [
+        0,
+        4
+      ],
+      "superFreeze": 14,
+      "moveSelf": null,
+      "multi": [],
+      "box": {
+        "x": 20,
+        "y": 20,
+        "w": 24,
+        "h": 24
+      },
+      "gatling": [],
+      "superCancel": false,
+      "meter": {
+        "hit": 0,
+        "block": 0,
+        "whiff": 0
+      }
+    },
+    "SP3": {
+      "name": "ROYAL FLARE",
+      "note": "Level 3. Five gems, five colours, one conclusion.",
+      "style": "super3",
+      "startup": 16,
+      "active": 4,
+      "recovery": 26,
+      "dmg": 70,
+      "hitstun": 26,
+      "blockstun": 16,
+      "hitstop": 10,
+      "guard": "mid",
+      "push": 0,
+      "cost": 0,
+      "level": 3,
+      "cinematicOnHit": true,
+      "invuln": [
+        0,
+        18
+      ],
+      "box": {
+        "x": 8,
+        "y": 24,
+        "w": 84,
+        "h": 76
+      }
+    },
+    "VANISH": {
+      "name": "PHASE OUT",
+      "cmd": "BACK + DRIVE"
+    },
+    "BURST": {
+      "name": "SIGN BURST",
+      "dmg": 56,
+      "push": 7,
+      "box": {
+        "x": -28,
+        "y": 12,
+        "w": 106,
+        "h": 78
+      }
+    }
+  }
+}

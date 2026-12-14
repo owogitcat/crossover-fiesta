@@ -1,0 +1,4 @@
+{
+  "_help": "Add a folder name here to register a new character pack. The game loads characters/<id>/character.json.",
+  "characters": ["reimu", "marisa", "patchouli", "cirno", "alice", "remilia"]
+}
