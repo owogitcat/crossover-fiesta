@@ -12,6 +12,7 @@ import { SealTrap } from './combat.js';
 import { sfx } from './audio.js';
 import { ShotPlayer } from './cinematic/player.js';
 import { shotFor } from './cinematic/shots.js';
+import { refillAmmo, setLunatic } from './ammo.js';
 
 const LEN = { 1: 132, 2: 84, 3: 268 };
 
@@ -172,6 +173,7 @@ export class Cinematic {
     this.install = !!(mv.SP2 && mv.SP2.install);
     this.spark = !!(mv.SP3 && mv.SP3.beam);
     this.beam = 0;
+    this.beamLen = 0;
     this.beamHits = 0;
     const nm = (key, fallback) => (mv[key] && mv[key].name) || fallback;
     this.names = { 1: nm('SP1', 'SPIRIT SIGN'), 2: nm('SP2', 'SEAL BRAND'), 3: nm('SP3', 'FANTASY SEAL') };
@@ -186,6 +188,7 @@ export class Cinematic {
     defender.state = 'cinematic';
     attacker.stateFrame = 0;
     defender.stateFrame = 0;
+    const castMove = attacker.move;
     attacker.move = null;
     defender.move = null;
     attacker.facing = defender.x >= attacker.x ? 1 : -1;
@@ -211,7 +214,8 @@ export class Cinematic {
     // A pack picks its level 3 with `cinematicVariant`, and the debug replay
     // can ask for one by id. "classic" keeps the hand-written path.
     if (level === 3) {
-      const variant = shotId || (attacker.char && attacker.char.cinematicVariant) || null;
+      // A move may pick its own shot data (an upgraded level 3), then the pack.
+      const variant = shotId || (castMove && castMove.cinematicVariant) || (attacker.char && attacker.char.cinematicVariant) || null;
       const data = shotFor(attacker.char && attacker.char.id, 'SP3', variant);
       if (data) {
         this.shot = new ShotPlayer(game, attacker, defender, data, { sfx });
@@ -414,15 +418,23 @@ export class Cinematic {
     }
     if (f === 104 && !this.blastDone) {
       this.blastDone = true;
+      // The finisher is a short STAR BEAM, not only a burst of sparks.
+      this.beam = 1;
+      this.beamLen = Math.abs(d.x - a.x) + 150;
       g.vfx.impactFrame('#ffffff', 0.9);
       g.camera.shake(10, 22);
       g.vfx.ring(d.x, 50, this.theme.glow, 120);
       g.vfx.starBurst(d.x, 56, 40, this.theme.glow);
       g.vfx.speedLines(FACING, 18, 70);
+      g.vfx.text(d.x, 130, 'STAR BEAM', 34, this.theme.glow);
       this.hit(d, 64, 1.5);
       d.vx = FACING * 6;
       d.vy = 8;
       d.y = Math.max(d.y, 0.1);
+    }
+    if (this.beam > 0) {
+      if (f < 118) this.beam = Math.min(12, this.beam + 2);
+      else this.beam = Math.max(0, this.beam - 2);
     }
     if (f > 108) {
       a.y = Math.max(0, a.y - 1.6);
@@ -1088,6 +1100,10 @@ export class Cinematic {
     const d = this.d;
 
     g.cinematic = null;
+    // The cut's opening touch may have left hit-stop on either fighter. The
+    // cutscene has already played that freeze, so nobody holds it after.
+    a.hitstop = 0;
+    d.hitstop = 0;
     g.camera.free = false;
     g.camera.zoom = 1.1;
     g.camera.x = (a.x + d.x) / 2;
@@ -1108,6 +1124,10 @@ export class Cinematic {
     d.state = d.grounded ? 'idle' : 'air';
     d.stateFrame = 0;
     d.move = null;
+    // End of any cinematic: the mannequin stage and frozen-block tint stop.
+    a.cinematicMannequin = false;
+    d.cinematicMannequin = false;
+    d.freezeTint = null;
 
     if (this.level === 1) {
       d.state = 'launched';
@@ -1143,6 +1163,15 @@ export class Cinematic {
       d.stun = end.defender.stun;
       d.animOverride = null;
       d.flash = 0;
+      // Freeze immunity window from the data: the foe cannot be re-frozen now.
+      if (end.defender.freezeImmune) {
+        d.freezeImmune = Math.max(d.freezeImmune || 0, end.defender.freezeImmune);
+      }
+      // A finisher shot may refill the attacker's magazine at the end.
+      if (this.shot.data && this.shot.data.refillAmmo && a.ammo) {
+        refillAmmo(a, 'max');
+        setLunatic(a, 0);
+      }
       g.setBanner(this.names[3], this.superTag, 46, '#23282c', 2);
     } else {
       d.state = 'launched';
@@ -1601,8 +1630,15 @@ export class Cinematic {
     const x0 = a.x + dir * 20;
     const cy = GROUND_LINE - (a.y + 52);
     const grow = Math.min(1, this.beam / 12);
-    const len = (dir > 0 ? STAGE_W - x0 : x0) + 140;
+    // A level 1 finisher sets its own length; the level 3 Master Spark covers
+    // the whole stage.
+    const len = this.beamLen || (dir > 0 ? STAGE_W - x0 : x0) + 140;
     this.game.vfx.beam(g, x0, cy, dir, len, grow, this.frame);
+  }
+
+  // World space, drawn after the backdrop and before the fighters.
+  drawBehind(g) {
+    if (this.shot) return this.shot.drawBehind(g);
   }
 
   // World space, drawn inside the camera transform.
@@ -1610,6 +1646,7 @@ export class Cinematic {
     if (this.shot) return this.shot.drawWorld(g);
     if (this.level === 1) {
       for (const o of this.orbs) drawOrb(g, o.x, o.y, 6, 1, this.frame * 0.1 + o.ang);
+      if (this.rush && this.beam > 0) this.drawSparkBeam(g);
       const a = this.a;
       if (this.frame > 10 && this.frame < 56) {
         g.globalAlpha = 0.28;

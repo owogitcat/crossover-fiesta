@@ -17,9 +17,14 @@ export const AIR_DRAG = 0.985;
 export const STAGE_W = 1280;
 export const WALL = 46;
 
-// Meter: 5 chunks of 100.
+// Super meter: 5 chunks of 100.
 export const MAX_METER = 500;
 export const CHUNK = 100;
+
+// Drive gauge: 6 green chunks of 100. Every chunk is one drive bar.
+export const MAX_DRIVE = 600;
+export const DRIVE_CHUNK = 100;
+export const DRIVE_CHUNKS = 6;
 
 export const HEALTH_MAX = 1000;
 
@@ -31,26 +36,41 @@ export const TUNE = {
   queueFrames: 4,
   superWindow: 20,         // frames SUPER waits for the strength button
 
-  // Meter costs, in meter points (100 = one bar).
+  // Super costs, in meter points (100 = one bar).
   superCost: { 1: 100, 2: 200, 3: 300 },
-  dashCancelCost: 40,
-  vanishCost: 100,
-  burstCost: 100,
+
+  // Drive costs, in drive points (100 = one drive bar).
+  dashCancelCost: 100,     // DRIVE RUSH cancel off a connected hit
+  vanishCost: 200,         // back + DRIVE warp
+  burstCost: 200,          // DRIVE BURST escape
+  driveImpactCost: 200,    // down + DRIVE armored impact
+  pushblockCost: 200,      // DRIVE REVERSAL while blocking
+  pushblockPush: 26,       // world pixels the attacker slides away
 
   // DRIVE feel. Every DRIVE action shows more than a normal move does: a flash,
-  // a wider shake and a longer freeze. A burst is the loudest of them.
+  // a wider shake and a longer freeze. Drive Impact is the loudest of them.
   driveFeel: {
     burstFlash: 0.28,        // screen flash alpha when a burst fires (keep it soft)
     burstShake: 13,          // camera shake strength on a burst
     burstShakeFrames: 20,    // frames the burst shake lasts
     burstFreeze: 12,         // extra hit-stop frames on the burst
     vanishShake: 7,          // shake when a vanish warps
-    dashShake: 4,            // shake on a DRIVE dash cancel
-    pushblockShake: 7,       // shake on a push block
+    dashShake: 4,            // shake on a DRIVE RUSH cancel
+    pushblockShake: 7,       // shake on a Drive Reversal
+    impactShake: 12,         // shake when Drive Impact lands
+    impactShakeFrames: 20,   // frames the impact shake lasts
+    impactFlash: 0.3,        // screen flash alpha on a Drive Impact hit
   },
-  pushblockCost: 50,       // DRIVE while blocking shoves the attacker back
-  pushblockPush: 26,       // world pixels the attacker slides away
-  chargeRate: 0.45,        // meter per frame while DRIVE is held still
+
+  // Drive gauge rules. The gauge slowly refills after a short delay. Spending
+  // the last point starts Burnout: no Drive actions until the gauge refills.
+  driveRegenDelay: 50,     // frames after a spend before the gauge refills
+  driveRegenRate: 0.3,     // drive points per frame (one bar about 5.5 seconds)
+  burnoutFrames: 240,      // frames locked out of Drive actions (4 seconds)
+  driveBlockstunPenalty: 8, // extra blockstun while burnt out
+  driveImpactBlockDrain: 100, // drive shaved off a defender who blocks Drive Impact
+  driveImpactBurnoutStun: 16, // extra blockstun on a burnt-out blocker
+  chargeRate: 0.45,        // super meter per frame while DRIVE is held still
 
   // Cancels
   cancelWindow: 12,        // frames after contact you can cancel a normal

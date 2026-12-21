@@ -2,6 +2,7 @@
 // Every pose is a set of joint angles, so animation is smooth and costs no art.
 
 import { makeCanvas, pxDisc } from './util.js';
+import { paletteColours } from './character.js';
 
 export const PALETTE = {
   body: '#f8fafb',
@@ -182,6 +183,21 @@ export function knockdownPose() {
     legF: [-30, -20],
     legB: [-5, -30],
     spin: 90,
+  });
+}
+
+// A formal bow: straight legs, torso folded forward, arms at the sides.
+export function bowPose() {
+  return P({
+    hipY: 45,
+    lean: 46,
+    head: 8,
+    armF: [10, -6],
+    armB: [-10, -6],
+    legF: [4, -2],
+    legB: [-4, -2],
+    footF: 0,
+    footB: 0,
   });
 }
 
@@ -567,7 +583,7 @@ export function renderDollSprite(fighter) {
     originX: pivotX,
     originY: pivotY,
     // A pack without sprites wears its own palette on the mannequin.
-    palette: fighter.char && fighter.char.palette ? fighter.char.palette : fighter.palette,
+    palette: fighter.char ? paletteColours(fighter.char, fighter.palette | 0) : fighter.palette,
   });
   return { canvas, pivotX, pivotY };
 }

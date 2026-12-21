@@ -3,7 +3,7 @@
 // A pack can carry its own lessons in character.json under "tutorial". Those
 // run in the fighter's voice and cover her specials and supers.
 
-import { C, SCREEN, panel, label, slantText, rgba } from './theme.js';
+import { C, SCREEN, panel, label, slantText, rgba, rr, cornerMarks, hFadeLine } from './theme.js';
 import { sfx } from './audio.js';
 
 const W = SCREEN.w;
@@ -34,7 +34,7 @@ const LESSONS = [
   },
   {
     title: 'LAUNCHER',
-    prompt: 'HOLD S, TAP L, K, L. THEN HOLD W TO FOLLOW.',
+    prompt: 'HOLD S, TAP J, K, L. THEN HOLD W TO FOLLOW.',
     goals: [
       ['launch', 'LAUNCH THE DUMMY'],
       ['chase', 'CHASE WITH A JUMP'],
@@ -159,13 +159,37 @@ export class Tutorial {
       glow: 12,
       glowColor: C.accent,
     });
+    g.save();
+    rr(g, x, y, w, h, 8);
+    g.clip();
+    const hd = g.createLinearGradient(0, y, 0, y + 90);
+    hd.addColorStop(0, rgba(C.accent, 0.2));
+    hd.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = hd;
+    g.fillRect(x, y, w, 90);
+    g.restore();
     g.fillStyle = C.accent;
     g.fillRect(x, y, 4, h);
+    cornerMarks(g, x + 5, y + 5, w - 10, h - 10, rgba(C.accent, 0.5), 12, 2, 0.75);
 
     label(g, this.who, x + 20, y + 14, { scale: 1, color: C.accent });
     const step = String(Math.min(this.index + 1, this.lessons.length)).padStart(2, '0');
     const total = String(this.lessons.length).padStart(2, '0');
     label(g, `${step} / ${total}`, x + w - 20, y + 14, { scale: 1, align: 'right', color: C.dim2 });
+    // Step pips show progress through the lesson list.
+    const count = this.lessons.length;
+    if (count > 1) {
+      const pw = Math.min(20, Math.floor((w - 120) / count) - 4);
+      if (pw > 2) {
+        for (let i = 0; i < count; i++) {
+          const px = x + 20 + i * (pw + 4);
+          g.fillStyle = i < this.index ? C.green : i === this.index ? C.accent : 'rgba(255,255,255,0.14)';
+          rr(g, px, y + 24, pw, 3, 1.5);
+          g.fill();
+        }
+      }
+    }
+    hFadeLine(g, x + 14, y + 30, w - 28, C.accent, 0.35);
 
     if (this.finished) {
       slantText(g, 'CLEAR', x + 18, y + 32, { scale: 3, color: C.text });
@@ -189,26 +213,63 @@ export class Tutorial {
     // Checklist.
     for (const goal of this.goals) {
       const on = goal.done;
-      g.fillStyle = on ? C.green : 'rgba(0,0,0,0)';
-      g.strokeStyle = on ? C.green : C.edge2;
-      g.lineWidth = 1;
-      g.fillRect(x + 20, py, 10, 10);
-      g.strokeRect(x + 20.5, py + 0.5, 9, 9);
       if (on) {
-        g.fillStyle = '#06231a';
-        g.fillRect(x + 23, py + 4, 4, 2);
+        g.save();
+        g.shadowColor = C.green;
+        g.shadowBlur = 6;
+        g.fillStyle = C.green;
+        rr(g, x + 20, py, 10, 10, 2);
+        g.fill();
+        g.restore();
+        g.strokeStyle = '#06231a';
+        g.lineWidth = 2;
+        g.beginPath();
+        g.moveTo(x + 22.5, py + 5);
+        g.lineTo(x + 24.7, py + 7.4);
+        g.lineTo(x + 28, py + 2.8);
+        g.stroke();
+      } else {
+        g.fillStyle = 'rgba(0,0,0,0.25)';
+        rr(g, x + 20, py, 10, 10, 2);
+        g.fill();
+        g.strokeStyle = C.edge2;
+        g.lineWidth = 1;
+        rr(g, x + 20.5, py + 0.5, 9, 9, 2);
+        g.stroke();
       }
       label(g, goal.text, x + 38, py + 1, { scale: 1, color: on ? C.text : C.dim });
       py += 20;
     }
 
-    // Progress bar.
+    // Progress bar with a glowing gradient fill.
     const done = this.goals.filter((g) => g.done).length;
     const k = this.goals.length ? done / this.goals.length : 0;
+    const bx = x + 20;
+    const bw = w - 40;
+    const by = y + h - 32;
     g.fillStyle = '#131a21';
-    g.fillRect(x + 20, y + h - 32, w - 40, 6);
-    g.fillStyle = this.cleared ? C.green : C.accent;
-    g.fillRect(x + 20, y + h - 32, Math.round((w - 40) * k), 6);
+    rr(g, bx, by, bw, 6, 3);
+    g.fill();
+    g.strokeStyle = 'rgba(255,255,255,0.08)';
+    g.lineWidth = 1;
+    rr(g, bx + 0.5, by + 0.5, bw - 1, 5, 3);
+    g.stroke();
+    if (k > 0) {
+      const col = this.cleared ? C.green : C.accent;
+      const fw = Math.max(3, Math.round(bw * k));
+      g.save();
+      const pg = g.createLinearGradient(bx, by, bx + bw, by);
+      pg.addColorStop(0, rgba(col, 0.55));
+      pg.addColorStop(1, col);
+      g.shadowColor = col;
+      g.shadowBlur = 8;
+      g.fillStyle = pg;
+      rr(g, bx, by, fw, 6, 3);
+      g.fill();
+      g.restore();
+      g.fillStyle = 'rgba(255,255,255,0.4)';
+      g.fillRect(bx + 2, by + 1, Math.max(0, fw - 4), 1);
+    }
     label(g, `${done} / ${this.goals.length}`, x + w - 20, y + h - 20, { scale: 1, align: 'right', color: C.dim });
 
     void H;

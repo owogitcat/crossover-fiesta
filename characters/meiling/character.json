@@ -1,0 +1,2500 @@
+{
+ "id": "meiling",
+ "name": "MEILING",
+ "tag": "GATEKEEPER OF THE SCARLET GATE",
+ "series": "TOUHOU PROJECT",
+ "arcade": {
+  "rank": 3,
+  "stage": "bamboo"
+ },
+ "style": "DURABLE CLOSE-RANGE / STANCE + QI",
+ "signature": "CRANE TO READ, TIGER TO PUNISH. HOLD THE GATE, THEN FLOW SHIFT INTO OFFENSE.",
+ "easeOfUse": { "level": 3, "label": "MEDIUM" },
+ "lore": "Hong Meiling keeps the Scarlet Devil Mansion gate, mostly by sleeping in front of it. She is tall, sturdy and very hard to push over, and her rainbow qi turns a patient defence into a sudden tiger charge.",
+ "mechanics": [
+  {
+   "name": "STANCES",
+   "text": "CRANE is home: longer reach, slower startup, Gate Guard and the safe backstep. TIGER is a 540-frame offense stance with faster, stronger variants. A hit taken ends TIGER; a hit or block adds 30 frames up to 600. When TIGER ends she returns to CRANE with an 18-frame transition."
+  },
+  {
+   "name": "FLOW SHIFT",
+   "text": "BACK + SPECIAL (412S) toggles stance. It takes 10 frames, can cancel any normal on hit, block or whiff, and locks out for 24 frames. It never resets a combo, her qi or a chain."
+  },
+  {
+   "name": "QI",
+   "text": "A 0-100 gauge in four 25-point segments. +4 per blocked hit, +3 per normal that connects, +8 on a Gate Guard catch, +1 every 20 frames in CRANE not attacking."
+  },
+  {
+   "name": "HOLD SPECIAL",
+   "text": "Hold S for 10 frames while a special is in startup to spend 25 qi on its empowered version. A tap still comes out on the first press frame."
+  },
+  {
+   "name": "GATE GUARD",
+   "text": "CRANE neutral SPECIAL (S) is a 3-startup, 20-frame catch window against mid and high physical hits. 26 recovery on whiff. It loses to lows, projectiles and supers. A catch freezes for 4 frames and starts a 14-startup retaliation for 90 damage and a knockdown."
+  },
+  {
+   "name": "INPUTS",
+   "text": "Because neutral S is Gate Guard, her directions use the SPECIAL button: down+forward+S = 236S, forward+S = 623S, down+S = 214S, back+S = 412S."
+  }
+ ],
+ "cinematicVariant": "meiling-sp3",
+ "healthScale": 1.15,
+ "cinematicScale": 1,
+ "meterGain": 0.9,
+ "comboWindow": 68,
+ "airDash": false,
+ "supers": "moves",
+ "airSpecial": "jS",
+ "stats": {
+  "walk": 0.9,
+  "walkBack": 0.8,
+  "dash": 0.86,
+  "dashFrames": 12,
+  "dashRecover": 2,
+  "jump": 1,
+  "airJumps": 1,
+  "airDash": 0,
+  "guardMax": 1.4,
+  "guardRegen": 1.2,
+  "hurtboxScale": 1.06
+ },
+ "palette": {
+  "body": "#2f8f5b",
+  "shade": "#1e5f3d",
+  "edge": "#0d1f16",
+  "joint": "#ffd25e",
+  "dark": "#173b2a",
+  "accent": "#e5452e",
+  "ghost": "#ffd6e0"
+ },
+  "palettes": [
+    { "name": "CLASSIC" },
+    { "name": "THUNDER GUARD", "ref": "SAILOR JUPITER / SAILOR MOON", "rot": 60, "sat": 0.95, "val": 1.04 },
+    { "name": "IVY WHIP", "ref": "POISON IVY / DC COMICS", "rot": 60, "sat": 1.05, "val": 1.02, "keep": [340,20] },
+    { "name": "STRONGEST WOMAN", "ref": "CHUN-LI / STREET FIGHTER", "rot": 150, "sat": 0.9, "val": 1.04 },
+    { "name": "AUTUMN LEAF", "note": "GREEN, AMBER AND LILAC", "rot": 30, "sat": 0.95, "val": 1.02 },
+    { "name": "TIDEPOOL", "note": "TEAL, JADE AND CORAL", "rot": 120, "sat": 0.95, "val": 1.02 },
+    { "name": "GRAPE SODA", "note": "PURPLE, COBALT AND MINT", "rot": 210, "sat": 0.95, "val": 1.02 },
+    { "name": "MAGENTA BLOOM", "note": "MAGENTA, BLUE AND MINT", "rot": 240, "sat": 0.95, "val": 1.02 },
+    { "name": "ROSE QUARTZ", "note": "ROSE, PLUM AND MINT", "rot": 270, "sat": 0.95, "val": 1.02 },
+    { "name": "CLAY BLOOM", "note": "TERRACOTTA, VIOLET AND ICE", "rot": 300, "sat": 0.95, "val": 1.02 },
+    { "name": "SANDSTONE", "note": "SAND, ROSE AND ICE BLUE", "rot": 330, "sat": 0.95, "val": 1.02 },
+    { "name": "DEEP JADE", "note": "DEEP GREEN AND SCARLET", "sat": 1.12, "val": 0.82 },
+    { "name": "SNOW LOTUS", "note": "WHITE AND SILVER", "sat": 0.15, "val": 1.2, "minSat": 0.1 }
+  ],
+   "intro": {
+    "entrance": "wake",
+    "p1": [
+      "THIS IS A GATE, NOT A DOOR. PLEASE KNOCK.",
+   "I'LL GO EASY ON YOU. PROBABLY."
+  ],
+  "p2": [
+   "KEEPING WATCH. DON'T MIND ME."
+  ],
+  "win": [
+   "PLEASE COME BACK WHEN YOU HAVE AN APPOINTMENT.",
+   "...DON'T TELL THE MAID I WAS ASLEEP."
+  ],
+  "draw": [
+   "MY SHIFT IS ABOUT TO END."
+  ]
+ },
+ "theme": {
+  "backdrop": "scarletGate",
+  "motif": "qi",
+  "glow": "#ffd25e",
+  "driveRush": {
+    "main": "#ff8f3a",
+    "hot": "#ffe27a",
+    "deep": "#7a3008",
+    "light": "#fff2e2",
+    "accent": "#2fd67f",
+    "dark": "#331203"
+  },
+  "superTag": "RAINBOW DRAGON FIST",
+  "l3": {
+   "lines": [
+    {
+     "at": 10,
+     "text": "...ZZZ... OH. SOMEONE'S HERE."
+    }
+   ],
+   "beats": []
+  }
+ },
+ "voice": {
+  "intro": "hongimhere.mp3",
+  "236S": "hongenergyrelease.mp3",
+  "236S@tiger": "hongredcannon.mp3",
+  "236S@crane-qi": "hongrainbowsky.mp3",
+  "236S@tiger-qi": "hongredcannon2.mp3",
+  "623S": "honghiyah.mp3",
+  "623S@tiger": "hongbattlecry.mp3",
+  "623S@crane-qi": "hongrainbowsky.mp3",
+  "623S@tiger-qi": "hongbattlecry.mp3",
+  "214S": "honghey.mp3",
+  "214S@tiger": "hongswitchup1.mp3",
+  "214S@crane-qi": "hongswitchup2.mp3",
+  "214S@tiger-qi": "hongswitchup3.mp3",
+  "412S": [
+   "hongswitchup1.mp3",
+   "hongswitchup2.mp3",
+   "hongswitchup3.mp3"
+  ],
+  "GATE_GUARD": "hongmeilingready.mp3",
+  "GATE_RETALIATE": "honghiyah.mp3",
+  "TIGER_CLAW": "hongbattlecry.mp3",
+  "BURST": "hongquake.mp3",
+  "VANISH": "honghey.mp3",
+  "SP1": "hongtastetherainbow.mp3",
+  "SP2": "hongforchina.mp3",
+  "SP3": "honglonglive.mp3",
+  "win": [
+   "hongthx.mp3",
+   "hongboast.mp3"
+  ],
+  "lose": "hongpain2.mp3",
+  "hurt": [
+   "hongpain1.mp3",
+   "hongpain2.mp3",
+   "hongpain3.mp3",
+   "hongpain4.mp3",
+   "hongpain5.mp3"
+  ],
+  "block": [
+   "hongeffortsound2 (1).mp3",
+   "hongeffortsound2 (2).mp3"
+  ]
+ },
+ "resource": {
+  "id": "qi",
+  "name": "QI",
+  "label": "QI",
+  "max": 100,
+  "start": 0,
+  "segments": 4,
+  "colors": [
+   "#ff6188",
+   "#ffb340",
+   "#ffe95c",
+   "#6ee7a0",
+   "#5cc8ff",
+   "#b98bff"
+  ],
+  "fullText": "QI FULL",
+  "gain": {
+   "onBlock": 4,
+   "onNormalHit": 3,
+   "onCatch": 8,
+   "idleStance": "crane",
+   "idle": 1,
+   "idleEvery": 20
+  },
+  "loss": {}
+ },
+ "specialInput": {
+  "downForward": "236S",
+  "down": "214S",
+  "forward": "623S",
+  "back": "412S",
+  "neutral": "GATE_GUARD"
+ },
+ "stances": [
+  {
+   "id": "crane",
+   "name": "CRANE",
+   "icon": "crane",
+   "tint": "#d9f2ff",
+   "default": true,
+   "variants": {},
+   "edgeGlow": false
+  },
+  {
+   "id": "tiger",
+   "name": "TIGER",
+   "icon": "tiger",
+   "tint": "#ff9c66",
+   "timer": 540,
+   "maxTimer": 600,
+   "extendOnHit": 30,
+   "extendOnBlock": 30,
+   "hitEnds": true,
+   "onEnd": "crane",
+   "transition": 18,
+   "toggleTo": "crane",
+   "variants": {
+    "5M": "5M@tiger",
+    "5H": "5H@tiger",
+    "2M": "2M@tiger",
+    "2H": "2H@tiger",
+    "236S": "236S@tiger",
+    "214S": "214S@tiger",
+    "623S": "623S@tiger",
+    "GATE_GUARD": "TIGER_CLAW"
+   },
+   "edgeGlow": false
+  }
+ ],
+ "sprite": {
+  "type": "gif",
+  "scale": 0.26,
+  "flip": true,
+  "portrait": [
+   52,
+   8,
+   140,
+   156
+  ],
+  "sources": {
+   "idle": {
+    "src": "hongidle.gif",
+    "pivot": [
+     118,
+     372
+    ],
+    "fps": 10
+   },
+   "walk": {
+    "src": "hongwalk.gif",
+    "pivot": [
+     104,
+     372
+    ],
+    "fps": 12
+   },
+   "walkback": {
+    "src": "hongwalk.gif",
+    "pivot": [
+     104,
+     372
+    ],
+    "fps": 12
+   },
+   "crouch": {
+    "src": "hongcrouch.gif",
+    "pivot": [
+     140,
+     288
+    ],
+    "fps": 24,
+    "count": 1
+   },
+   "block": {
+    "src": "hongfragrantwavescharge.gif",
+    "pivot": [
+     136,
+     380
+    ],
+    "fps": 12,
+    "count": 1
+   },
+   "crouchblock": {
+    "src": "hongcrouch.gif",
+    "pivot": [
+     140,
+     288
+    ],
+    "fps": 24,
+    "count": 1
+   },
+   "dash": {
+    "src": "hongdash.gif",
+    "pivot": [
+     154,
+     352
+    ],
+    "fps": 20
+   },
+   "dashback": {
+    "src": "hongdash.gif",
+    "pivot": [
+     154,
+     352
+    ],
+    "fps": 20
+   },
+   "jump": {
+    "src": "hongjumpandfall.gif",
+    "pivot": [
+     142,
+     396
+    ],
+    "fps": 12
+   },
+   "fall": {
+    "src": "hongjumpandfall.gif",
+    "pivot": [
+     142,
+     396
+    ],
+    "fps": 12
+   },
+   "hit": {
+    "src": "hongpain.gif",
+    "pivot": [
+     148,
+     348
+    ],
+    "fps": 12,
+    "once": true
+   },
+   "launch": {
+    "src": "hongknock.gif",
+    "pivot": [
+     124,
+     376
+    ],
+    "fps": 16,
+    "once": true
+   },
+   "knockdown": {
+    "src": "hongknock.gif",
+    "pivot": [
+     124,
+     376
+    ],
+    "fps": 20
+   },
+   "getup": {
+    "src": "hongknock.gif",
+    "pivot": [
+     124,
+     376
+    ],
+    "fps": 18,
+    "once": true
+   },
+   "ko": {
+    "src": "hongdead.gif",
+    "pivot": [
+     218,
+     156
+    ],
+    "fps": 20
+   },
+   "intro": {
+    "src": "hongintro.gif",
+    "pivot": [
+     128,
+     384
+    ],
+    "fps": 12,
+    "once": true
+   },
+   "win": {
+    "src": "hongwin.gif",
+    "pivot": [
+     142,
+     368
+    ],
+    "fps": 10
+   },
+   "5L": {
+    "src": "honglight.gif",
+    "pivot": [
+     186,
+     360
+    ],
+    "fps": 30
+   },
+   "5M": {
+    "src": "hongmedium.gif",
+    "pivot": [
+     144,
+     388
+    ],
+    "fps": 24
+   },
+   "5M@tiger": {
+    "src": "hongmedium.gif",
+    "pivot": [
+     144,
+     388
+    ],
+    "fps": 24
+   },
+   "5H": {
+    "src": "hongheavy.gif",
+    "pivot": [
+     188,
+     376
+    ],
+    "fps": 24
+   },
+   "5H@tiger": {
+    "src": "hongheavy.gif",
+    "pivot": [
+     188,
+     376
+    ],
+    "fps": 24
+   },
+   "2L": {
+    "src": "hongcrouch.gif",
+    "pivot": [
+     140,
+     288
+    ],
+    "fps": 24,
+    "count": 1
+   },
+   "2M": {
+    "src": "hongkneepoke.gif",
+    "pivot": [
+     198,
+     300
+    ],
+    "fps": 24
+   },
+   "2M@tiger": {
+    "src": "hongkneepoke.gif",
+    "pivot": [
+     198,
+     300
+    ],
+    "fps": 24
+   },
+   "2H": {
+    "src": "honglauncher.gif",
+    "pivot": [
+     172,
+     412
+    ],
+    "fps": 24
+   },
+   "2H@tiger": {
+    "src": "honglauncher.gif",
+    "pivot": [
+     172,
+     412
+    ],
+    "fps": 24
+   },
+   "jL": {
+    "src": "hongairlight.gif",
+    "pivot": [
+     198,
+     416
+    ],
+    "fps": 24
+   },
+   "jM": {
+    "src": "hongairmedium.gif",
+    "pivot": [
+     192,
+     388
+    ],
+    "fps": 24
+   },
+   "jH": {
+    "src": "hongairheavy.gif",
+    "pivot": [
+     188,
+     400
+    ],
+    "fps": 24
+   },
+   "jS": {
+    "src": "hongairflipkick.gif",
+    "pivot": [
+     208,
+     468
+    ],
+    "fps": 24
+   },
+   "236S": {
+    "src": "hongfragrantwavescharge.gif",
+    "pivot": [
+     136,
+     380
+    ],
+    "fps": 16
+   },
+   "236S@tiger": {
+    "src": "hongredcannon.gif",
+    "pivot": [
+     166,
+     360
+    ],
+    "fps": 24
+   },
+   "236S@crane-qi": {
+    "src": "hongfragrantwavesrelease.gif",
+    "pivot": [
+     172,
+     356
+    ],
+    "fps": 18
+   },
+   "236S@tiger-qi": {
+    "src": "hongredcannon.gif",
+    "pivot": [
+     166,
+     360
+    ],
+    "fps": 24
+   },
+   "214S": {
+    "src": "hongspirallightsteps.gif",
+    "pivot": [
+     200,
+     380
+    ],
+    "fps": 20
+   },
+   "214S@tiger": {
+    "src": "hongairflipkick.gif",
+    "pivot": [
+     208,
+     468
+    ],
+    "fps": 24
+   },
+   "214S@crane-qi": {
+    "src": "hongspirallightsteps.gif",
+    "pivot": [
+     200,
+     380
+    ],
+    "fps": 20
+   },
+   "214S@tiger-qi": {
+    "src": "hongairflipkick.gif",
+    "pivot": [
+     208,
+     468
+    ],
+    "fps": 24
+   },
+   "623S": {
+    "src": "hongredcannon.gif",
+    "pivot": [
+     166,
+     360
+    ],
+    "fps": 24
+   },
+   "623S@tiger": {
+    "src": "hongquake.gif",
+    "pivot": [
+     188,
+     412
+    ],
+    "fps": 24
+   },
+   "623S@crane-qi": {
+    "src": "hongredcannon.gif",
+    "pivot": [
+     166,
+     360
+    ],
+    "fps": 24
+   },
+   "623S@tiger-qi": {
+    "src": "hongquake.gif",
+    "pivot": [
+     188,
+     412
+    ],
+    "fps": 24
+   },
+   "412S": {
+    "src": "hongswitch.gif",
+    "pivot": [
+     186,
+     396
+    ],
+    "fps": 24
+   },
+   "GATE_GUARD": {
+    "src": "hongfragrantwavescharge.gif",
+    "pivot": [
+     136,
+     380
+    ],
+    "fps": 12,
+    "count": 1
+   },
+   "TIGER_CLAW": {
+    "src": "hongredcannon.gif",
+    "pivot": [
+     166,
+     360
+    ],
+    "fps": 24
+   },
+   "GATE_RETALIATE": {
+    "src": "hongfancyspin.gif",
+    "pivot": [
+     146,
+     384
+    ],
+    "fps": 24
+   },
+   "VANISH": {
+    "src": "hongswitch.gif",
+    "pivot": [
+     186,
+     396
+    ],
+    "fps": 20
+   },
+   "BURST": {
+    "src": "hongquake.gif",
+    "pivot": [
+     188,
+     412
+    ],
+    "fps": 24
+   },
+   "SP1": {
+    "src": "hongfragrantwavesrelease.gif",
+    "pivot": [
+     172,
+     356
+    ],
+    "fps": 24
+   },
+   "SP2": {
+    "src": "hongfancyspin.gif",
+    "pivot": [
+     146,
+     384
+    ],
+    "fps": 24
+   },
+   "SP3": {
+    "src": "hongquake.gif",
+    "pivot": [
+     188,
+     412
+    ],
+    "fps": 24
+   },
+   "sleep": {
+    "src": "hongidle.gif",
+    "pivot": [
+     118,
+     372
+    ],
+    "fps": 10
+   },
+   "stand": {
+    "src": "hongidle.gif",
+    "pivot": [
+     118,
+     372
+    ],
+    "fps": 10
+   },
+   "palm": {
+    "src": "hongmedium.gif",
+    "pivot": [
+     144,
+     388
+    ],
+    "fps": 24
+   },
+   "elbow": {
+    "src": "hongheavy.gif",
+    "pivot": [
+     188,
+     376
+    ],
+    "fps": 24
+   },
+   "kick": {
+    "src": "hongkneepoke.gif",
+    "pivot": [
+     198,
+     300
+    ],
+    "fps": 24
+   },
+   "knee": {
+    "src": "hongairflipkick.gif",
+    "pivot": [
+     208,
+     468
+    ],
+    "fps": 24
+   },
+   "gather": {
+    "src": "hongfragrantwavescharge.gif",
+    "pivot": [
+     136,
+     380
+    ],
+    "fps": 16
+   },
+   "fist": {
+    "src": "hongredcannon.gif",
+    "pivot": [
+     166,
+     360
+    ],
+    "fps": 24
+   },
+   "dragon": {
+    "src": "hongfragrantwavesrelease.gif",
+    "pivot": [
+     172,
+     356
+    ],
+    "fps": 24
+   },
+   "flop": {
+    "src": "hongknock.gif",
+    "pivot": [
+     124,
+     376
+    ],
+    "fps": 16
+   },
+   "spin": {
+    "src": "hongfancyspin.gif",
+    "pivot": [
+     146,
+     384
+    ],
+    "fps": 24
+   },
+   "brush": {
+    "src": "hongwin.gif",
+    "pivot": [
+     142,
+     368
+    ],
+    "fps": 14
+   }
+  }
+ },
+ "spriteNotes": "GIF sprites cropped from the source set; pivots are bottom-centre estimates and may need a small offset by eye. All sprite files live in characters/meiling/.",
+ "vfxProfile": {
+  "petals": {
+   "colors": [
+    "#ff6188",
+    "#ffb340",
+    "#ffe95c",
+    "#6ee7a0",
+    "#5cc8ff",
+    "#b98bff"
+   ]
+  },
+  "qiGlow": {
+   "colors": [
+    "#ff6188",
+    "#ffb340",
+    "#ffe95c",
+    "#6ee7a0",
+    "#5cc8ff",
+    "#b98bff"
+   ]
+  },
+  "idle": {
+   "count": 1,
+   "every": 16,
+   "radius": 18,
+   "height": 52
+  },
+  "dash": {
+   "count": 4
+  },
+  "hit": {
+   "count": 6
+  },
+  "block": {
+   "count": 4
+  },
+  "blockRipple": {
+   "colors": [
+    "#6ee7a0",
+    "#ffffff"
+   ]
+  },
+  "heavyHit": {
+   "dust": 12,
+   "burst": 10,
+   "color": "#ffd25e",
+   "dustColor": "#e8dcc8",
+   "crack": true
+  },
+  "counter": {
+   "count": 10
+  },
+  "burst": {
+   "count": 20
+  },
+  "super1": {
+   "count": 4
+  },
+  "super2": {
+   "count": 8
+  },
+  "qi": {
+   "ribbon": true
+  },
+  "qiAura": true,
+  "bloom": true,
+  "inkColor": "#1a1420",
+  "armor": {
+   "color": "#ffd25e"
+  },
+  "catchWhiff": {
+   "color": "#ffd6a0"
+  }
+ },
+ "moves": {
+  "5L": {
+   "style": "punch",
+   "stance": "stand",
+   "gatling": [
+    "5M",
+    "2M",
+    "5H",
+    "2H"
+   ],
+   "chain": [],
+   "specialCancel": true,
+   "superCancel": true,
+   "jumpCancel": false,
+   "meter": {
+    "hit": 10,
+    "block": 5,
+    "whiff": 2
+   },
+   "name": "JAB",
+   "cmd": "L",
+   "note": "Fast poke. Opens the light chain and gatlings into every heavier button.",
+   "cancelWin": 14,
+   "startup": 5,
+   "active": 2,
+   "recovery": 8,
+   "dmg": 26,
+   "hitstun": 15,
+   "blockstun": 10,
+   "hitstop": 6,
+   "guard": "mid",
+   "box": {
+    "x": 14,
+    "y": 58,
+    "w": 34,
+    "h": 20
+   },
+   "push": 2
+  },
+  "5M": {
+   "style": "punchHeavy",
+   "stance": "stand",
+   "gatling": [
+    "5H",
+    "2H"
+   ],
+   "chain": [],
+   "specialCancel": true,
+   "superCancel": true,
+   "jumpCancel": false,
+   "meter": {
+    "hit": 12,
+    "block": 6,
+    "whiff": 3
+   },
+   "name": "PALM STRIKE",
+   "cmd": "M",
+   "note": "Crane: long-reach palm with slower startup.",
+   "cancelWin": 12,
+   "startup": 8,
+   "active": 3,
+   "recovery": 12,
+   "dmg": 46,
+   "hitstun": 17,
+   "blockstun": 12,
+   "hitstop": 7,
+   "guard": "mid",
+   "box": {
+    "x": 14,
+    "y": 56,
+    "w": 52,
+    "h": 22
+   },
+   "push": 3
+  },
+  "5M@tiger": {
+   "style": "punchHeavy",
+   "stance": "stand",
+   "gatling": [
+    "5H",
+    "2H"
+   ],
+   "chain": [],
+   "specialCancel": true,
+   "superCancel": true,
+   "jumpCancel": false,
+   "meter": {
+    "hit": 12,
+    "block": 6,
+    "whiff": 3
+   },
+   "name": "PALM STRIKE",
+   "cmd": "M",
+   "note": "Tiger: short forward step, faster startup and extra pushback.",
+   "cancelWin": 12,
+   "startup": 6,
+   "active": 3,
+   "recovery": 12,
+   "dmg": 52,
+   "hitstun": 17,
+   "blockstun": 11,
+   "hitstop": 7,
+   "guard": "mid",
+   "box": {
+    "x": 16,
+    "y": 56,
+    "w": 44,
+    "h": 22
+   },
+   "push": 4.2,
+   "step": {
+    "vx": 2.6,
+    "frames": 3
+   }
+  },
+  "5H": {
+   "style": "kick",
+   "stance": "stand",
+   "gatling": [
+    "2H"
+   ],
+   "chain": [],
+   "specialCancel": true,
+   "superCancel": true,
+   "jumpCancel": false,
+   "meter": {
+    "hit": 14,
+    "block": 7,
+    "whiff": 4
+   },
+   "name": "HEAVY ELBOW",
+   "cmd": "H",
+   "note": "Crane: tall upward-angled elbow kick. Anti-air, with a slow startup.",
+   "cancelWin": 10,
+   "startup": 11,
+   "active": 4,
+   "recovery": 20,
+   "dmg": 80,
+   "hitstun": 22,
+   "blockstun": 15,
+   "hitstop": 9,
+   "guard": "mid",
+   "box": {
+    "x": 8,
+    "y": 48,
+    "w": 50,
+    "h": 62
+   },
+   "push": 4.4
+  },
+  "5H@tiger": {
+   "style": "kick",
+   "stance": "stand",
+   "gatling": [
+    "2H"
+   ],
+   "chain": [],
+   "specialCancel": true,
+   "superCancel": true,
+   "jumpCancel": false,
+   "meter": {
+    "hit": 14,
+    "block": 7,
+    "whiff": 4
+   },
+   "name": "HEAVY KICK",
+   "cmd": "H",
+   "note": "Tiger: lunging strike. One-hit armor on the last 2 startup frames.",
+   "cancelWin": 10,
+   "startup": 10,
+   "active": 4,
+   "recovery": 18,
+   "dmg": 95,
+   "hitstun": 24,
+   "blockstun": 16,
+   "hitstop": 10,
+   "guard": "mid",
+   "box": {
+    "x": 10,
+    "y": 40,
+    "w": 64,
+    "h": 72
+   },
+   "push": 5,
+   "step": {
+    "vx": 3.6,
+    "frames": 5
+   },
+   "armor": {
+    "from": 8,
+    "to": 10,
+    "hits": 1,
+    "damageScale": 0.5,
+    "excludes": [
+     "multi",
+     "super"
+    ],
+    "vfx": {
+     "flash": "#ffd25e"
+    }
+   }
+  },
+  "2L": {
+   "style": "low",
+   "stance": "crouch",
+   "gatling": [
+    "5L",
+    "2M",
+    "5M",
+    "2H"
+   ],
+   "chain": [],
+   "specialCancel": true,
+   "superCancel": true,
+   "jumpCancel": false,
+   "meter": {
+    "hit": 8,
+    "block": 4,
+    "whiff": 2
+   },
+   "name": "LOW JAB",
+   "cmd": "2 + L",
+   "note": "Low poke. Chains into 5L, 2M, 5M and 2H.",
+   "cancelWin": 14,
+   "startup": 5,
+   "active": 2,
+   "recovery": 8,
+   "dmg": 22,
+   "hitstun": 14,
+   "blockstun": 9,
+   "hitstop": 6,
+   "guard": "low",
+   "box": {
+    "x": 12,
+    "y": 4,
+    "w": 34,
+    "h": 18
+   },
+   "push": 1.6
+  },
+  "2M": {
+   "style": "low",
+   "stance": "crouch",
+   "gatling": [
+    "2H",
+    "5H"
+   ],
+   "chain": [],
+   "specialCancel": true,
+   "superCancel": true,
+   "jumpCancel": false,
+   "meter": {
+    "hit": 11,
+    "block": 5,
+    "whiff": 3
+   },
+   "name": "SHIN KICK",
+   "cmd": "2 + M",
+   "note": "Crane: long low shin kick.",
+   "cancelWin": 12,
+   "startup": 7,
+   "active": 3,
+   "recovery": 12,
+   "dmg": 40,
+   "hitstun": 16,
+   "blockstun": 11,
+   "hitstop": 7,
+   "guard": "low",
+   "box": {
+    "x": 12,
+    "y": 4,
+    "w": 52,
+    "h": 22
+   },
+   "push": 2.4
+  },
+  "2M@tiger": {
+   "style": "low",
+   "stance": "crouch",
+   "gatling": [
+    "2H",
+    "5H"
+   ],
+   "chain": [],
+   "specialCancel": true,
+   "superCancel": true,
+   "jumpCancel": false,
+   "meter": {
+    "hit": 11,
+    "block": 5,
+    "whiff": 3
+   },
+   "name": "SHIN KICK",
+   "cmd": "2 + M",
+   "note": "Tiger: shorter low shin kick with a touch more pushback.",
+   "cancelWin": 12,
+   "startup": 7,
+   "active": 3,
+   "recovery": 12,
+   "dmg": 40,
+   "hitstun": 16,
+   "blockstun": 11,
+   "hitstop": 7,
+   "guard": "low",
+   "box": {
+    "x": 12,
+    "y": 4,
+    "w": 40,
+    "h": 22
+   },
+   "push": 2.6
+  },
+  "2H": {
+   "style": "low",
+   "stance": "crouch",
+   "gatling": [],
+   "chain": [],
+   "specialCancel": true,
+   "superCancel": true,
+   "jumpCancel": false,
+   "meter": {
+    "hit": 12,
+    "block": 6,
+    "whiff": 3
+   },
+   "name": "LOW SWEEP",
+   "cmd": "2 + H",
+   "note": "Crane: low sweep that knocks down.",
+   "cancelWin": 10,
+   "startup": 9,
+   "active": 4,
+   "recovery": 22,
+   "dmg": 55,
+   "hitstun": 20,
+   "blockstun": 14,
+   "hitstop": 9,
+   "guard": "low",
+   "box": {
+    "x": 10,
+    "y": 0,
+    "w": 56,
+    "h": 26
+   },
+   "push": 3,
+   "knockdown": true
+  },
+  "2H@tiger": {
+   "style": "launcher",
+   "stance": "crouch",
+   "gatling": [],
+   "chain": [],
+   "specialCancel": true,
+   "superCancel": true,
+   "jumpCancel": true,
+   "meter": {
+    "hit": 12,
+    "block": 6,
+    "whiff": 3
+   },
+   "name": "RISING STRIKE",
+   "cmd": "2 + H",
+   "note": "Tiger: launcher. Hold UP after it to chase with a jump or air jump.",
+   "cancelWin": 10,
+   "startup": 10,
+   "active": 4,
+   "recovery": 22,
+   "dmg": 70,
+   "hitstun": 24,
+   "blockstun": 15,
+   "hitstop": 9,
+   "guard": "mid",
+   "box": {
+    "x": 10,
+    "y": 22,
+    "w": 58,
+    "h": 70
+   },
+   "push": 1.5,
+   "step": {
+    "vx": 1.8,
+    "frames": 3
+   },
+   "launch": {
+    "x": 1.4,
+    "y": 11
+   },
+   "knockdown": false
+  },
+  "jL": {
+   "style": "airPunch",
+   "stance": "air",
+   "gatling": [
+    "jM",
+    "jH"
+   ],
+   "chain": [],
+   "specialCancel": false,
+   "superCancel": true,
+   "jumpCancel": false,
+   "meter": {
+    "hit": 8,
+    "block": 4,
+    "whiff": 2
+   },
+   "name": "AIR JAB",
+   "cmd": "AIR L",
+   "note": "Fast air poke.",
+   "cancelWin": 14,
+   "startup": 5,
+   "active": 3,
+   "recovery": 9,
+   "dmg": 22,
+   "hitstun": 16,
+   "blockstun": 11,
+   "hitstop": 6,
+   "guard": "high",
+   "box": {
+    "x": 10,
+    "y": 24,
+    "w": 36,
+    "h": 26
+   },
+   "push": 0.8
+  },
+  "jM": {
+   "style": "airKick",
+   "stance": "air",
+   "gatling": [
+    "jH"
+   ],
+   "chain": [],
+   "specialCancel": false,
+   "superCancel": true,
+   "jumpCancel": false,
+   "meter": {
+    "hit": 11,
+    "block": 5,
+    "whiff": 3
+   },
+   "name": "AIR KICK",
+   "cmd": "AIR M",
+   "note": "Air kick. Best follow-up after the Tiger launcher.",
+   "cancelWin": 14,
+   "startup": 7,
+   "active": 3,
+   "recovery": 13,
+   "dmg": 38,
+   "hitstun": 18,
+   "blockstun": 12,
+   "hitstop": 7,
+   "guard": "high",
+   "box": {
+    "x": 8,
+    "y": 18,
+    "w": 44,
+    "h": 32
+   },
+   "push": 1.2
+  },
+  "jH": {
+   "style": "airKick",
+   "stance": "air",
+   "gatling": [],
+   "chain": [],
+   "specialCancel": false,
+   "superCancel": true,
+   "jumpCancel": false,
+   "meter": {
+    "hit": 14,
+    "block": 7,
+    "whiff": 3
+   },
+   "name": "AIR HEAVY",
+   "cmd": "AIR H",
+   "note": "Heavy air kick. Ends the air string.",
+   "cancelWin": 12,
+   "startup": 11,
+   "active": 4,
+   "recovery": 18,
+   "dmg": 62,
+   "hitstun": 22,
+   "blockstun": 15,
+   "hitstop": 9,
+   "guard": "high",
+   "box": {
+    "x": 6,
+    "y": 8,
+    "w": 52,
+    "h": 46
+   },
+   "push": 2.2,
+   "launch": {
+    "x": 0.8,
+    "y": 10
+   }
+  },
+  "jS": {
+   "style": "dive",
+   "stance": "air",
+   "gatling": [],
+   "chain": [],
+   "specialCancel": false,
+   "superCancel": false,
+   "jumpCancel": false,
+   "meter": {
+    "hit": 0,
+    "block": 0,
+    "whiff": 0
+   },
+   "name": "AIR SPECIAL (DISABLED)",
+   "cmd": "AIR SPECIAL",
+   "note": "Disabled for Meiling: her air game is normals only.",
+   "startup": 10,
+   "active": 1,
+   "recovery": 12,
+   "dmg": 0,
+   "hitstun": 0,
+   "blockstun": 0,
+   "hitstop": 0,
+   "guard": "high",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "w": 1,
+    "h": 1
+   },
+   "push": 0,
+   "disabled": true,
+   "dive": false,
+   "knockdown": false
+  },
+  "236S": {
+   "style": "cast",
+   "stance": "stand",
+   "gatling": [],
+   "chain": [],
+   "specialCancel": true,
+   "superCancel": true,
+   "jumpCancel": false,
+   "meter": {
+    "hit": 12,
+    "block": 5,
+    "whiff": 3
+   },
+   "name": "QI WAVE",
+   "cmd": "DOWN + FORWARD + SPECIAL",
+   "note": "Crane: large rainbow orb that controls space. Hold S to spend 25 qi on a three-colour spread.",
+   "cancelWin": 8,
+   "startup": 18,
+   "active": 1,
+   "recovery": 26,
+   "dmg": 0,
+   "hitstun": 20,
+   "blockstun": 12,
+   "hitstop": 7,
+   "guard": "mid",
+   "box": {
+    "x": 22,
+    "y": 58,
+    "w": 20,
+    "h": 24
+   },
+   "push": 2,
+   "step": null,
+   "launch": null,
+   "knockdown": false,
+   "invuln": null,
+   "fx": "qi",
+   "projectile": {
+    "kind": "orb",
+    "speed": 4,
+    "w": 26,
+    "h": 26,
+    "dmg": 42,
+    "hitstun": 22,
+    "blockstun": 14,
+    "hitstop": 8,
+    "guard": "mid",
+    "life": 150,
+    "spawnY": 62,
+    "offsetX": 32,
+    "color": "#ffd25e"
+   },
+   "hold": {
+    "button": "S",
+    "frames": 10,
+    "cost": 25,
+    "variant": "236S@crane-qi",
+    "deniedText": "NEED 25 QI"
+   }
+  },
+  "236S@tiger": {
+   "style": "rush",
+   "stance": "stand",
+   "gatling": [],
+   "chain": [],
+   "specialCancel": true,
+   "superCancel": true,
+   "jumpCancel": false,
+   "meter": {
+    "hit": 12,
+    "block": 5,
+    "whiff": 3
+   },
+   "name": "QI THRUST",
+   "cmd": "DOWN + FORWARD + SPECIAL",
+   "note": "Tiger: short ground-hugging shock that reaches 90 px. Hold S to add a second hit.",
+   "cancelWin": 8,
+   "startup": 12,
+   "active": 4,
+   "recovery": 18,
+   "dmg": 55,
+   "hitstun": 22,
+   "blockstun": 14,
+   "hitstop": 8,
+   "guard": "mid",
+   "box": {
+    "x": 4,
+    "y": 10,
+    "w": 86,
+    "h": 36
+   },
+   "push": 5,
+   "step": null,
+   "launch": null,
+   "knockdown": false,
+   "fx": "qi",
+   "hold": {
+    "button": "S",
+    "frames": 10,
+    "cost": 25,
+    "variant": "236S@tiger-qi",
+    "deniedText": "NEED 25 QI"
+   }
+  },
+  "236S@crane-qi": {
+   "style": "cast",
+   "stance": "stand",
+   "gatling": [],
+   "chain": [],
+   "specialCancel": true,
+   "superCancel": true,
+   "jumpCancel": false,
+   "meter": {
+    "hit": 0,
+    "block": 0,
+    "whiff": 0
+   },
+   "name": "QI WAVE",
+   "cmd": "DOWN + FORWARD + SPECIAL",
+   "note": "Qi: three-colour spread of rainbow orbs.",
+   "cancelWin": 8,
+   "startup": 18,
+   "active": 1,
+   "recovery": 26,
+   "dmg": 0,
+   "hitstun": 22,
+   "blockstun": 14,
+   "hitstop": 8,
+   "guard": "mid",
+   "box": {
+    "x": 22,
+    "y": 58,
+    "w": 20,
+    "h": 24
+   },
+   "push": 2,
+   "step": null,
+   "launch": null,
+   "knockdown": false,
+   "invuln": null,
+   "qiVersion": true,
+   "fx": "qi",
+   "projectile": {
+    "kind": "orb",
+    "speed": 4,
+    "count": 3,
+    "spreadY": 14,
+    "spreadV": 0.55,
+    "w": 24,
+    "h": 24,
+    "dmg": 38,
+    "hitstun": 22,
+    "blockstun": 14,
+    "hitstop": 8,
+    "guard": "mid",
+    "life": 150,
+    "spawnY": 62,
+    "offsetX": 32,
+    "color": "#ffd25e",
+    "colors": [
+     "#ff6188",
+     "#ffe95c",
+     "#5cc8ff"
+    ]
+   }
+  },
+  "236S@tiger-qi": {
+   "style": "rush",
+   "stance": "stand",
+   "gatling": [],
+   "chain": [],
+   "specialCancel": true,
+   "superCancel": true,
+   "jumpCancel": false,
+   "meter": {
+    "hit": 0,
+    "block": 0,
+    "whiff": 0
+   },
+   "name": "QI THRUST",
+   "cmd": "DOWN + FORWARD + SPECIAL",
+   "note": "Qi: thrust adds a second shock hit.",
+   "cancelWin": 8,
+   "startup": 12,
+   "active": 4,
+   "recovery": 18,
+   "dmg": 44,
+   "hitstun": 22,
+   "blockstun": 14,
+   "hitstop": 8,
+   "guard": "mid",
+   "box": {
+    "x": 4,
+    "y": 10,
+    "w": 90,
+    "h": 38
+   },
+   "push": 5,
+   "step": null,
+   "launch": null,
+   "knockdown": false,
+   "qiVersion": true,
+   "fx": "qi",
+   "multi": [
+    {
+     "at": 6,
+     "len": 4,
+     "dmg": 44,
+     "hitstun": 22,
+     "blockstun": 14,
+     "hitstop": 8,
+     "push": 5
+    }
+   ]
+  },
+  "214S": {
+   "style": "low",
+   "stance": "stand",
+   "gatling": [],
+   "chain": [],
+   "specialCancel": true,
+   "superCancel": true,
+   "jumpCancel": false,
+   "meter": {
+    "hit": 11,
+    "block": 5,
+    "whiff": 3
+   },
+   "name": "GATEKEEPER'S STEP",
+   "cmd": "DOWN + SPECIAL",
+   "note": "Crane: backstep that ends in a low kick. Safe escape; hold S for a stronger retreat.",
+   "cancelWin": 8,
+   "startup": 14,
+   "active": 4,
+   "recovery": 20,
+   "dmg": 46,
+   "hitstun": 20,
+   "blockstun": 13,
+   "hitstop": 8,
+   "guard": "low",
+   "box": {
+    "x": 12,
+    "y": 4,
+    "w": 52,
+    "h": 24
+   },
+   "push": 2.8,
+   "step": null,
+   "launch": null,
+   "knockdown": false,
+   "moveSelf": {
+    "vx": -4.2,
+    "frames": 10
+   },
+   "stopAtEnd": true,
+   "hold": {
+    "button": "S",
+    "frames": 10,
+    "cost": 25,
+    "variant": "214S@crane-qi",
+    "deniedText": "NEED 25 QI"
+   }
+  },
+  "214S@tiger": {
+   "style": "rush",
+   "stance": "stand",
+   "gatling": [],
+   "chain": [],
+   "specialCancel": true,
+   "superCancel": true,
+   "jumpCancel": false,
+   "meter": {
+    "hit": 11,
+    "block": 5,
+    "whiff": 3
+   },
+   "name": "FLYING KNEE",
+   "cmd": "DOWN + SPECIAL",
+   "note": "Tiger: forward dash knee. Mid, -4 on block. Hold S for a plus version.",
+   "cancelWin": 8,
+   "startup": 10,
+   "active": 4,
+   "recovery": 16,
+   "dmg": 62,
+   "hitstun": 22,
+   "blockstun": 16,
+   "hitstop": 9,
+   "guard": "mid",
+   "box": {
+    "x": 10,
+    "y": 38,
+    "w": 50,
+    "h": 34
+   },
+   "push": 4,
+   "step": null,
+   "launch": null,
+   "knockdown": false,
+   "moveSelf": {
+    "vx": 6,
+    "frames": 12
+   },
+   "stopAtEnd": true,
+   "hold": {
+    "button": "S",
+    "frames": 10,
+    "cost": 25,
+    "variant": "214S@tiger-qi",
+    "deniedText": "NEED 25 QI"
+   }
+  },
+  "214S@crane-qi": {
+   "style": "low",
+   "stance": "stand",
+   "gatling": [],
+   "chain": [],
+   "specialCancel": true,
+   "superCancel": true,
+   "jumpCancel": false,
+   "meter": {
+    "hit": 0,
+    "block": 0,
+    "whiff": 0
+   },
+   "name": "GATEKEEPER'S STEP",
+   "cmd": "DOWN + SPECIAL",
+   "note": "Qi: longer backstep and a knockdown low kick.",
+   "cancelWin": 8,
+   "startup": 14,
+   "active": 4,
+   "recovery": 18,
+   "dmg": 60,
+   "hitstun": 22,
+   "blockstun": 14,
+   "hitstop": 9,
+   "guard": "low",
+   "box": {
+    "x": 12,
+    "y": 4,
+    "w": 60,
+    "h": 26
+   },
+   "push": 3.4,
+   "step": null,
+   "launch": null,
+   "knockdown": true,
+   "moveSelf": {
+    "vx": -6.2,
+    "frames": 12
+   },
+   "stopAtEnd": true,
+   "qiVersion": true
+  },
+  "214S@tiger-qi": {
+   "style": "rush",
+   "stance": "stand",
+   "gatling": [],
+   "chain": [],
+   "specialCancel": true,
+   "superCancel": true,
+   "jumpCancel": false,
+   "meter": {
+    "hit": 0,
+    "block": 0,
+    "whiff": 0
+   },
+   "name": "FLYING KNEE",
+   "cmd": "DOWN + SPECIAL",
+   "note": "Qi: plus on block (+2/+3) but not enough for a true blockstring into a throw or hard knockdown.",
+   "cancelWin": 8,
+   "startup": 10,
+   "active": 2,
+   "recovery": 16,
+   "dmg": 72,
+   "hitstun": 24,
+   "blockstun": 20,
+   "hitstop": 9,
+   "guard": "mid",
+   "box": {
+    "x": 10,
+    "y": 38,
+    "w": 56,
+    "h": 34
+   },
+   "push": 4.5,
+   "step": null,
+   "launch": null,
+   "knockdown": false,
+   "moveSelf": {
+    "vx": 6,
+    "frames": 12
+   },
+   "stopAtEnd": true,
+   "qiVersion": true,
+   "fx": "qi"
+  },
+  "623S": {
+   "style": "dp",
+   "stance": "stand",
+   "gatling": [],
+   "chain": [],
+   "specialCancel": false,
+   "superCancel": true,
+   "jumpCancel": true,
+   "meter": {
+    "hit": 14,
+    "block": 6,
+    "whiff": 4
+   },
+   "name": "DRAGON RISE",
+   "cmd": "FORWARD + SPECIAL",
+   "note": "Crane: invulnerable rising anti-air, one launch hit. Very long whiff recovery. Hold S for an extra hit and longer launch.",
+   "cancelWin": 8,
+   "startup": 5,
+   "active": 4,
+   "recovery": 28,
+   "dmg": 75,
+   "hitstun": 26,
+   "blockstun": 16,
+   "hitstop": 10,
+   "guard": "mid",
+   "box": {
+    "x": 8,
+    "y": 20,
+    "w": 44,
+    "h": 86
+   },
+   "push": 1.2,
+   "step": null,
+   "knockdown": false,
+   "launch": {
+    "x": 1.1,
+    "y": 13.2
+   },
+   "invuln": [
+    0,
+    8
+   ],
+   "riseSelf": 3,
+   "fx": "dragonRise",
+   "hold": {
+    "button": "S",
+    "frames": 10,
+    "cost": 25,
+    "variant": "623S@crane-qi",
+    "deniedText": "NEED 25 QI"
+   }
+  },
+  "623S@tiger": {
+   "style": "dp",
+   "stance": "stand",
+   "gatling": [],
+   "chain": [],
+   "specialCancel": false,
+   "superCancel": true,
+   "jumpCancel": true,
+   "meter": {
+    "hit": 14,
+    "block": 6,
+    "whiff": 4
+   },
+   "name": "DRAGON RISE",
+   "cmd": "FORWARD + SPECIAL",
+   "note": "Tiger: two-hit rising dragon that drives forward. Hold S for an extra hit and longer launch.",
+   "cancelWin": 8,
+   "startup": 5,
+   "active": 4,
+   "recovery": 28,
+   "dmg": 45,
+   "hitstun": 22,
+   "blockstun": 14,
+   "hitstop": 9,
+   "guard": "mid",
+   "box": {
+    "x": 8,
+    "y": 20,
+    "w": 52,
+    "h": 86
+   },
+   "push": 1.2,
+   "step": {
+    "vx": 3.4,
+    "frames": 8
+   },
+   "knockdown": false,
+   "launch": null,
+   "invuln": [
+    0,
+    8
+   ],
+   "riseSelf": 0,
+   "fx": "dragonRise",
+   "multi": [
+    {
+     "at": 5,
+     "len": 4,
+     "dmg": 50,
+     "hitstun": 26,
+     "blockstun": 16,
+     "hitstop": 10,
+     "launch": {
+      "x": 1.6,
+      "y": 5
+     }
+    }
+   ],
+   "hold": {
+    "button": "S",
+    "frames": 10,
+    "cost": 25,
+    "variant": "623S@tiger-qi",
+    "deniedText": "NEED 25 QI"
+   }
+  },
+  "623S@crane-qi": {
+   "style": "dp",
+   "stance": "stand",
+   "gatling": [],
+   "chain": [],
+   "specialCancel": false,
+   "superCancel": true,
+   "jumpCancel": true,
+   "meter": {
+    "hit": 0,
+    "block": 0,
+    "whiff": 0
+   },
+   "name": "DRAGON RISE",
+   "cmd": "FORWARD + SPECIAL",
+   "note": "Qi: rainbow dragon trail, extra hit and a longer launch.",
+   "cancelWin": 8,
+   "startup": 5,
+   "active": 4,
+   "recovery": 28,
+   "dmg": 75,
+   "hitstun": 24,
+   "blockstun": 16,
+   "hitstop": 10,
+   "guard": "mid",
+   "box": {
+    "x": 8,
+    "y": 20,
+    "w": 48,
+    "h": 92
+   },
+   "push": 1.2,
+   "step": null,
+   "knockdown": false,
+   "launch": null,
+   "invuln": [
+    0,
+    8
+   ],
+   "riseSelf": 3.2,
+   "qiVersion": true,
+   "fx": "dragonRise",
+   "multi": [
+    {
+     "at": 4,
+     "len": 4,
+     "dmg": 30,
+     "hitstun": 30,
+     "blockstun": 16,
+     "hitstop": 10,
+     "launch": {
+      "x": 2,
+      "y": 10.5
+     }
+    }
+   ]
+  },
+  "623S@tiger-qi": {
+   "style": "dp",
+   "stance": "stand",
+   "gatling": [],
+   "chain": [],
+   "specialCancel": false,
+   "superCancel": true,
+   "jumpCancel": true,
+   "meter": {
+    "hit": 0,
+    "block": 0,
+    "whiff": 0
+   },
+   "name": "DRAGON RISE",
+   "cmd": "FORWARD + SPECIAL",
+   "note": "Qi: three hits, rainbow dragon trail and a longer launch.",
+   "cancelWin": 8,
+   "startup": 5,
+   "active": 4,
+   "recovery": 28,
+   "dmg": 38,
+   "hitstun": 22,
+   "blockstun": 14,
+   "hitstop": 8,
+   "guard": "mid",
+   "box": {
+    "x": 8,
+    "y": 20,
+    "w": 54,
+    "h": 90
+   },
+   "push": 1.2,
+   "step": {
+    "vx": 3.4,
+    "frames": 8
+   },
+   "knockdown": false,
+   "launch": null,
+   "invuln": [
+    0,
+    8
+   ],
+   "riseSelf": 2.4,
+   "qiVersion": true,
+   "fx": "dragonRise",
+   "multi": [
+    {
+     "at": 4,
+     "len": 4,
+     "dmg": 38,
+     "hitstun": 24,
+     "blockstun": 14,
+     "hitstop": 8
+    },
+    {
+     "at": 9,
+     "len": 4,
+     "dmg": 38,
+     "hitstun": 28,
+     "blockstun": 16,
+     "hitstop": 10,
+     "launch": {
+      "x": 1.8,
+      "y": 15.8
+     }
+    }
+   ]
+  },
+  "412S": {
+   "style": "none",
+   "stance": "stand",
+   "gatling": [],
+   "chain": [],
+   "specialCancel": false,
+   "superCancel": false,
+   "jumpCancel": false,
+   "meter": {
+    "hit": 0,
+    "block": 0,
+    "whiff": 0
+   },
+   "name": "FLOW SHIFT",
+   "cmd": "BACK + SPECIAL",
+   "note": "Toggles CRANE and TIGER. 10 frames, cancelable from any normal on hit, block or whiff; 24-frame lockout.",
+   "startup": 4,
+   "active": 2,
+   "recovery": 4,
+   "dmg": 0,
+   "hitstun": 0,
+   "blockstun": 0,
+   "hitstop": 0,
+   "guard": "mid",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "w": 1,
+    "h": 1
+   },
+   "push": 0,
+   "step": null,
+   "launch": null,
+   "knockdown": false,
+   "stanceToggle": true,
+   "cooldown": 24,
+   "cancelWhiff": true
+  },
+  "GATE_GUARD": {
+   "style": "none",
+   "stance": "stand",
+   "gatling": [],
+   "chain": [],
+   "specialCancel": false,
+   "superCancel": false,
+   "jumpCancel": false,
+   "meter": {
+    "hit": 0,
+    "block": 0,
+    "whiff": 0
+   },
+   "name": "GATE GUARD",
+   "cmd": "SPECIAL",
+   "note": "Crane neutral SPECIAL: a 20-frame catch window for mid and high physical hits. Loses to lows, projectiles and supers. Catch gives +8 qi and a 4-frame freeze into a 14-startup retaliation.",
+   "cancelWin": 0,
+   "startup": 3,
+   "active": 20,
+   "recovery": 26,
+   "dmg": 0,
+   "hitstun": 0,
+   "blockstun": 0,
+   "hitstop": 0,
+   "guard": "mid",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "w": 1,
+    "h": 1
+   },
+   "push": 0,
+   "step": null,
+   "launch": null,
+   "knockdown": false,
+   "catch": {
+    "frames": 20,
+    "guards": [
+     "mid",
+     "high"
+    ],
+    "onCatch": "GATE_RETALIATE",
+    "excludes": [
+     "projectile",
+     "super"
+    ],
+    "freeze": 4,
+    "resourceGain": 8,
+    "outlineFrames": 26,
+    "text": "GATE GUARD",
+    "vfx": {
+     "flash": "#ffffff",
+     "ring": "#ffd6a0",
+     "outline": "#ff3b30"
+    }
+   }
+  },
+  "TIGER_CLAW": {
+   "style": "punchHeavy",
+   "stance": "stand",
+   "gatling": [],
+   "chain": [],
+   "specialCancel": false,
+   "superCancel": true,
+   "jumpCancel": false,
+   "meter": {
+    "hit": 12,
+    "block": 6,
+    "whiff": 3
+   },
+   "name": "TIGER'S CLAW",
+   "cmd": "SPECIAL",
+   "note": "Tiger neutral SPECIAL: quick armored forward claw. One-hit armor on frames 3 to 9. -8 on block.",
+   "cancelWin": 8,
+   "startup": 9,
+   "active": 3,
+   "recovery": 20,
+   "dmg": 60,
+   "hitstun": 24,
+   "blockstun": 15,
+   "hitstop": 9,
+   "guard": "mid",
+   "box": {
+    "x": 12,
+    "y": 44,
+    "w": 56,
+    "h": 38
+   },
+   "push": 4,
+   "step": {
+    "vx": 2.4,
+    "frames": 4
+   },
+   "launch": null,
+   "knockdown": false,
+   "armor": {
+    "from": 3,
+    "to": 9,
+    "hits": 1,
+    "damageScale": 0.5,
+    "excludes": [
+     "multi",
+     "super"
+    ],
+    "vfx": {
+     "flash": "#ffd25e"
+    }
+   },
+   "fx": "qi"
+  },
+  "GATE_RETALIATE": {
+   "style": "punchHeavy",
+   "stance": "stand",
+   "gatling": [],
+   "chain": [],
+   "specialCancel": true,
+   "superCancel": true,
+   "jumpCancel": false,
+   "meter": {
+    "hit": 0,
+    "block": 0,
+    "whiff": 0
+   },
+   "name": "GATE REBUKE",
+   "cmd": "AFTER GATE GUARD",
+   "note": "Retaliation strike after a Gate Guard catch. 14 startup after the 4-frame freeze; damage 90 and knockdown.",
+   "cancelWin": 20,
+   "startup": 14,
+   "active": 3,
+   "recovery": 24,
+   "dmg": 90,
+   "hitstun": 28,
+   "blockstun": 16,
+   "hitstop": 12,
+   "stop": "heavy",
+   "guard": "mid",
+   "box": {
+    "x": 10,
+    "y": 36,
+    "w": 64,
+    "h": 58
+   },
+   "push": 3,
+   "step": null,
+   "launch": null,
+   "knockdown": true,
+   "fx": "qiPalm"
+  },
+  "VANISH": {
+   "style": "rush",
+   "stance": "stand",
+   "gatling": [],
+   "chain": [],
+   "specialCancel": false,
+   "superCancel": false,
+   "jumpCancel": false,
+   "meter": {
+    "hit": 0,
+    "block": 0,
+    "whiff": 0
+   },
+   "name": "QI STEP",
+   "cmd": "BACK + DRIVE",
+   "note": "Restylised warp: spends one bar and reappears behind the foe.",
+   "anim": "VANISH",
+   "startup": 1,
+   "active": 1,
+   "recovery": 6,
+   "dmg": 0,
+   "hitstun": 0,
+   "blockstun": 0,
+   "hitstop": 0,
+   "guard": "mid",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "w": 1,
+    "h": 1
+   },
+   "push": 0,
+   "step": null,
+   "launch": null,
+   "knockdown": false,
+   "warp": {
+    "behind": true
+   },
+   "invuln": [
+    0,
+    8
+   ]
+  },
+  "BURST": {
+   "style": "burst",
+   "stance": "stand",
+   "gatling": [],
+   "chain": [],
+   "specialCancel": false,
+   "superCancel": false,
+   "jumpCancel": false,
+   "meter": {
+    "hit": 0,
+    "block": 0,
+    "whiff": 0
+   },
+   "name": "QI SHOCKWAVE",
+   "cmd": "DRIVE (IN HITSTUN)",
+   "note": "Restylised burst: a qi shockwave that throws the foe off. Costs one bar.",
+   "startup": 8,
+   "active": 4,
+   "recovery": 26,
+   "dmg": 52,
+   "hitstun": 30,
+   "blockstun": 18,
+   "hitstop": 14,
+   "stop": "heavy",
+   "guard": "mid",
+   "box": {
+    "x": -28,
+    "y": 12,
+    "w": 104,
+    "h": 76
+   },
+   "push": 7,
+   "step": null,
+   "launch": {
+    "x": 2.8,
+    "y": 5.6
+   },
+   "knockdown": false,
+   "invuln": [
+    0,
+    16
+   ]
+  },
+  "SP1": {
+   "style": "super1",
+   "stance": "stand",
+   "gatling": [],
+   "chain": [],
+   "specialCancel": false,
+   "superCancel": false,
+   "jumpCancel": false,
+   "meter": {
+    "hit": 0,
+    "block": 0,
+    "whiff": 0
+   },
+   "name": "RAINBOW PALM",
+   "cmd": "SUPER + L",
+   "note": "Level 1: three lunging palm strikes in sequence, ending in a short rainbow beam only if the first palm strike hits.",
+   "cancelWin": 0,
+   "startup": 8,
+   "active": 4,
+   "recovery": 44,
+   "dmg": 34,
+   "hitstun": 20,
+   "blockstun": 12,
+   "hitstop": 8,
+   "guard": "mid",
+   "box": {
+    "x": 10,
+    "y": 36,
+    "w": 74,
+    "h": 86
+   },
+   "push": 1.4,
+   "step": {
+    "vx": 3.2,
+    "frames": 5
+   },
+   "launch": null,
+   "knockdown": false,
+   "invuln": null,
+   "cost": 0,
+   "level": 1,
+   "fx": "qiPalm",
+   "multi": [
+    {
+     "at": 10,
+     "len": 4,
+     "dmg": 34,
+     "hitstun": 22,
+     "blockstun": 13,
+     "hitstop": 8,
+     "afterHit": true,
+     "push": 0.8
+    },
+    {
+     "at": 20,
+     "len": 4,
+     "dmg": 34,
+     "hitstun": 24,
+     "blockstun": 14,
+     "hitstop": 8,
+     "afterHit": true,
+     "push": 0.8
+    }
+   ],
+   "projectile": {
+    "kind": "beam",
+    "speed": 0,
+    "w": 132,
+    "h": 34,
+    "dmg": 28,
+    "hitstun": 22,
+    "blockstun": 12,
+    "hitstop": 8,
+    "guard": "mid",
+    "life": 12,
+    "spawnY": 52,
+    "offsetX": 34,
+    "color": "#ffd25e",
+    "rainbow": true,
+    "at": 30,
+    "afterHit": true
+   }
+  },
+  "SP2": {
+   "style": "super2",
+   "stance": "stand",
+   "gatling": [],
+   "chain": [],
+   "specialCancel": false,
+   "superCancel": false,
+   "jumpCancel": false,
+   "meter": {
+    "hit": 0,
+    "block": 0,
+    "whiff": 0
+   },
+   "name": "TWIN GUARDIAN",
+   "cmd": "SUPER + M",
+   "note": "Level 2: invulnerable-startup multi-hit string ending in a launch. A clear wind-up tell, and it forces CRANE afterwards.",
+   "cancelWin": 0,
+   "startup": 22,
+   "active": 4,
+   "recovery": 30,
+   "dmg": 42,
+   "hitstun": 20,
+   "blockstun": 12,
+   "hitstop": 8,
+   "guard": "mid",
+   "box": {
+    "x": -2,
+    "y": 26,
+    "w": 72,
+    "h": 72
+   },
+   "push": 1.6,
+   "step": null,
+   "launch": null,
+   "knockdown": false,
+   "invuln": [
+    0,
+    24
+   ],
+   "cost": 0,
+   "level": 2,
+   "forcesStance": "crane",
+   "fx": "twinGuardian",
+   "multi": [
+    {
+     "at": 4,
+     "len": 3,
+     "dmg": 42,
+     "hitstun": 20,
+     "blockstun": 12,
+     "hitstop": 7
+    },
+    {
+     "at": 8,
+     "len": 3,
+     "dmg": 42,
+     "hitstun": 20,
+     "blockstun": 12,
+     "hitstop": 7
+    },
+    {
+     "at": 12,
+     "len": 3,
+     "dmg": 42,
+     "hitstun": 20,
+     "blockstun": 12,
+     "hitstop": 7
+    },
+    {
+     "at": 16,
+     "len": 4,
+     "dmg": 44,
+     "hitstun": 26,
+     "blockstun": 14,
+     "hitstop": 10,
+     "launch": {
+      "x": 2.2,
+      "y": 10.8
+     }
+    }
+   ]
+  },
+  "SP3": {
+   "style": "super3",
+   "stance": "stand",
+   "gatling": [],
+   "chain": [],
+   "specialCancel": false,
+   "superCancel": false,
+   "jumpCancel": false,
+   "meter": {
+    "hit": 0,
+    "block": 0,
+    "whiff": 0
+   },
+   "name": "RAINBOW DRAGON FIST",
+   "cmd": "SUPER + H",
+   "note": "Level 3: cinematic finisher. 300 damage and a knockdown.",
+   "cancelWin": 0,
+   "startup": 9,
+   "active": 3,
+   "recovery": 20,
+   "dmg": 60,
+   "hitstun": 30,
+   "blockstun": 18,
+   "hitstop": 10,
+   "guard": "mid",
+   "box": {
+    "x": 0,
+    "y": 20,
+    "w": 72,
+    "h": 72
+   },
+   "push": 0,
+   "step": null,
+   "launch": null,
+   "knockdown": false,
+   "invuln": [
+    0,
+    10
+   ],
+   "cost": 0,
+   "level": 3,
+   "cinematic": false,
+   "cinematicOnHit": true,
+   "cinematicNoDamage": true
+  }
+ }
+}

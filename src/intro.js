@@ -4,9 +4,10 @@
 
 import { VIEW, GROUND_LINE } from './config.js';
 import { lerp, clamp } from './util.js';
-import { drawTalisman, drawStar, RAINBOW } from './vfx.js';
+import { drawTalisman, drawStar, RAINBOW, drawDollArt } from './vfx.js';
 import { idlePose, drawDoll } from './doll.js';
 import { sfx } from './audio.js';
+import { lineParts, registerColor } from './dialogue.js';
 
 // Frames each entrance takes.
 const ENTRANCE_FRAMES = {
@@ -17,10 +18,15 @@ const ENTRANCE_FRAMES = {
   statue: 68, // Patchouli: walk in and break her own ice statue
   dolls: 62, // Alice: a crowd of dolls that bolts away
   mist: 66, // Remilia: red mist gathers, bats take shape, she steps out
+  bloom: 72, // Yuuka: a calm stroll in, flowers blooming at her feet
+  cut: 64, // Youmu: one swift draw cut, petals and her ghost half
+  wake: 76, // Meiling: asleep on duty, wakes with a start, tai chi pose
+  bounce: 70, // Suika: bounces in, lands hard, takes a swig
 };
 
 // The small dolls Alice scatters: the blue of her familiars.
 const DOLL_PALETTE = { body: '#4f8fe8', shade: '#2f5fa8', edge: '#0c1a2e', joint: '#2a4f8a' };
+const INTRO_DOLL_OPT = { dir: 1, anim: 'fly', frame: 0, alpha: 1, scale: 0.85, bob: 0, spin: 0, glow: 0, flash: 0 };
 
 // The entrance a pack asks for. `warp: true` is the older spelling.
 function entranceOf(f) {
@@ -109,7 +115,16 @@ export class Intro {
         this.spoke[step.side] = true;
         sfx.voice('intro', f);
       }
-      game.hud.setSubtitle(f.char.name, step.line, step.side === 'p1' ? '#ffd25e' : '#9fe6ef');
+      // A line may carry a register tag (SWEET / WICKED). The tag colours the
+      // subtitle, picks the portrait state and is presentation only.
+      const lp = lineParts(step.line);
+      game.hud.setSubtitle(
+        f.char.name,
+        lp.text,
+        lp.register && (typeof step.line === 'object' || lp.switch) ? registerColor(lp.register) : step.side === 'p1' ? '#ffd25e' : '#9fe6ef',
+        lp.register,
+        step.side
+      );
     } else if (step.kind === 'round') {
       game.hud.clearSubtitle();
       game.p1.toNeutral();
@@ -193,6 +208,27 @@ export class Intro {
       game.camera.zoom = 1.5;
       game.camera.x = home;
       this.st.mist = 0;
+    } else if (step.entrance === 'bloom') {
+      // Yuuka strolls in from the side, calm, and flowers grow where she steps.
+      f.x = home - dir * 230;
+      game.camera.zoom = 1.36;
+      game.camera.x = home - dir * 40;
+      this.st.flowers = [];
+    } else if (step.entrance === 'cut') {
+      // Youmu waits off screen for a breath, then cuts her way in.
+      f.x = home - dir * 320;
+      game.camera.zoom = 1.46;
+      game.camera.x = home;
+    } else if (step.entrance === 'wake') {
+      // Meiling dozes at her post.
+      f.x = home;
+      game.camera.zoom = 1.62;
+      game.camera.x = home;
+    } else if (step.entrance === 'bounce') {
+      // Suika bounds in on her own two feet, oni-style.
+      f.x = home - dir * 280;
+      game.camera.zoom = 1.44;
+      game.camera.x = f.x + dir * 30;
     } else if (step.entrance === 'stars') {
       game.camera.zoom = 1.5;
       game.camera.shake(2, 8);
@@ -382,6 +418,158 @@ export class Intro {
       return;
     }
 
+    if (st.kind === 'bloom') {
+      if (t < 34) {
+        // A quiet walk in. A flower opens behind each step.
+        const k = clamp(t / 34, 0, 1);
+        f.x = home - dir * 230 * (1 - k);
+        if (t > 0 && t % 7 === 0) {
+          const colors = ['#ffd24a', '#ff8fb8', '#ff6a6a', '#fff0a0'];
+          st.flowers.push({ x: f.x - dir * 10, seed: st.flowers.length * 1.7, age: 0, color: colors[st.flowers.length % colors.length] });
+          game.vfx.burst(f.x - dir * 6, 4, 5, '#ffe9a8');
+        }
+        for (const fl of st.flowers) if (fl.age < 99) fl.age++;
+        game.camera.x = lerp(game.camera.x, f.x + dir * 40, 0.12);
+        game.camera.zoom = lerp(game.camera.zoom, 1.32, 0.06);
+      } else if (t === 34) {
+        // She reaches her mark and the garden answers.
+        f.x = home;
+        game.vfx.petalRing(home, 34, 14, ['#ffd24a', '#ff8fb8', '#ffe066'], 26);
+        game.vfx.petalBurst(home, 58, 8, ['#ffd24a', '#ff8fb8', '#ffe066'], { up: 1.0, spread: 1.4 });
+        game.vfx.ring(home, 40, '#ffe066', 44);
+        for (const fl of st.flowers) if (fl.age < 99) fl.age++;
+      } else {
+        f.x = home;
+        f.y = 0;
+        for (const fl of st.flowers) if (fl.age < 99) fl.age++;
+        if (t === 44 || t === 54) {
+          game.vfx.petalBurst(home + dir * 14, 64, 3, ['#ffd24a', '#ff8fb8', '#ffe066'], { up: 0.6, spread: 1.0 });
+        }
+        game.camera.zoom = lerp(game.camera.zoom, 1.16, 0.06);
+      }
+      game.camera.x = lerp(game.camera.x, home, 0.08);
+      return;
+    }
+
+    if (st.kind === 'cut') {
+      if (t < 14) {
+        // Off screen. The camera waits for her.
+        f.x = home - dir * 320;
+        game.camera.x = lerp(game.camera.x, home, 0.14);
+        game.camera.zoom = lerp(game.camera.zoom, 1.46, 0.08);
+      } else if (t === 14) {
+        // One cut, from nowhere. She is already past it.
+        f.x = home;
+        game.vfx.impactFrame('#ffd6e7', 0.4);
+        game.vfx.slash(home + dir * 10, 52, dir, 1.6, '#ffffff');
+        game.vfx.slash(home - dir * 4, 44, -dir, 1.2, '#ffd6e7');
+        game.vfx.ring(home, 52, '#ffffff', 40);
+        game.vfx.petalRing(home, 48, 16, ['#ffd6e7', '#ffffff', '#ffc2dc'], 34);
+        game.camera.shake(3.5, 8);
+        sfx.special('expH', f);
+      } else {
+        // She holds the pose while petals fall and her other half drifts by.
+        f.x = home;
+        f.y = 0;
+        if (t % 6 === 0) {
+          game.vfx.ghostWisp(f.x - dir * 16, 36 + Math.sin(t * 0.2) * 10, dir, ['#d8ffe6', '#ffffff']);
+          game.vfx.petalBurst(home, 20, 2, ['#ffd6e7', '#ffc2dc'], { up: 0.7, spread: 0.9 });
+        }
+        if (t === 26) game.vfx.ring(home, 46, '#ffd6e7', 48);
+        game.camera.zoom = lerp(game.camera.zoom, 1.22, 0.07);
+        game.camera.x = lerp(game.camera.x, home, 0.1);
+      }
+      return;
+    }
+
+    if (st.kind === 'wake') {
+      f.x = home;
+      if (t < 26) {
+        // Dozing at the gate, on duty in name only.
+        if (t === 6 || t === 16) game.vfx.text(home + dir * 14, 86, 'Z', 34, '#ffd25e');
+        game.camera.zoom = lerp(game.camera.zoom, 1.62, 0.07);
+        game.camera.x = lerp(game.camera.x, home, 0.1);
+      } else if (t === 26) {
+        // Her eyes snap open. The qi rises with her.
+        game.vfx.impactFrame('#ffd25e', 0.3);
+        game.vfx.ring(home, 40, '#ffd25e', 58);
+        game.vfx.burst(home, 62, 14, '#ffe27a');
+        game.vfx.text(home + dir * 14, 88, '!', 26, '#ffffff');
+        game.vfx.qiRibbonSwirl(home, 44, 0.4, 26, 3, 22);
+        game.vfx.inkStamp(home, 0, 'crane', '#1a1420', dir, 44);
+        game.camera.shake(3, 8);
+        sfx.special('expH', f);
+      } else if (t < 44) {
+        // A stretch, then a tai chi stance. Soft qi curls around her.
+        f.y = Math.sin(((t - 26) / 18) * Math.PI) * 8;
+        if (t % 5 === 0) game.vfx.qiRibbonSwirl(home, 42, t * 0.2, 30, 2, 18);
+        game.camera.zoom = lerp(game.camera.zoom, 1.34, 0.07);
+      } else {
+        f.y = 0;
+        if (t === 48) {
+          game.vfx.ring(home, 44, '#2fd67f', 46);
+          game.vfx.burst(home, 52, 10, '#7dffb0');
+        }
+        game.camera.zoom = lerp(game.camera.zoom, 1.16, 0.06);
+      }
+      return;
+    }
+
+    if (st.kind === 'bounce') {
+      if (t < 18) {
+        // A big first hop in from the side.
+        const k = clamp(t / 18, 0, 1);
+        f.x = home - dir * 280 * (1 - k);
+        f.y = Math.sin(k * Math.PI) * 46;
+        if (t % 3 === 0) game.vfx.dust(f.x, 40 * (1 - k), -dir, 2, '#efe0c6');
+        game.camera.x = lerp(game.camera.x, f.x + dir * 30, 0.14);
+        game.camera.zoom = lerp(game.camera.zoom, 1.4, 0.07);
+      } else if (t === 18) {
+        // First landing: heavy, with dust and a shock ring.
+        f.x = home - dir * 70;
+        f.y = 0;
+        game.vfx.stompShock(f.x, dir, 1.1, { dust: '#efe0c6', color: '#ffcf6b' });
+        game.camera.shake(3.5, 8);
+        sfx.launch(f);
+      } else if (t < 34) {
+        const k = clamp((t - 18) / 16, 0, 1);
+        f.x = home - dir * 70 * (1 - k);
+        f.y = Math.sin(k * Math.PI) * 26;
+        game.camera.x = lerp(game.camera.x, home, 0.12);
+      } else if (t === 34) {
+        // Second landing on her mark, harder.
+        f.x = home;
+        f.y = 0;
+        game.vfx.stompShock(home, dir, 1.5, { dust: '#efe0c6', color: '#ffcf6b' });
+        game.vfx.ring(home, 44, st.glow, 56);
+        game.vfx.burst(home, 52, 12, '#ffd25e');
+        game.camera.shake(5, 12);
+        game.camera.zoom = 1.32;
+        game.camera.x = home;
+      } else if (t < 54) {
+        // She pulls out the gourd and takes a big swig.
+        f.x = home;
+        if (t === 40) {
+          game.vfx.sakeSplash(home + dir * 16, 74, 0, 14, { power: 1.1 });
+          game.vfx.ring(home + dir * 16, 74, '#ffd25e', 34);
+        }
+        if (t === 47) game.vfx.sakeSplash(home + dir * 12, 70, dir, 6, { power: 0.8 });
+        f.y = t > 44 ? Math.abs(Math.sin((t - 44) * 0.35)) * 4 : 0;
+        game.camera.zoom = lerp(game.camera.zoom, 1.4, 0.06);
+        game.camera.x = lerp(game.camera.x, home, 0.1);
+      } else {
+        f.x = home;
+        f.y = 0;
+        if (t === 58) {
+          game.vfx.dust(home, 0, dir, 6, '#efe0c6');
+          game.vfx.ring(home, 30, st.glow, 40);
+        }
+        game.camera.zoom = lerp(game.camera.zoom, 1.16, 0.06);
+        game.camera.x = lerp(game.camera.x, home, 0.1);
+      }
+      return;
+    }
+
     if (st.kind === 'warp') {
       if (t === 12) game.vfx.ring(f.x, 54, '#c9a6f2', 54);
       if (t === 30) {
@@ -493,12 +681,26 @@ export class Intro {
     }
 
     if (st.kind === 'dolls' && st.dolls) {
-      // Six small dolls around Alice. They leave when they see the foe.
+      // Six small dolls around Alice. They leave when they see the foe. The
+      // pack's doll art draws them; a pack without art falls back to a small
+      // blue mannequin.
+      const dspr = f.char && f.char.familiarSprites;
+      const useArt = !!(dspr && dspr.anims);
       for (const d of st.dolls) {
         if (d.alpha <= 0.02) continue;
+        const px = this.ax(game, d.x);
+        const py = GROUND_LINE - d.y;
+        if (useArt) {
+          const o = INTRO_DOLL_OPT;
+          o.dir = d.face;
+          o.frame = this.frame * 0.2 + d.seed * 3;
+          o.alpha = Math.min(1, d.alpha);
+          drawDollArt(g, dspr, px, py - 16, o);
+          continue;
+        }
         g.save();
         g.globalAlpha = Math.min(1, d.alpha);
-        g.translate(this.ax(game, d.x), GROUND_LINE - d.y);
+        g.translate(px, py);
         g.scale(0.42, 0.42);
         drawDoll(g, idlePose(this.frame * 0.7 + d.seed), {
           originX: 0,
@@ -520,7 +722,7 @@ export class Intro {
         drawStar(
           g,
           ax + Math.cos(ang) * r,
-          f.y + 52 + Math.sin(ang) * r * 0.45,
+          GROUND_LINE - (f.y + 52) + Math.sin(ang) * r * 0.45,
           6 + (i % 2) * 2,
           this.frame * 0.02 + i,
           RAINBOW[i % RAINBOW.length],
@@ -540,7 +742,7 @@ export class Intro {
       for (let i = 0; i < 8; i++) {
         const ang = (i / 8) * Math.PI * 2 + this.frame * 0.035;
         const r = 12 + open * (34 + Math.sin(this.frame * 0.12 + i) * 2);
-        drawTalisman(g, ax + Math.cos(ang) * r, f.y + 52 + Math.sin(ang) * r * 0.5, 13, Math.sin(ang) * 0.55, fade);
+        drawTalisman(g, ax + Math.cos(ang) * r, GROUND_LINE - (f.y + 52) + Math.sin(ang) * r * 0.5, 13, Math.sin(ang) * 0.55, fade);
       }
       g.globalAlpha = 0.5 * fade * open;
       g.strokeStyle = '#c9a6f2';
@@ -549,6 +751,84 @@ export class Intro {
       g.arc(ax, GROUND_LINE - (f.y + 52), 34 * open, 0, Math.PI * 2);
       g.stroke();
       g.globalAlpha = 1;
+    }
+
+    if (st.kind === 'bloom' && st.flowers) {
+      // The flowers she leaves behind her steps, swaying in a soft wind.
+      for (const fl of st.flowers) {
+        const grow = Math.min(1, fl.age / 10);
+        const sway = Math.sin(this.frame * 0.12 + fl.seed) * 0.12;
+        g.save();
+        g.translate(this.ax(game, fl.x), GROUND_LINE - 2);
+        g.globalAlpha = Math.max(0, Math.min(1, fl.age / 4));
+        g.strokeStyle = '#3f8f4a';
+        g.lineWidth = 2;
+        g.beginPath();
+        g.moveTo(0, 0);
+        g.quadraticCurveTo(sway * 10, -10 * grow, sway * 16, -20 * grow);
+        g.stroke();
+        const cx = sway * 16;
+        const cy = -20 * grow - 2;
+        g.fillStyle = fl.color;
+        for (let i = 0; i < 5; i++) {
+          const a = (i / 5) * Math.PI * 2 + 0.3;
+          g.beginPath();
+          g.ellipse(cx + Math.cos(a) * 4.5 * grow, cy + Math.sin(a) * 4.5 * grow, 4 * grow, 2.6 * grow, a, 0, Math.PI * 2);
+          g.fill();
+        }
+        g.fillStyle = '#8a5a1c';
+        g.beginPath();
+        g.arc(cx, cy, 2.4 * grow, 0, Math.PI * 2);
+        g.fill();
+        g.restore();
+      }
+      g.globalAlpha = 1;
+    }
+
+    if (st.kind === 'cut' && this.timer > 20) {
+      // A last glint off the drawn blade as she holds the pose.
+      const a = Math.max(0, 1 - (this.timer - 20) / 24);
+      const ax = this.ax(game, f.x + st.dir * 22);
+      g.save();
+      g.globalAlpha = 0.75 * a;
+      g.strokeStyle = '#ffffff';
+      g.lineWidth = 2;
+      g.beginPath();
+      g.moveTo(ax - st.dir * 20, GROUND_LINE - 46);
+      g.lineTo(ax + st.dir * 30, GROUND_LINE - 74);
+      g.stroke();
+      g.restore();
+    }
+
+    if (st.kind === 'bounce' && this.timer >= 36 && this.timer <= 58) {
+      // Her sake gourd comes up for a swig.
+      const ax = this.ax(game, f.x);
+      const raise = Math.max(0, 1 - Math.abs(this.timer - 44) / 8);
+      const gx = ax + st.dir * 20;
+      const gy = GROUND_LINE - (f.y + 56) - raise * 8;
+      g.save();
+      g.translate(gx, gy);
+      g.rotate(st.dir * -(0.25 + raise * 0.45));
+      g.fillStyle = '#d99a4e';
+      g.strokeStyle = '#5a2d12';
+      g.lineWidth = 2;
+      g.beginPath();
+      g.arc(0, 0, 11, 0, Math.PI * 2);
+      g.fill();
+      g.stroke();
+      g.beginPath();
+      g.arc(0, -13, 7, 0, Math.PI * 2);
+      g.fill();
+      g.stroke();
+      g.fillStyle = '#8a4a1c';
+      g.fillRect(-3, -22, 6, 4);
+      g.strokeStyle = '#e5384f';
+      g.lineWidth = 1.5;
+      g.beginPath();
+      g.moveTo(-7, -11);
+      g.lineTo(7, -11);
+      g.stroke();
+      g.restore();
     }
   }
 }

@@ -2,9 +2,20 @@
   "id": "cirno",
   "name": "CIRNO",
   "tag": "STRONGEST ICE FAIRY",
+  "series": "TOUHOU PROJECT",
   "arcade": { "rank": 1, "stage": "bamboo" },
   "style": "RUSHDOWN / FROSTBITE",
+  "cinematicVariant": "cirno-sp3",
   "signature": "ICE SHARD SLOWS THE FOE. THEN THE RUSH FREEZES THEM.",
+  "easeOfUse": { "level": 4, "label": "EASY" },
+  "lore": "Cirno is an ice fairy who lives by Misty Lake in Gensokyo. She is loud, cheerful and completely sure that she is the strongest being alive. She fell into FIESTA while showing off, and she has decided that this new world is her playground.",
+  "mechanics": [
+    { "name": "CHILL", "text": "Her hits add CHILL stacks. Three stacks freeze the foe for 36 frames." },
+    { "name": "FROSTBITE", "text": "ICE SHARD slows the foe, so their walk and dash are slower for a short time." },
+    { "name": "FREEZE RULES", "text": "One hit breaks the ice. After a freeze, the foe cannot be frozen again for 180 frames." },
+    { "name": "GLIDE AND BOUNCE", "text": "Hold UP while falling to glide. Land on the foe's head to bounce up again." },
+    { "name": "AIR SPECIAL", "text": "FORWARD + SPECIAL in the air rides a snowman down and slams the ground." }
+  ],
   "healthScale": 0.78,
   "cinematicScale": 0.85,
   "stats": {
@@ -26,6 +37,23 @@
     "width": 24,
     "cooldown": 26
   },
+  "palettes": [
+    { "name": "CLASSIC" },
+    { "name": "ICE QUEEN", "ref": "ELSA / FROZEN", "rot": 330, "sat": 0.5, "val": 1.15 },
+    { "name": "PALE PILOT", "ref": "REI AYANAMI / EVANGELION", "sat": 0.25, "val": 1.16, "minSat": 0.1 },
+    { "name": "GRANDMASTER", "ref": "SUB-ZERO / MORTAL KOMBAT", "rot": 345, "sat": 1.1, "val": 0.62 },
+    { "name": "BONE PUN", "ref": "SANS / UNDERTALE", "sat": 0.35, "val": 0.85, "minSat": 0.1 },
+    { "name": "WATER SOLDIER", "ref": "SAILOR MERCURY / SAILOR MOON", "rot": 345, "sat": 1.1, "val": 0.95 },
+    { "name": "LILAC HAZE", "note": "PERIWINKLE AND WHITE", "rot": 30 },
+    { "name": "AMETHYST", "note": "VIOLET AND WHITE", "rot": 60 },
+    { "name": "CANDY FLOSS", "note": "PINK AND LILAC", "rot": 110, "sat": 0.9, "val": 1.05 },
+    { "name": "CORAL SHELL", "note": "CORAL AND CREAM", "rot": 150, "sat": 0.9, "val": 1.05 },
+    { "name": "APRICOT", "note": "PEACH AND GOLD", "rot": 180, "sat": 0.85, "val": 1.05 },
+    { "name": "SPRING LIME", "note": "LIME AND CREAM", "rot": 240, "sat": 0.9, "val": 1.05 },
+    { "name": "MINT SPRITE", "note": "MINT AND EMERALD", "rot": 270, "sat": 0.9, "val": 1.02 },
+    { "name": "SEA FOAM", "note": "SEAFOAM AND TEAL", "rot": 300, "sat": 0.9, "val": 1.02 },
+    { "name": "TURQUOISE", "note": "BRIGHT AQUA AND WHITE", "rot": 335, "sat": 1.15, "val": 1 }
+  ],
   "sprite": {
     "type": "gif",
     "scale": 0.29,
@@ -353,6 +381,14 @@
     "backdrop": "frost",
     "motif": "ice",
     "glow": "#bfefff",
+    "driveRush": {
+      "main": "#6fdcff",
+      "hot": "#ffffff",
+      "deep": "#145a8a",
+      "light": "#effcff",
+      "accent": "#4d8cff",
+      "dark": "#082238"
+    },
     "cinematic": "freeze",
     "freezeKO": true,
     "iceVfx": true,

@@ -2,10 +2,19 @@
   "id": "reimu",
   "name": "REIMU",
   "tag": "HAKUREI SHRINE MAIDEN",
+  "series": "TOUHOU PROJECT",
   "arcade": { "rank": 4, "stage": "forest" },
   "style": "BALANCED / REFLECT",
   "cinematicVariant": "fantasy-seal",
   "signature": "GOHEI SWEEP SENDS A SHOT BACK AT ITS OWNER.",
+  "easeOfUse": { "level": 5, "label": "BEGINNER" },
+  "lore": "Reimu Hakurei is the shrine maiden of the Hakurei Shrine on the edge of Gensokyo. She resolves incidents with paper talismans, her gohei and sharp intuition, usually while asking for a donation. She fell into FIESTA while chasing another incident and wants to find the way home before anyone gives her more work.",
+  "mechanics": [
+    { "name": "REFLECT", "text": "GOHEI SWEEP (H) swats a foe's shot back at its owner. The gohei must meet the shot." },
+    { "name": "HOMING AMULET", "text": "SPECIAL throws an amulet that turns to follow the foe. It covers your approach." },
+    { "name": "BOUNDARY WARP", "text": "DOWN + SPECIAL vanishes and reappears behind the foe. It has no hit of its own." },
+    { "name": "TATSUMAKI SPIN", "text": "BACK + SPECIAL spins forward in three hits. The last hit lifts the foe." }
+  ],
   "palette": {
     "body": "#d92b25",
     "shade": "#9e1a17",
@@ -30,11 +39,19 @@
     "warp": true
   },
   "palettes": [
-    {
-      "name": "CLASSIC",
-      "hue": null,
-      "hair": null
-    }
+    { "name": "CLASSIC" },
+    { "name": "WIND PRIESTESS", "ref": "SANAE KOCHIYA / TOUHOU PROJECT", "rot": 210, "sat": 0.9, "val": 1.02 },
+    { "name": "PERFECT MAID", "ref": "SAKUYA IZAYOI / TOUHOU PROJECT", "rot": 210, "sat": 0.28, "val": 1.06 },
+    { "name": "VIOLET FANG", "ref": "MILEENA / MORTAL KOMBAT", "rot": 300, "sat": 1, "val": 1 },
+    { "name": "HOLY WATER", "ref": "AQUA / KONOSUBA", "rot": 180, "sat": 0.95, "val": 1.05 },
+    { "name": "STRAWBERRY", "note": "HOT PINK AND PERIWINKLE", "rot": 330, "sat": 1.05, "val": 1.08 },
+    { "name": "EMBER", "note": "ORANGE AND PLUM", "rot": 35, "sat": 1.1, "val": 1.04 },
+    { "name": "MATCHA", "note": "GREEN AND SAND", "rot": 120, "sat": 0.9, "val": 0.98 },
+    { "name": "INDIGO BELL", "note": "VIOLET AND SLATE", "rot": 270, "sat": 1, "val": 0.96 },
+    { "name": "NIGHT MIKO", "note": "CHARCOAL AND WHITE", "sat": 0.1, "val": 0.55, "minSat": 0.08 },
+    { "name": "FROST SHRINE", "note": "ICE BLUE AND WHITE", "rot": 180, "sat": 0.25, "val": 1.15 },
+    { "name": "DEEP WINE", "note": "DEEP RED AND DUSK", "sat": 0.95, "val": 0.7 },
+    { "name": "SPRING LEAF", "note": "SPRING GREEN AND KHAKI", "rot": 150, "sat": 0.95, "val": 1.02 }
   ],
   "sprite": {
     "type": "gif",
@@ -341,6 +358,14 @@
     "backdrop": "shrine",
     "motif": "talisman",
     "glow": "#ffd25e",
+    "driveRush": {
+      "main": "#ff5a36",
+      "hot": "#ffd95e",
+      "deep": "#7a1c10",
+      "light": "#fff0e2",
+      "accent": "#ffd25e",
+      "dark": "#360a06"
+    },
     "l3": {
       "lines": [
         {

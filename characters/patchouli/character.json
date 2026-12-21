@@ -2,9 +2,18 @@
   "id": "patchouli",
   "name": "PATCHOULI",
   "tag": "VOICELESS SCHOLAR",
+  "series": "TOUHOU PROJECT",
   "arcade": { "rank": 3, "stage": "bamboo" },
   "style": "ZONING / ELEMENTS",
   "signature": "EACH CAST TAKES THE NEXT ELEMENT. BOOK SWEEP HAS ARMOR.",
+  "easeOfUse": { "level": 2, "label": "HARD" },
+  "lore": "Patchouli Knowledge is the scholar-magician of the Scarlet Devil Mansion's great library. She has read almost every book there and commands the elements with quiet precision, though her health is frail. She fell into FIESTA between the shelves and is studying the world's rules from the inside.",
+  "mechanics": [
+    { "name": "ELEMENTS", "text": "Six elements in order: FIRE, WATER, WOOD, METAL, EARTH, ICE. Every cast takes the next one." },
+    { "name": "ELEMENT TRAITS", "text": "FIRE burns. WATER slows. WOOD homes in. METAL pierces. EARTH pushes. ICE slows and hits hard." },
+    { "name": "ICE WALL", "text": "DOWN + SPECIAL leaves a wall that waits for the foe. Strike the wall and it bursts." },
+    { "name": "PHASE DASH", "text": "She walks slowly, but her dash is a short teleport with a few frames of invulnerability. 40-frame cooldown before the next dash." }
+  ],
   "healthScale": 0.85,
   "stats": {
     "walk": 0.68,
@@ -17,11 +26,29 @@
     "type": "teleport",
     "distance": 92,
     "color": "#b07dff",
-    "invuln": 5
+    "invuln": 5,
+    "cooldown": 40
   },
   "shield": {
     "color": "#b07dff"
   },
+  "palettes": [
+    { "name": "CLASSIC" },
+    { "name": "JADEITE", "ref": "JADE / MORTAL KOMBAT", "rot": 180, "sat": 0.95, "val": 1 },
+    { "name": "DARK ORCHID", "ref": "HOMURA AKEMI / MADOKA MAGICA", "rot": 330, "sat": 1.05, "val": 0.6 },
+    { "name": "PINK PETAL", "ref": "SAKURA KINOMOTO / CARDCAPTOR SAKURA", "rot": 330, "sat": 1.05, "val": 1.08 },
+    { "name": "ROSE WATER", "note": "DUSTY ROSE AND CREAM", "rot": 30, "sat": 0.9, "val": 1.06 },
+    { "name": "CORAL REEF", "note": "CORAL AND AMBER", "rot": 60, "sat": 0.95, "val": 1.02 },
+    { "name": "HONEY CAKE", "note": "HONEY AND OCHRE", "rot": 90, "sat": 0.95, "val": 1.02 },
+    { "name": "SAGE LEAF", "note": "SAGE AND OLIVE", "rot": 120, "sat": 0.95, "val": 1 },
+    { "name": "MINT JULEP", "note": "MINT AND MOSS", "rot": 150, "sat": 0.95, "val": 1.02 },
+    { "name": "AQUA DROP", "note": "AQUA AND SEA GREEN", "rot": 210, "sat": 0.95, "val": 1 },
+    { "name": "SKY VEIL", "note": "SKY BLUE AND TEAL", "rot": 240, "sat": 0.95, "val": 1.02 },
+    { "name": "BLUE LOTUS", "note": "LAVENDER AND STEEL BLUE", "rot": 270, "sat": 0.95, "val": 0.98 },
+    { "name": "ROYAL VIOLET", "note": "LILAC AND INDIGO", "rot": 300, "sat": 1, "val": 0.98 },
+    { "name": "WHITE ROSE", "note": "WHITE AND PALE LILAC", "sat": 0.12, "val": 1.18, "minSat": 0.08 },
+    { "name": "VIOLET CRUMBLE", "note": "BLACKBERRY AND PLUM", "sat": 1.2, "val": 0.72 }
+  ],
   "sprite": {
     "type": "gif",
     "scale": 0.25,
@@ -344,6 +371,14 @@
     "backdrop": "violet",
     "motif": "gem",
     "glow": "#b07dff",
+    "driveRush": {
+      "main": "#b07dff",
+      "hot": "#ecd6ff",
+      "deep": "#3a1c78",
+      "light": "#f8f0ff",
+      "accent": "#5fd0ff",
+      "dark": "#170a33"
+    },
     "cinematic": "gems",
     "gems": [
       "#ff7d5e",
@@ -406,6 +441,7 @@
     ]
   },
   "sound": {
+    "cast": "patchouli/cast.wav",
     "hitL": "patchouli/wood.wav",
     "hitM": "patchouli/wood.wav",
     "hitHPunch": "patchouli/metal.wav",
@@ -1266,7 +1302,7 @@
         "kind": "beam",
         "speed": 0,
         "spawnY": 58,
-        "w": 760,
+        "w": 1320,
         "h": 40,
         "dmg": 30,
         "hitstun": 20,

@@ -2,10 +2,18 @@
   "id": "marisa",
   "name": "MARISA",
   "tag": "ORDINARY MAGICIAN",
+  "series": "TOUHOU PROJECT",
   "arcade": { "rank": 2, "stage": "sky" },
   "style": "SPACING / PULL",
   "cinematicVariant": "final-spark",
   "signature": "BROOM HOOKS DRAG THE FOE IN. BROOM RUSH HAS ARMOR.",
+  "easeOfUse": { "level": 4, "label": "EASY" },
+  "lore": "Marisa Kirisame is an ordinary magician from Gensokyo's Human Village. She learns magic in her own loud way, copying spells that catch her eye and borrowing anything that looks useful. She fell into FIESTA mid-flight and treats the new world as a treasure hunt and a good fight.",
+  "mechanics": [
+    { "name": "PULL", "text": "BROOM HOOK, RAINBOW SWEEP and STAR SWEEP drag the foe toward you. Keep the rush going." },
+    { "name": "ARMOR", "text": "BROOM RUSH eats one hit and keeps going. Use it to pass through a poke or a shot." },
+    { "name": "CROSS-UP", "text": "BROOM RUSH also comes out behind the foe. Use it to switch sides." }
+  ],
   "palette": {
     "body": "#f4f1e8",
     "shade": "#d8d2c2",
@@ -19,6 +27,14 @@
     "backdrop": "stars",
     "motif": "star",
     "glow": "#ffd25e",
+    "driveRush": {
+      "main": "#ffe04a",
+      "hot": "#fffbe0",
+      "deep": "#7a5606",
+      "light": "#fffdf0",
+      "accent": "#ff5fa2",
+      "dark": "#332403"
+    },
     "trail": "rainbow",
     "cinematic": "broom",
     "l3": {
@@ -95,11 +111,19 @@
     ]
   },
   "palettes": [
-    {
-      "name": "CLASSIC",
-      "hue": null,
-      "hair": null
-    }
+    { "name": "CLASSIC" },
+    { "name": "DIGITAL DIVA", "ref": "HATSUNE MIKU / VOCALOID", "rot": 150, "sat": 1.1, "val": 1.05 },
+    { "name": "BLACK MOON", "ref": "2B / NIER: AUTOMATA", "sat": 0.1, "val": 1.25, "minSat": 0.1 },
+    { "name": "EMBER WITCH", "note": "AUBURN HAIR AND SLATE BLUE", "rot": 330, "sat": 1.1, "val": 1.02 },
+    { "name": "HONEY GOLD", "note": "GOLD HAIR AND INK BLACK", "sat": 1.15, "val": 1.06 },
+    { "name": "MINT BERRY", "note": "BERRY PINK HAIR AND MINT SHADE", "rot": 270, "sat": 1.15, "val": 1.04 },
+    { "name": "VIOLET NIGHT", "note": "VIOLET HAIR AND JADE SHADE", "rot": 240, "sat": 1.1, "val": 1 },
+    { "name": "COBALT WITCH", "note": "COBALT HAIR AND WARM GREY", "rot": 180, "sat": 1.1, "val": 1.02 },
+    { "name": "LIME SODA", "note": "LIME HAIR AND LILAC SHADOW", "rot": 90, "sat": 1.1, "val": 1.04 },
+    { "name": "GARDEN WITCH", "note": "GREEN HAIR AND VIOLET SHADE", "rot": 60, "sat": 1, "val": 1.05 },
+    { "name": "PARCHMENT", "note": "CREAM AND INK", "sat": 0.2, "val": 1.12, "minSat": 0.1 },
+    { "name": "ASH WITCH", "note": "CHARCOAL AND ASH", "sat": 0.25, "val": 0.55, "minSat": 0.1 },
+    { "name": "MELON WITCH", "note": "PINK HAIR AND TEAL SHADE", "rot": 300, "sat": 1.1, "val": 1.02 }
   ],
   "sprite": {
     "type": "gif",
@@ -883,7 +907,7 @@
     },
     "SP1": {
       "name": "STAR BEAM",
-      "note": "Level 1. Rides the broom through the foe.",
+      "note": "Level 1. Rides the broom through the foe, then fires a short star beam.",
       "cmd": "SUPER + L",
       "dmg": 130,
       "cost": 0,

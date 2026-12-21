@@ -52,6 +52,9 @@ export const touch = {
     const playing = mode === 'fight' || mode === 'intro' || mode === 'ko';
     root.el.classList.toggle('playing', playing);
     root.el.classList.toggle('fighting', mode === 'fight');
+    // A phone needs a way back from Result, Pause, About, Changelog, Move
+    // List and the other menu screens. The same button sends ESC.
+    root.el.classList.toggle('menubar', !!mode && mode !== 'boot' && mode !== 'title' && !playing);
     if (!playing) this.clear();
   },
 };

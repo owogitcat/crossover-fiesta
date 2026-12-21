@@ -54,10 +54,10 @@ notes.push(`health ${hp} of 1000 (roster: Reimu 1000, Marisa 1000, Patchouli 850
 // the file must exist, and the pivot must sit inside it. A pack without sprite
 // art still works: loadSprites returns null and the mannequin draws.
 const spr = pack.sprite;
+const moves = buildMoveset(pack.moves || {});
 const ANIM_NEED = [
   'idle', 'walk', 'walkback', 'crouch', 'block', 'crouchblock', 'dash', 'dashback',
   'jump', 'fall', 'hit', 'launch', 'knockdown', 'ko', 'intro', 'win',
-  ...MOVE_ORDER,
 ];
 if (!spr) {
   notes.push('art: none. The mannequin wears the pack palette.');
@@ -67,6 +67,13 @@ if (!spr) {
   if (!Array.isArray(spr.portrait) || spr.portrait.length !== 4) fail('sprite.portrait must be [x, y, w, h]');
   if (!spr.sources || typeof spr.sources !== 'object') fail('sprite.sources is required');
   const missingAnim = ANIM_NEED.filter((n) => !spr.sources || !spr.sources[n]);
+  // A built move may reuse another slot's art through `anim`.
+  for (const [mid, m] of Object.entries(moves)) {
+    if (m.disabled) continue;
+    if (spr.sources && spr.sources[mid]) continue;
+    if (m.anim && spr.sources && spr.sources[m.anim]) continue;
+    missingAnim.push(mid);
+  }
   if (missingAnim.length) fail(`sprite.sources is missing: ${missingAnim.join(', ')}`);
   const gifSize = (file) => {
     const p = path.join(root, 'characters', id, file);
@@ -171,14 +178,18 @@ else {
 
 // ------------------------------------------------------------------ moves
 
-const moves = buildMoveset(pack.moves || {});
+// Rekka branches and air specials are optional in a pack. Only the core
+// slots are required; those are checked in the loop below.
+const OPTIONAL = ['236S2', '236S3L', '236S3M', '236S3H', 'j236S', 'j623S', 'j214S', 'j412S'];
 const slots = [...MOVE_ORDER, ...Object.keys(pack.moves || {}).filter((m) => !MOVE_ORDER.includes(m))];
 const ACTS = ['summon', 'attack', 'stay', 'follow', 'lift', 'swap', 'pincer', 'volley'];
 
 for (const slot of slots) {
   const m = moves[slot];
   if (!m) {
-    fail(`slot ${slot} was not built`);
+    // Optional slots may be omitted; a slot with data must still build.
+    const hasData = !!(pack.moves && pack.moves[slot]);
+    if (!(OPTIONAL.includes(slot) && !hasData)) fail(`slot ${slot} was not built`);
     continue;
   }
   if (!(m.startup >= 1 && m.active >= 1 && m.recovery >= 0)) fail(`${slot}: bad startup/active/recovery`);

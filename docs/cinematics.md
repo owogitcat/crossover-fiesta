@@ -50,6 +50,9 @@ start at 0. `to` is exclusive.
 | `shots` | the shot list |
 | `hits` | every hit, in frame order |
 | `lines` | subtitles, with `at`, `text`, `hold` |
+| `events` | timeline events; `{ type: 'subtitle', at, text, hold, voice }` is a voice line with a stored `voice` id |
+| `mannequin` | `true` draws both actors as the procedural mannequin in each pack palette |
+| `freezeImmune` | frames of freeze immunity given to the foe when the scene ends |
 
 ## A shot
 
@@ -80,13 +83,20 @@ start at 0. `to` is exclusive.
 
 - `id` names a registered backdrop; `params` are its sliders. Registered:
   `starfield`, `toriiVoid`, `starTunnel`, `puppetTheater`, `frozenLake`,
-  `libraryNight`, `redMoonNight`.
+  `libraryNight`, `redMoonNight`, `sunburst`, `scarletGate`, `cherryNight`,
+  `sunflowerMeadow`.
 - No `id` leaves the normal stage and only applies `dim` or `light`.
 - `light` (0 to 1) is a pale wash over the stage, for a daylight look.
 - `dim` (0 to 1) darkens the backdrop.
 - `vignette` is a colour for the soft edge bands (shrine red, for example).
 - `clearAt` drops the backdrop at that frame, so the normal stage can return
   inside the same shot (after a white flash, for example).
+- `keys: [{ at, params }]` animates numeric params between keys (curtain
+  `open`, `freeze`); keys must sit inside the shot.
+- `puppetTheater` params: `open` (curtain opening, 0 shut to 1 wide) and `lamps`
+  (footlight brightness, 0 to 1). Its hanging dolls draw with the loaded doll
+  sprites (`vfx.drawDollArt`), with a blocky fallback for previews that have no
+  roster loaded.
 
 ### Camera
 
@@ -106,8 +116,11 @@ the other shots (0 to 1, default 0.24).
 
 ### Actors
 
-Each side has an optional base `x`, `y`, `facing`, `anim`, `rate` and `hold`.
+Each side has an optional base `x`, `y`, `facing`, `anim`, `rate`, `hold` and
+`state` (for example `'frozen'` for the ice block).
 `hold` pins one animation frame; otherwise the frame is `(t - shot.from) * rate`.
+`free: true` lets a knocked-down defender play its shot pose (for example a
+laid-out `knockdown` pose) after the big hit.
 `keys` move the fighter inside the shot: `{ at, x, y, facing }`, smoothly
 interpolated. All of this happens while both fighters are in the `cinematic`
 state, so the normal movement code never runs.
@@ -131,7 +144,21 @@ state, so the normal movement code never runs.
 - `scorch`: `{ x }` — burn marks on the floor.
 - `groove`: `{ len }` — a groove torn in the floor at the attacker's feet.
 - `dust`: falling star dust.
+- `snow`: drifting snow across the frame.
 - `wash`: `{ colors, span, alpha }` — a sky wash that steps through colours.
+- `ink`: `{ shape, x, y, at, until, size, dir, color, glow, alpha }` — ink-brush
+  stance stamps (`tiger`, `crane`) drawn behind the fighters. `glow` adds a soft
+  halo in that colour.
+- `qiRings`: `{ x, at, until, count, every, life, rise, rx, colors }` — rings of
+  qi rising from the floor behind the fighters.
+- `dragon`: `{ mode, x, y, at, to, until, len, amp, scale, width, offset }` — a
+  rainbow dragon: `spiral` rises around the attacker, `launch` sweeps at the foe.
+  It uses `vfx.drawRainbowDragon`, the same art as the live SP3 summon.
+- `petals`: `{ count, speed, colors, freeze, freezeAt }` — drifting cherry petals.
+- `zzz`: `{ x, dx, y, at, until, count, every, life, color, alpha }` — floating
+  Z glyphs for a nap or the sleepy aftermath.
+- `mirages`: shimmering copies of the attacker.
+- `cut`: `{ at, hold, y, slope, color, width }` — a single bright cut across the frame.
 
 Anchors (`x`) accept `attacker`, `defender`, `mid` or a number.
 
@@ -142,7 +169,10 @@ Anchors (`x`) accept `attacker`, `defender`, `mid` or a number.
 `y` is height above the floor.
 
 `counter: true` shows the climbing hit counter.
-`hold: true` draws a held frame over the blast.
+`hold: true` draws a held frame over the blast; `holdAt` and `holdLen` pin the
+hold to a chosen frame and length (Meiling's impact freeze uses `263` and `10`).
+The move-name cut-in widens to fit long names. A backdrop `tunnel` slider (for
+example on `scarletGate`) can dissolve the backdrop into a rainbow tunnel.
 
 ## Hits and damage
 
@@ -167,11 +197,45 @@ The total must equal `damage` (300 for SP3). Damage scaling is the pack's
 finishes the common cleanup with those values: the attacker stands idle on the
 floor, and the defender stays in a knockdown. His x is inside the walls.
 
-## The FANTASY SEAL and FINAL SPARK files
+## Draw flags for a cast
+
+- `dolls`: a list of `{ x, y, anim, rate, animAt, weapon, dir, string, glint, glowAt, until, at, keys, hang }`.
+  `x` is world x and `y` is height above the floor; `keys` are `{ at, x, y }`.
+  When the attacker's pack ships doll art (`familiars.sprite`), every doll draws
+  with those sprites and `anim` picks the sprite animation (for example `idle`,
+  `fly`, `attack`, `attack2`); `rate` and `animAt` set the sprite frame timing.
+  A pack with no doll art falls back to the procedural doll (`vfx.drawPuppet`),
+  where `weapon` (`lance`, `sword`, `shield`, `cannon`) and `glint` apply.
+  `glowAt` ramps the doll to a white silhouette for a finale; `until` hides it
+  at the explosion frame.
+- `strings`: `{ x, n, y, spread, top }` draws silver threads from a fighter's
+  hands up out of the frame.
+- `scraps: true` drifts paper scraps and thread ends down the screen.
+- `chains: true` draws threads around the defender.
+
+Mannequin acting names: `idle`, `walk`, `hit`, `launch`, `block`, `win`, `bow`,
+`knockdown`, a pack move id, or a generic swing style (`punch`, `kick`, `low`,
+`cast`, `dp`, `rush`, `super1`, `super2`, `super3`, `burst`).
+
+## The FANTASY SEAL, FINAL SPARK, PERFECT FREEZE and MARIONETTE JUDGMENT files
 
 - `src/cinematics/reimu-sp3.js` — 330 frames, 8 orb hits and one blast.
 - `src/cinematics/marisa-sp3.js` — 300 frames, 15 beam ticks, the blast keeps
   the classic beam art (`vfx.beam`, BEAM palette).
+- `src/cinematics/cirno-sp3.js` — 270 frames, 6 shots, pack sprites for both
+  fighters, a `frozenLake` backdrop, 6 subtitle events with voice ids,
+  60 + 240 damage and a 180-frame freeze immunity window after the knockdown.
+- `src/cinematics/alice-sp3.js` — 330 frames, 6 shots, pack sprites for both
+  fighters, a `puppetTheater` backdrop with animated curtains, a doll cast drawn by
+  `vfx.drawPuppet` (22 hanging dolls, a flying binding, 7 dance strikes and a
+  ring of 8 in the finale), 6 subtitle events with voice ids, 7 x 28 + 30 + 36
+  + 38 = 300 damage and knockdown on the last firework.
+
+- `src/cinematics/reisen-sp3.js` — 330 frames, 6 shots, pack sprites for both
+  fighters, a `moonBamboo` backdrop (tall bamboo, a huge bright full moon,
+  drifting motes, optional warp ripple), an on-screen AMMO counter that ticks
+  from 6 to 0 in shot 5, 5 subtitle events with voice ids, 5 x 40 + 100 = 300
+  damage, knockdown on the last hit and a full magazine refill at the end.
 
 ## Adding a shot
 

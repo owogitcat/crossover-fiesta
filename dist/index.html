@@ -9,29 +9,80 @@
   html, body {
     margin: 0; height: 100%; overflow: hidden;
     background:
-      radial-gradient(120% 80% at 50% 0%, #12181f 0%, #08090b 55%, #05060700 100%),
+      radial-gradient(90% 65% at 50% 0%, #17212b 0%, #0a0d11 52%, #050607 100%),
+      radial-gradient(60% 50% at 82% 100%, rgba(47, 214, 230, .08) 0%, rgba(5, 6, 7, 0) 70%),
       #050607;
   }
   #wrap {
     position: fixed; inset: 0;
     display: grid; place-items: center;
   }
+  #wrap::before {
+    content: ""; position: fixed; inset: -10%; pointer-events: none;
+    background: radial-gradient(45% 40% at 50% 45%, rgba(47, 214, 230, .08), rgba(0, 0, 0, 0) 70%);
+    animation: breathe 7s ease-in-out infinite;
+  }
+  @keyframes breathe { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
   canvas {
     display: block;
+    position: relative;
     background: #000;
-    border-radius: 4px;
+    border-radius: 5px;
     box-shadow:
-      0 0 0 1px #1d2329,
-      0 0 0 6px rgba(255,255,255,0.02),
-      0 30px 90px rgba(0,0,0,.75);
+      0 0 0 1px #27343f,
+      0 0 0 5px rgba(255, 255, 255, 0.03),
+      0 0 42px rgba(47, 214, 230, .12),
+      0 34px 100px rgba(0, 0, 0, .8);
     touch-action: none;
   }
   #boot {
     position: fixed; inset: 0; display: grid; place-items: center;
     color: #cfd6dc; font: 12px/1.6 monospace; letter-spacing: .18em;
-    background: #08090a; transition: opacity .25s ease;
+    background: #07090b; overflow: hidden; transition: opacity .25s ease;
   }
+  #boot::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(100deg, rgba(255, 255, 255, 0) 35%, rgba(140, 230, 245, .12) 50%, rgba(255, 255, 255, 0) 65%);
+    transform: translateX(-100%); animation: sweep 1.6s ease-in-out infinite;
+  }
+  @keyframes sweep { to { transform: translateX(100%); } }
   #boot.hide { opacity: 0; pointer-events: none; }
+
+  /* Palette export / import text box. */
+  .pal-modal {
+    position: fixed; inset: 0; z-index: 30;
+    display: grid; place-items: center;
+    background: rgba(4, 6, 9, 0.78);
+    font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: #d8ecf1;
+  }
+  .pal-box {
+    width: min(560px, 88vw);
+    background: linear-gradient(180deg, #101921, #070b0f);
+    border: 1px solid rgba(47, 214, 230, 0.55);
+    border-radius: 8px;
+    box-shadow: 0 0 24px rgba(47, 214, 230, 0.18), 0 24px 60px rgba(0, 0, 0, 0.8);
+    padding: 16px 18px 14px;
+  }
+  .pal-title { font-weight: 700; letter-spacing: 0.12em; color: #ffffff; margin-bottom: 10px; }
+  .pal-text {
+    display: block; width: 100%; height: 168px; box-sizing: border-box;
+    resize: none; padding: 8px 10px;
+    background: #05090c; color: #d8ecf1;
+    border: 1px solid rgba(150, 200, 215, 0.35); border-radius: 5px;
+    font: inherit; letter-spacing: 0.04em; outline: none;
+  }
+  .pal-text:focus { border-color: #2fd6e6; }
+  .pal-status { min-height: 18px; margin: 8px 0 10px; color: #9fb0bd; letter-spacing: 0.06em; }
+  .pal-row { display: flex; justify-content: flex-end; gap: 8px; }
+  .pal-btn {
+    font: 700 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+    letter-spacing: 0.08em; color: #d8ecf1; cursor: pointer;
+    padding: 9px 14px; border-radius: 5px;
+    background: #16222c; border: 1px solid rgba(150, 200, 215, 0.4);
+  }
+  .pal-btn:hover { border-color: #74e8f4; }
+  .pal-btn.primary { background: #2fd6e6; color: #04161b; border-color: #74e8f4; }
 
   /* On-screen controls. They exist only on a phone or tablet, and only take
      touches on the buttons, so every other tap still reaches the canvas. */
@@ -65,14 +116,16 @@
   #touch .btn {
     font: 700 10px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
     letter-spacing: .06em; color: #d8ecf1; padding: 0;
-    background: rgba(8, 14, 18, 0.58);
-    border: 1px solid rgba(150, 200, 215, 0.38); border-radius: 10px;
+    background: linear-gradient(180deg, rgba(22, 34, 42, 0.72), rgba(6, 11, 15, 0.66));
+    border: 1px solid rgba(150, 200, 215, 0.42); border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .12);
     touch-action: none; user-select: none; -webkit-user-select: none;
     -webkit-tap-highlight-color: transparent;
   }
   #touch .btn.on {
-    background: rgba(47, 214, 230, 0.45);
+    background: linear-gradient(180deg, rgba(116, 232, 244, 0.65), rgba(47, 214, 230, 0.42));
     border-color: #74e8f4; color: #04161b;
+    box-shadow: 0 0 14px rgba(47, 214, 230, .5), inset 0 1px 0 rgba(255, 255, 255, .4);
   }
   #touch .btn.menu {
     position: absolute; display: none; pointer-events: auto;
@@ -80,7 +133,7 @@
     right: calc(8px + env(safe-area-inset-right, 0px));
     width: 58px; height: 32px; font-size: 9px;
   }
-  #touch.fighting .btn.menu { display: block; }
+  #touch.fighting .btn.menu, #touch.menubar .btn.menu { display: block; }
   @media (orientation: landscape) {
     #touch .dpad {
       grid-template-columns: repeat(3, 46px);

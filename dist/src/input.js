@@ -29,6 +29,11 @@ const P1_KEYS = {
   KeyP: 'perf',
   KeyG: 'gallery',
   KeyV: 'replay',
+  KeyY: 'lightView',
+  KeyN: 'spiritLab',
+  KeyZ: 'step',
+  KeyQ: 'palPrev',
+  KeyE: 'palNext',
   BracketLeft: 'paramPrev',
   BracketRight: 'paramNext',
 };
@@ -69,6 +74,11 @@ const EXTRA = [
   'perf',
   'gallery',
   'replay',
+  'lightView',
+  'spiritLab',
+  'step',
+  'palPrev',
+  'palNext',
   'paramPrev',
   'paramNext',
 ];
@@ -79,7 +89,7 @@ const keys = new Set();
 const edges = [];
 const padSeen = {};
 
-export const pointer = { x: 0, y: 0, down: false, clicked: false, moved: false };
+export const pointer = { x: 0, y: 0, down: false, clicked: false, moved: false, wheel: 0 };
 
 export function bindPointer(canvas, w, h) {
   let rect = canvas.getBoundingClientRect();
@@ -108,9 +118,28 @@ export function bindPointer(canvas, w, h) {
   const up = () => {
     pointer.down = false;
   };
+  // A release over a menu or a text box still lets the canvas pointer go up.
   canvas.addEventListener('pointerup', up);
   canvas.addEventListener('pointercancel', up);
+  window.addEventListener('pointerup', up);
+  window.addEventListener('pointercancel', up);
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+  // Mouse wheel and trackpad scroll. The select screen scrollbar reads this.
+  canvas.addEventListener(
+    'wheel',
+    (e) => {
+      pointer.wheel += e.deltaY;
+      e.preventDefault();
+    },
+    { passive: false },
+  );
+}
+
+// Keys typed into a text field belong to that field, not to the game.
+function isTyping(e) {
+  const t = e && e.target;
+  if (!t || !t.tagName) return false;
+  return t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || !!t.isContentEditable;
 }
 
 export function clearEdges() {
@@ -119,6 +148,7 @@ export function clearEdges() {
 
 export function installKeyboard() {
   window.addEventListener('keydown', (e) => {
+    if (isTyping(e)) return;
     if (!keys.has(e.code)) {
       keys.add(e.code);
       if (!e.repeat) edges.push(e.code);
@@ -126,7 +156,10 @@ export function installKeyboard() {
     if (['Tab', 'F1', 'F2', 'F3', 'F4', 'Space'].includes(e.code)) e.preventDefault();
     if (e.code === 'ArrowUp' || e.code === 'ArrowDown') e.preventDefault();
   });
-  window.addEventListener('keyup', (e) => keys.delete(e.code));
+  window.addEventListener('keyup', (e) => {
+    if (isTyping(e)) return;
+    keys.delete(e.code);
+  });
   window.addEventListener('blur', () => keys.clear());
 }
 
@@ -147,6 +180,10 @@ export class Input {
     this.queued = {};
     this.fresh = new Set();
     this.gamepadSeen = false;
+    // Held time proves a press was kept down for N frames (a hold special),
+    // and the release stamp lets a move know the button came back up.
+    this.heldSince = {};
+    this.releasedAt = {};
   }
 
   readGamepad() {
@@ -193,6 +230,13 @@ export class Input {
     this.prev = this.held;
     this.held = raw;
 
+    for (const name of [...BUTTONS, ...DIRS]) {
+      if (raw[name] && !this.prev[name]) this.heldSince[name] = this.frame;
+      else if (!raw[name] && this.prev[name]) {
+        delete this.heldSince[name];
+        this.releasedAt[name] = this.frame;
+      }
+    }
     for (const name of [...BUTTONS, ...DIRS, ...EXTRA]) {
       if (raw[name] && !this.prev[name]) this.press(name, raw);
     }
@@ -273,11 +317,37 @@ export class Input {
     this.used = {};
     this.queued = {};
     this.dirAt = {};
+    this.heldSince = {};
+    this.releasedAt = {};
     pointer.clicked = false;
+    pointer.moved = false;
   }
 
   heldDir(name) {
+    // Directions obey the same SOCD cancel as the axis: left + right is
+    // neutral, so holding both cannot block or crouch for free.
+    if (name === 'left' || name === 'right' || name === 'up' || name === 'down') {
+      return !!this.cleanHeld()[name];
+    }
     return !!this.held[name];
+  }
+
+  // Frames this button has been held down, counting the press frame as 1.
+  // Zero when it is up. A frozen frame does not age the counter.
+  heldFrames(name) {
+    if (!this.held[name]) return 0;
+    const since = this.heldSince[name];
+    return since === undefined ? 1 : Math.max(1, this.frame - since + 1);
+  }
+
+  // True only on the frame the button went back up.
+  released(name) {
+    return !!this.releasedAt[name] && this.releasedAt[name] === this.frame;
+  }
+
+  releasedWithin(name, frames = 3) {
+    const at = this.releasedAt[name];
+    return at !== undefined && this.frame - at >= 0 && this.frame - at <= frames;
   }
 
   // Held directions with opposing keys already cancelled out.
@@ -320,6 +390,14 @@ export function mergedInput(...inputs) {
     },
     heldDir(name) {
       return inputs.some((i) => i.heldDir(name));
+    },
+    heldFrames(name) {
+      let n = 0;
+      for (const i of inputs) if (i.heldFrames) n = Math.max(n, i.heldFrames(name));
+      return n;
+    },
+    released(name) {
+      return inputs.some((i) => i.released && i.released(name));
     },
     axis() {
       const x = inputs.reduce((a, i) => a + i.axis().x, 0);

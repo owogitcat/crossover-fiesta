@@ -1,0 +1,22 @@
+{
+  "reimu:script": "ae3cb0e7ab7642ae744ac42f1aecd126356b9b65",
+  "reimu:ai": "9629e9888e27a61a91e98a9814935978be110029",
+  "marisa:script": "6e538011f522961f31d4f8934f59c48347bce862",
+  "marisa:ai": "9629e9888e27a61a91e98a9814935978be110029",
+  "patchouli:script": "6c83ae28d608a34d427dc31dc1090aa12212ae8c",
+  "patchouli:ai": "e76b0521a1f17e1957dfb4143ca01776e66ba822",
+  "cirno:script": "782aa526d4a36f1cb89641f706b9326793aeb54e",
+  "cirno:ai": "4cb311d13048aa3610dfe38b0a8973851ad38a2b",
+  "alice:script": "7123bed4942f40ee8044a87937c9684c215c0abc",
+  "alice:ai": "b3e9828756baf3a850af4fc28d1a90bc7b1f346f",
+  "remilia:script": "fdd29ec79f3bfc16f7305672d8453939bb662d31",
+  "remilia:ai": "3b9d06d9df761b5a64d414e6a8af6eedb6550541",
+  "youmu:script": "6fe3ee9466272d93dfcae5bff1f766712e357076",
+  "youmu:ai": "4e75d2893bd34ff0118d1867ec65eb56519f55ce",
+  "meiling:script": "3bb1f658c5bb465c85d850da342e19b9fd1cf1c0",
+  "meiling:ai": "e7fc71f743109491c79df59a712f46b3a83ec828",
+  "yuuka:script": "219ba1a5ec720aa38086bdf30fd7988644f7f807",
+  "yuuka:ai": "f86ab350c6b7178a7b09f5add2d1d65ad88bb1a1",
+  "suika:script": "94fc6d5c048e3fc942b94ae435ea06ac70e02f70",
+  "suika:ai": "3b9d06d9df761b5a64d414e6a8af6eedb6550541"
+}
