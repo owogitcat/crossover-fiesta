@@ -1,0 +1,1415 @@
+{
+  "id": "youmu",
+  "name": "YOUMU",
+  "tag": "HALF-PHANTOM SWORDSWOMAN",
+  "series": "TOUHOU PROJECT",
+  "arcade": {
+    "rank": 2,
+    "stage": "bamboo"
+  },
+  "style": "RUSHDOWN / SPIRIT HALF",
+  "cinematicVariant": "youmu-sp3",
+  "signature": "FAST GROUND STEPS, A PHANTOM PARTNER AND MIRAGE DECOYS. WEAK IN THE AIR.",
+  "easeOfUse": { "level": 3, "label": "MEDIUM" },
+  "lore": "Youmu Konpaku is the half-human, half-phantom gardener and swordsmaster of Hakugyokurou in the Netherworld. She serves Yuyuko Saigyouji and carries Roukanken, a long sword that can cut almost anything, while her phantom half drifts at her heel. She fell into FIESTA during a patrol and wants to get home to her duties after a few quick duels.",
+  "mechanics": [
+    {
+      "name": "SPIRIT HALF",
+      "text": "The phantom follows at her heel. 236S sends it out, 214S posts it. Three pips; hits on it drain them."
+    },
+    {
+      "name": "SPIRIT CATCH",
+      "text": "After a launcher, 236S sends the phantom to meet the foe in the air. It is her only air combo route."
+    },
+    {
+      "name": "MIRAGES",
+      "text": "412S leaves a copy. S within 30 frames warps to it. A connected normal makes a live copy echo once."
+    },
+    {
+      "name": "NO AIR GAME",
+      "text": "No double jump, no air dash, no dive. Her jump is low and short."
+    },
+    {
+      "name": "PHANTOM DISPERSAL",
+      "text": "At zero pips the phantom scatters for 180 frames. Only 623S and 412S remain."
+    }
+  ],
+  "healthScale": 0.9,
+  "cinematicScale": 1,
+  "meterGain": 1.08,
+  "stats": {
+    "walk": 1.18,
+    "walkBack": 1.12,
+    "dash": 1.35,
+    "dashFrames": 14,
+    "dashRecover": 2,
+    "jump": 0.82,
+    "airJumps": 0,
+    "airDash": 0,
+    "fastFall": 1.8
+  },
+  "airDash": false,
+  "supers": "moves",
+  "airSpecial": "jS",
+  "palette": {
+    "body": "#2f6b4f",
+    "shade": "#1f4a37",
+    "edge": "#0b1a14",
+    "joint": "#f3f7f4",
+    "dark": "#163026",
+    "accent": "#ffd6e7",
+    "ghost": "#d8fbff"
+  },
+  "palettes": [
+    { "name": "HALF-PHANTOM" },
+    { "name": "HELLFIRE", "ref": "SCORPION / MORTAL KOMBAT", "rot": 280, "sat": 1, "val": 0.95 },
+    { "name": "CHAMPION", "ref": "LINK / THE LEGEND OF ZELDA", "rot": 102, "sat": 1, "val": 1.02 },
+    { "name": "EMERALD LIGHT", "ref": "GREEN LANTERN / DC COMICS", "sat": 1.15, "val": 0.8 },
+    { "name": "SEA GLASS", "note": "SEA GREEN AND TEAL", "rot": 30, "sat": 0.95, "val": 1.02 },
+    { "name": "DEEP SEA", "note": "TEAL AND NAVY", "rot": 60, "sat": 0.95, "val": 1.02 },
+    { "name": "NIGHT SWORD", "note": "BLUE AND INDIGO", "rot": 90, "sat": 0.95, "val": 1.02 },
+    { "name": "VIOLET BLADE", "note": "VIOLET AND PLUM", "rot": 120, "sat": 0.95, "val": 1.02 },
+    { "name": "ORCHID BLADE", "note": "PURPLE AND MAGENTA", "rot": 150, "sat": 0.95, "val": 1.02 },
+    { "name": "BERRY BLADE", "note": "BERRY AND PLUM", "rot": 180, "sat": 0.95, "val": 1.02 },
+    { "name": "ROSE BLADE", "note": "ROSE AND MAROON", "rot": 210, "sat": 0.95, "val": 1.02 },
+    { "name": "TERRACOTTA", "note": "TERRACOTTA AND UMBER", "rot": 240, "sat": 0.95, "val": 1.02 },
+    { "name": "HARVEST", "note": "OCHRE AND OLIVE", "rot": 270, "sat": 0.95, "val": 1.02 },
+    { "name": "OLIVE GROVE", "note": "OLIVE AND FOREST", "rot": 300, "sat": 0.95, "val": 1 },
+    { "name": "PALE MIST", "note": "SILVER AND WHITE", "sat": 0.12, "val": 1.18, "minSat": 0.08 }
+  ],
+  "intro": {
+    "entrance": "cut",
+    "p1": [
+      "ON DUTY. PLEASE DON'T MAKE THIS HARDER.",
+      "MY OTHER HALF IS WATCHING YOU, TOO."
+    ],
+    "p2": [
+      "I'LL MATCH YOUR PACE."
+    ],
+    "win": [
+      "SORRY. PLEASE DON'T TAKE IT PERSONALLY.",
+      "THAT WAS ONLY HALF OF ME."
+    ],
+    "draw": [
+      "WE'LL SETTLE THIS AFTER MY CHORES."
+    ]
+  },
+  "theme": {
+    "backdrop": "cherryNight",
+    "motif": "petal",
+    "glow": "#ffd6e7",
+    "driveRush": {
+      "main": "#7fe8a8",
+      "hot": "#eafff2",
+      "deep": "#145438",
+      "light": "#f4fff8",
+      "accent": "#ffc2dc",
+      "dark": "#062015"
+    },
+    "superTag": "HUNDRED PETALS, ONE CUT",
+    "l3": {
+      "lines": [
+        {
+          "at": 20,
+          "text": "I WILL END THIS WITH ONE CUT."
+        },
+        {
+          "at": 120,
+          "text": "TWO HALVES. ONE BLADE."
+        },
+        {
+          "at": 210,
+          "text": "HUNDRED PETALS."
+        },
+        {
+          "at": 250,
+          "text": "ONE CUT."
+        }
+      ],
+      "beats": [
+        {
+          "at": 6,
+          "anim": "idle",
+          "frame": 0,
+          "hold": 30
+        },
+        {
+          "at": 60,
+          "anim": "412S",
+          "frame": 0,
+          "hold": 24
+        },
+        {
+          "at": 130,
+          "anim": "5H",
+          "frame": 2,
+          "hold": 22
+        },
+        {
+          "at": 240,
+          "anim": "SNAP",
+          "frame": 2,
+          "hold": 30
+        }
+      ]
+    }
+  },
+  "voice": {
+    "intro": "youmu-voice-10.mp3",
+    "236S": "youmu-voice-05.mp3",
+    "623S": "youmu-voice-06.mp3",
+    "214S": "youmu-voice-17.mp3",
+    "412S": "youmu-voice-09.mp3",
+    "SP1": "youmu-voice-08.mp3",
+    "SP2": "youmu-voice-07.mp3",
+    "SP3": "youmu-voice-11.mp3",
+    "win": "youmu-voice-12.mp3",
+    "lose": "youmu-voice-18.mp3"
+  },
+  "sprite": {
+    "type": "gif",
+    "scale": 0.28,
+    "flip": true,
+    "portrait": [
+      70,
+      20,
+      300,
+      280
+    ],
+    "sources": {
+      "idle": {
+        "src": "youmuidle.gif",
+        "pivot": [
+          222,
+          312
+        ],
+        "fps": 10
+      },
+      "walk": {
+        "src": "youmuwalk.gif",
+        "pivot": [
+          208,
+          330
+        ],
+        "fps": 12
+      },
+      "walkback": {
+        "src": "youmuwalk.gif",
+        "pivot": [
+          208,
+          330
+        ],
+        "fps": 12
+      },
+      "crouch": {
+        "src": "youmucrouchlight.gif",
+        "pivot": [
+          282,
+          220
+        ],
+        "fps": 24,
+        "count": 1
+      },
+      "block": {
+        "src": "youmuguard.gif",
+        "pivot": [
+          126,
+          392
+        ],
+        "fps": 24,
+        "count": 1
+      },
+      "crouchblock": {
+        "src": "youmuguard.gif",
+        "pivot": [
+          126,
+          392
+        ],
+        "fps": 24,
+        "count": 1
+      },
+      "dash": {
+        "src": "youmudash.gif",
+        "pivot": [
+          296,
+          370
+        ],
+        "fps": 20
+      },
+      "dashback": {
+        "src": "youmudash.gif",
+        "pivot": [
+          296,
+          370
+        ],
+        "fps": 20
+      },
+      "jump": {
+        "src": "youmujumpandfall.gif",
+        "pivot": [
+          260,
+          505
+        ],
+        "fps": 12
+      },
+      "fall": {
+        "src": "youmujumpandfall.gif",
+        "pivot": [
+          260,
+          505
+        ],
+        "fps": 12
+      },
+      "hit": {
+        "src": "youmuhurt.gif",
+        "pivot": [
+          192,
+          306
+        ],
+        "fps": 12,
+        "once": true
+      },
+      "launch": {
+        "src": "youmuknockback.gif",
+        "pivot": [
+          174,
+          280
+        ],
+        "fps": 16,
+        "once": true
+      },
+      "knockdown": {
+        "src": "youmuknockback.gif",
+        "pivot": [
+          174,
+          280
+        ],
+        "fps": 20
+      },
+      "getup": {
+        "src": "youmuknockback.gif",
+        "pivot": [
+          174,
+          280
+        ],
+        "fps": 18,
+        "once": true
+      },
+      "ko": {
+        "src": "youmudeath.gif",
+        "pivot": [
+          214,
+          176
+        ],
+        "fps": 20
+      },
+      "intro": {
+        "src": "youmuspiritcontrol.gif",
+        "pivot": [
+          196,
+          466
+        ],
+        "fps": 14,
+        "once": true
+      },
+      "win": {
+        "src": "youmuidle.gif",
+        "pivot": [
+          222,
+          312
+        ],
+        "fps": 10
+      },
+      "5L": {
+        "src": "youmulight.gif",
+        "pivot": [
+          268,
+          322
+        ],
+        "fps": 30
+      },
+      "2L": {
+        "src": "youmucrouchlight.gif",
+        "pivot": [
+          282,
+          220
+        ],
+        "fps": 30
+      },
+      "jL": {
+        "src": "youmuairlight.gif",
+        "pivot": [
+          256,
+          500
+        ],
+        "fps": 24
+      },
+      "5M": {
+        "src": "youmumedium.gif",
+        "pivot": [
+          312,
+          410
+        ],
+        "fps": 24
+      },
+      "2M": {
+        "src": "youmucrouchslice.gif",
+        "pivot": [
+          314,
+          376
+        ],
+        "fps": 24
+      },
+      "jM": {
+        "src": "youmuairmedium.gif",
+        "pivot": [
+          268,
+          500
+        ],
+        "fps": 20
+      },
+      "5H": {
+        "src": "youmuheavy.gif",
+        "pivot": [
+          322,
+          470
+        ],
+        "fps": 22
+      },
+      "jH": {
+        "src": "youmuairheavy.gif",
+        "pivot": [
+          348,
+          526
+        ],
+        "fps": 18
+      },
+      "2H": {
+        "src": "youmulauncher.gif",
+        "pivot": [
+          288,
+          560
+        ],
+        "fps": 18
+      },
+      "jS": {
+        "src": "youmuairslash.gif",
+        "pivot": [
+          252,
+          626
+        ],
+        "fps": 18
+      },
+      "236S": {
+        "src": "youmuspiritcontrol.gif",
+        "pivot": [
+          196,
+          466
+        ],
+        "fps": 14
+      },
+      "623S": {
+        "src": "youmuuppercut.gif",
+        "pivot": [
+          344,
+          530
+        ],
+        "fps": 20
+      },
+      "214S": {
+        "src": "youmuspiritcontrol.gif",
+        "pivot": [
+          196,
+          466
+        ],
+        "fps": 14
+      },
+      "412S": {
+        "src": "youmumegadash.gif",
+        "pivot": [
+          256,
+          370
+        ],
+        "fps": 24
+      },
+      "SNAP": {
+        "src": "youmuslashplusupper.gif",
+        "pivot": [
+          344,
+          555
+        ],
+        "fps": 22
+      },
+      "VANISH": {
+        "src": "youmumegadash.gif",
+        "pivot": [
+          256,
+          370
+        ],
+        "fps": 24
+      },
+      "BURST": {
+        "src": "youmuslashplusupper.gif",
+        "pivot": [
+          344,
+          555
+        ],
+        "fps": 22
+      },
+      "SP1": {
+        "src": "youmumegadash.gif",
+        "pivot": [
+          256,
+          370
+        ],
+        "fps": 24
+      },
+      "SP2": {
+        "src": "youmuslashplusupper.gif",
+        "pivot": [
+          344,
+          555
+        ],
+        "fps": 22
+      },
+      "SP3": {
+        "src": "youmuspiritcontrol.gif",
+        "pivot": [
+          196,
+          466
+        ],
+        "fps": 14
+      }
+    }
+  },
+  "spriteNotes": "All Youmu GIFs are decoded per animation. Pivots are near the feet; the tall attack files include the sword arc. If a GIF fails, the mannequin draws instead.",
+  "familiars": {
+    "kind": "spirit",
+    "max": 1,
+    "start": 1,
+    "pips": 3,
+    "dispersedFrames": 180,
+    "tether": 220,
+    "heelOffset": 36,
+    "heelHeight": 58,
+    "speed": 7,
+    "hurtW": 28,
+    "hurtH": 36,
+    "hitMeter": 4,
+    "color": "#d8fbff",
+    "trim": "#ffd6e7",
+    "core": "#ffb6d5",
+    "callText": "SPIRIT OUT",
+    "sweepDistance": 200,
+    "sweepSpeed": 9,
+    "sweepHeight": 56,
+    "sweepStart": 4,
+    "sweepActive": 10,
+    "catchSpeed": 15,
+    "postDistance": 70,
+    "postHeight": 58,
+    "postStartup": 12,
+    "postActive": 4,
+    "postRecovery": 18,
+    "postCooldown": 90,
+    "autoRange": 60,
+    "returnStartup": 4,
+    "returnActive": 8,
+    "returnSpeed": 12,
+    "hits": {
+      "sweep": {
+        "dmg": 40,
+        "hitstun": 22,
+        "blockstun": 14,
+        "hitstop": 6,
+        "guard": "mid",
+        "push": 2,
+        "stop": "medium"
+      },
+      "return": {
+        "dmg": 40,
+        "hitstun": 40,
+        "blockstun": 14,
+        "hitstop": 6,
+        "guard": "mid",
+        "push": 1.4,
+        "stop": "medium",
+        "launch": {
+          "x": 0.4,
+          "y": 3.2
+        },
+        "pull": 40
+      },
+      "catch": {
+        "dmg": 30,
+        "hitstun": 40,
+        "blockstun": 12,
+        "hitstop": 5,
+        "guard": "mid",
+        "push": 0.2,
+        "stop": "medium",
+        "launch": {
+          "x": 0.2,
+          "y": 3
+        }
+      },
+      "post": {
+        "dmg": 45,
+        "hitstun": 24,
+        "blockstun": 14,
+        "hitstop": 7,
+        "guard": "mid",
+        "push": 1.4,
+        "stop": "medium"
+      }
+    }
+  },
+  "mirages": {
+    "lifetime": 60,
+    "max": 2,
+    "echoDelay": 14,
+    "echoScale": 0.2,
+    "snap": {
+      "move": "SNAP",
+      "window": 30,
+      "invuln": 4
+    },
+    "cooldownMove": "412S",
+    "cooldown": 45,
+    "dash": {
+      "cooldown": 30
+    }
+  },
+  "vfxProfile": {
+    "petals": {
+      "colors": [
+        "#ffd6e7",
+        "#fff5fa",
+        "#ff9ec4"
+      ]
+    },
+    "spirit": {
+      "colors": [
+        "#d8fbff",
+        "#ffffff"
+      ]
+    },
+    "idle": {
+      "count": 3,
+      "every": 9,
+      "radius": 26,
+      "height": 54
+    },
+    "dash": {
+      "count": 8
+    },
+    "slash": {
+      "count": 4
+    },
+    "slashHeavy": {
+      "count": 9
+    },
+    "hit": {
+      "count": 7
+    },
+    "counter": {
+      "count": 12
+    },
+    "block": {
+      "count": 4
+    },
+    "burst": {
+      "count": 28
+    },
+    "super1": {
+      "count": 4
+    },
+    "super2": {
+      "count": 10
+    },
+    "phantomDisperse": {
+      "count": 18
+    },
+    "mirageSpawn": {
+      "count": 6
+    },
+    "mirageShatter": {
+      "count": 16
+    },
+    "echo": {
+      "count": 5
+    },
+    "bloom": true
+  },
+  "moves": {
+    "5L": {
+      "name": "JAB-SLASH",
+      "cmd": "L",
+      "note": "Fast poke. Opens the light chain.",
+      "style": "slash",
+      "startup": 4,
+      "active": 2,
+      "recovery": 7,
+      "dmg": 24,
+      "hitstun": 15,
+      "blockstun": 11,
+      "hitstop": 6,
+      "guard": "mid",
+      "box": {
+        "x": 12,
+        "y": 18,
+        "w": 34,
+        "h": 52
+      },
+      "push": 1.8,
+      "gatling": [
+        "5M",
+        "2M",
+        "5H",
+        "2H"
+      ],
+      "chain": [
+        "2L"
+      ],
+      "specialCancel": true,
+      "superCancel": true,
+      "meter": {
+        "hit": 13,
+        "block": 6,
+        "whiff": 3
+      },
+      "repeat": 2
+    },
+    "5M": {
+      "name": "SLASH",
+      "cmd": "M",
+      "note": "Small step forward. Long light-string bridge.",
+      "style": "slash",
+      "startup": 6,
+      "active": 3,
+      "recovery": 10,
+      "dmg": 42,
+      "hitstun": 18,
+      "blockstun": 13,
+      "hitstop": 7,
+      "guard": "mid",
+      "box": {
+        "x": 13,
+        "y": 52,
+        "w": 44,
+        "h": 26
+      },
+      "push": 2.6,
+      "step": {
+        "vx": 1.3,
+        "frames": 3
+      },
+      "gatling": [
+        "5H",
+        "2H"
+      ],
+      "chain": [
+        "2M"
+      ],
+      "specialCancel": true,
+      "superCancel": true,
+      "meter": {
+        "hit": 15,
+        "block": 7,
+        "whiff": 3
+      },
+      "repeat": 2
+    },
+    "5H": {
+      "name": "WIDE CUT",
+      "cmd": "H",
+      "note": "Long horizontal cut. Pushes far.",
+      "style": "slashHeavy",
+      "startup": 7,
+      "active": 3,
+      "recovery": 16,
+      "dmg": 70,
+      "hitstun": 22,
+      "blockstun": 16,
+      "hitstop": 9,
+      "guard": "mid",
+      "box": {
+        "x": 10,
+        "y": 10,
+        "w": 64,
+        "h": 92
+      },
+      "push": 4.6,
+      "step": {
+        "vx": 1.8,
+        "frames": 4
+      },
+      "gatling": [
+        "2H"
+      ],
+      "chain": [
+        "2H"
+      ],
+      "specialCancel": true,
+      "superCancel": true,
+      "jumpCancel": false,
+      "meter": {
+        "hit": 19,
+        "block": 9,
+        "whiff": 4
+      }
+    },
+    "2L": {
+      "name": "LOW SLASH",
+      "cmd": "2 + L",
+      "note": "Low poke. Block it crouching.",
+      "style": "low",
+      "startup": 4,
+      "active": 2,
+      "recovery": 7,
+      "dmg": 20,
+      "hitstun": 14,
+      "blockstun": 10,
+      "hitstop": 6,
+      "guard": "low",
+      "box": {
+        "x": 12,
+        "y": 4,
+        "w": 34,
+        "h": 18
+      },
+      "push": 1.5,
+      "gatling": [
+        "5L",
+        "2M",
+        "5M",
+        "2H"
+      ],
+      "chain": [
+        "5L"
+      ],
+      "specialCancel": true,
+      "superCancel": true,
+      "meter": {
+        "hit": 12,
+        "block": 5,
+        "whiff": 3
+      }
+    },
+    "2M": {
+      "name": "SHIN CUT",
+      "cmd": "2 + M",
+      "note": "Low step. Chains into the launcher.",
+      "style": "low",
+      "startup": 6,
+      "active": 3,
+      "recovery": 11,
+      "dmg": 38,
+      "hitstun": 17,
+      "blockstun": 12,
+      "hitstop": 7,
+      "guard": "low",
+      "box": {
+        "x": 12,
+        "y": 4,
+        "w": 44,
+        "h": 22
+      },
+      "push": 2.4,
+      "step": {
+        "vx": 1.1,
+        "frames": 3
+      },
+      "gatling": [
+        "2H",
+        "5H"
+      ],
+      "chain": [
+        "5M"
+      ],
+      "specialCancel": true,
+      "superCancel": true,
+      "meter": {
+        "hit": 15,
+        "block": 7,
+        "whiff": 3
+      },
+      "repeat": 2
+    },
+    "2H": {
+      "name": "RISING CUT",
+      "cmd": "2 + H",
+      "note": "Launcher. Follow with 236S Spirit Catch.",
+      "style": "launcher",
+      "startup": 8,
+      "active": 3,
+      "recovery": 20,
+      "dmg": 62,
+      "hitstun": 24,
+      "blockstun": 16,
+      "hitstop": 8,
+      "guard": "mid",
+      "box": {
+        "x": 10,
+        "y": 38,
+        "w": 54,
+        "h": 72
+      },
+      "push": 1.2,
+      "launch": {
+        "x": 0.6,
+        "y": 12.6
+      },
+      "step": {
+        "vx": 1.2,
+        "frames": 3
+      },
+      "gatling": [],
+      "specialCancel": true,
+      "superCancel": true,
+      "jumpCancel": false,
+      "meter": {
+        "hit": 17,
+        "block": 8,
+        "whiff": 4
+      }
+    },
+    "jL": {
+      "name": "AIR JAB",
+      "cmd": "AIR L",
+      "note": "Tiny air poke. Her air game is weak.",
+      "style": "airPunch",
+      "startup": 5,
+      "active": 3,
+      "recovery": 9,
+      "dmg": 20,
+      "hitstun": 16,
+      "blockstun": 11,
+      "hitstop": 6,
+      "guard": "high",
+      "box": {
+        "x": 8,
+        "y": 28,
+        "w": 32,
+        "h": 24
+      },
+      "push": 0.8,
+      "gatling": [
+        "jM",
+        "jH"
+      ],
+      "specialCancel": true,
+      "superCancel": true,
+      "meter": {
+        "hit": 12,
+        "block": 5,
+        "whiff": 2
+      }
+    },
+    "jM": {
+      "name": "AIR SLASH",
+      "cmd": "AIR M",
+      "note": "Medium air box. No double jump to follow.",
+      "style": "airKick",
+      "startup": 7,
+      "active": 3,
+      "recovery": 14,
+      "dmg": 34,
+      "hitstun": 19,
+      "blockstun": 13,
+      "hitstop": 7,
+      "guard": "high",
+      "box": {
+        "x": 8,
+        "y": 18,
+        "w": 42,
+        "h": 32
+      },
+      "push": 1.2,
+      "gatling": [
+        "jH"
+      ],
+      "specialCancel": true,
+      "superCancel": true,
+      "meter": {
+        "hit": 15,
+        "block": 6,
+        "whiff": 3
+      }
+    },
+    "jH": {
+      "name": "AIR HEAVY",
+      "cmd": "AIR H",
+      "note": "Slow, small downward box. Easy to anti-air.",
+      "style": "airKick",
+      "startup": 10,
+      "active": 4,
+      "recovery": 18,
+      "dmg": 55,
+      "hitstun": 22,
+      "blockstun": 15,
+      "hitstop": 9,
+      "guard": "high",
+      "box": {
+        "x": 6,
+        "y": 6,
+        "w": 46,
+        "h": 40
+      },
+      "push": 2,
+      "gatling": [],
+      "specialCancel": true,
+      "superCancel": true,
+      "meter": {
+        "hit": 19,
+        "block": 8,
+        "whiff": 3
+      }
+    },
+    "jS": {
+      "name": "NO AIR SPECIAL",
+      "cmd": "AIR SPECIAL",
+      "note": "Disabled. She has no dive.",
+      "disabled": true,
+      "dmg": 0,
+      "startup": 10,
+      "active": 1,
+      "recovery": 12,
+      "box": {
+        "x": 0,
+        "y": 0,
+        "w": 1,
+        "h": 1
+      },
+      "gatling": [],
+      "specialCancel": false,
+      "superCancel": false,
+      "meter": {
+        "hit": 0,
+        "block": 0,
+        "whiff": 0
+      }
+    },
+    "236S": {
+      "name": "PHANTOM SWEEP",
+      "cmd": "SPECIAL",
+      "note": "The phantom darts out. S again returns it with a slash.",
+      "style": "cast",
+      "startup": 8,
+      "active": 2,
+      "recovery": 20,
+      "dmg": 0,
+      "hitstun": 20,
+      "blockstun": 12,
+      "hitstop": 6,
+      "guard": "mid",
+      "box": {
+        "x": 0,
+        "y": 0,
+        "w": 1,
+        "h": 1
+      },
+      "projectile": null,
+      "push": 0,
+      "doll": {
+        "act": "sweep",
+        "at": 6
+      },
+      "gatling": [],
+      "specialCancel": true,
+      "superCancel": true,
+      "meter": {
+        "hit": 16,
+        "block": 8,
+        "whiff": 5
+      }
+    },
+    "214S": {
+      "name": "SPIRIT POST",
+      "cmd": "DOWN + SPECIAL",
+      "note": "Posts the phantom. S again strikes or recalls.",
+      "style": "cast",
+      "startup": 8,
+      "active": 2,
+      "recovery": 18,
+      "dmg": 0,
+      "hitstun": 20,
+      "blockstun": 12,
+      "hitstop": 6,
+      "guard": "mid",
+      "box": {
+        "x": 0,
+        "y": 0,
+        "w": 1,
+        "h": 1
+      },
+      "push": 0,
+      "doll": {
+        "act": "post",
+        "at": 6
+      },
+      "gatling": [],
+      "specialCancel": true,
+      "superCancel": true,
+      "meter": {
+        "hit": 17,
+        "block": 8,
+        "whiff": 5
+      }
+    },
+    "623S": {
+      "name": "RISING CHERRY",
+      "cmd": "FORWARD + SPECIAL",
+      "note": "Anti-air. Invulnerable 0-8, long recovery.",
+      "style": "dp",
+      "startup": 5,
+      "active": 4,
+      "recovery": 28,
+      "dmg": 80,
+      "hitstun": 26,
+      "blockstun": 16,
+      "hitstop": 10,
+      "guard": "mid",
+      "box": {
+        "x": 8,
+        "y": 38,
+        "w": 56,
+        "h": 72
+      },
+      "push": 1,
+      "launch": {
+        "x": 1.2,
+        "y": 13.4
+      },
+      "invuln": [
+        0,
+        8
+      ],
+      "riseSelf": 3.2,
+      "gatling": [],
+      "specialCancel": true,
+      "superCancel": true,
+      "jumpCancel": false,
+      "meter": {
+        "hit": 21,
+        "block": 10,
+        "whiff": 6
+      }
+    },
+    "412S": {
+      "name": "MIRAGE STEP",
+      "cmd": "BACK + SPECIAL",
+      "note": "Pass through the foe. S in 30 frames snaps to the copy.",
+      "style": "rush",
+      "startup": 4,
+      "active": 2,
+      "recovery": 14,
+      "dmg": 0,
+      "hitstun": 0,
+      "blockstun": 0,
+      "hitstop": 0,
+      "guard": "mid",
+      "box": {
+        "x": 0,
+        "y": 0,
+        "w": 1,
+        "h": 1
+      },
+      "push": 0,
+      "moveSelf": {
+        "vx": 15,
+        "frames": 8
+      },
+      "invuln": [
+        0,
+        6
+      ],
+      "passThrough": true,
+      "mirage": {
+        "type": "step"
+      },
+      "gatling": [],
+      "specialCancel": false,
+      "superCancel": true,
+      "meter": {
+        "hit": 0,
+        "block": 0,
+        "whiff": 0
+      },
+      "stopAtEnd": true
+    },
+    "SNAP": {
+      "name": "MIRAGE SNAP",
+      "cmd": "S (MIRAGE WINDOW)",
+      "note": "Warp to the copy and slash. 4 frames invulnerable.",
+      "style": "slash",
+      "startup": 4,
+      "active": 3,
+      "recovery": 12,
+      "dmg": 30,
+      "hitstun": 18,
+      "blockstun": 12,
+      "hitstop": 6,
+      "guard": "mid",
+      "box": {
+        "x": 10,
+        "y": 40,
+        "w": 50,
+        "h": 50
+      },
+      "push": 2,
+      "invuln": [
+        0,
+        4
+      ],
+      "gatling": [],
+      "specialCancel": true,
+      "superCancel": true,
+      "meter": {
+        "hit": 10,
+        "block": 5,
+        "whiff": 2
+      }
+    },
+    "VANISH": {
+      "name": "MIRAGE FLICKER",
+      "cmd": "BACK + DRIVE",
+      "note": "Warp behind the foe and leave a copy. One bar.",
+      "style": "rush",
+      "anim": "412S",
+      "startup": 1,
+      "active": 1,
+      "recovery": 6,
+      "dmg": 0,
+      "hitstun": 0,
+      "blockstun": 0,
+      "hitstop": 0,
+      "guard": "mid",
+      "box": {
+        "x": 0,
+        "y": 0,
+        "w": 1,
+        "h": 1
+      },
+      "push": 0,
+      "warp": {
+        "behind": true
+      },
+      "invuln": [
+        0,
+        8
+      ],
+      "mirage": {
+        "type": "vanish"
+      },
+      "gatling": [],
+      "specialCancel": false,
+      "superCancel": false,
+      "meter": {
+        "hit": 0,
+        "block": 0,
+        "whiff": 0
+      }
+    },
+    "BURST": {
+      "name": "PETAL BURST",
+      "cmd": "DRIVE (IN HITSTUN)",
+      "note": "Escape a combo in a storm of petals. One bar.",
+      "style": "burst",
+      "startup": 8,
+      "active": 4,
+      "recovery": 26,
+      "dmg": 52,
+      "hitstun": 30,
+      "blockstun": 18,
+      "hitstop": 14,
+      "stop": "heavy",
+      "guard": "mid",
+      "box": {
+        "x": -28,
+        "y": 12,
+        "w": 104,
+        "h": 76
+      },
+      "push": 7,
+      "launch": {
+        "x": 2.8,
+        "y": 5.6
+      },
+      "invuln": [
+        0,
+        16
+      ],
+      "gatling": [],
+      "meter": {
+        "hit": 0,
+        "block": 0,
+        "whiff": 0
+      }
+    },
+    "SP1": {
+      "name": "FLEETING PETALS",
+      "cmd": "SUPER + L",
+      "note": "Level 1. Five-hit dash through the foe.",
+      "style": "super1",
+      "startup": 5,
+      "active": 3,
+      "recovery": 24,
+      "dmg": 22,
+      "hitstun": 20,
+      "blockstun": 12,
+      "hitstop": 5,
+      "guard": "mid",
+      "box": {
+        "x": -60,
+        "y": 20,
+        "w": 200,
+        "h": 80
+      },
+      "push": 0.4,
+      "moveSelf": {
+        "vx": 7,
+        "frames": 18
+      },
+      "passThrough": true,
+      "invuln": [
+        0,
+        14
+      ],
+      "cost": 0,
+      "level": 1,
+      "superFreeze": 8,
+      "multi": [
+        {
+          "at": 1,
+          "len": 3,
+          "dmg": 22,
+          "hitstop": 5
+        },
+        {
+          "at": 7,
+          "len": 3,
+          "dmg": 22,
+          "hitstop": 5
+        },
+        {
+          "at": 10,
+          "len": 3,
+          "dmg": 22,
+          "hitstop": 5
+        },
+        {
+          "at": 12,
+          "len": 3,
+          "dmg": 22,
+          "hitstop": 5,
+          "launch": {
+            "x": 2.4,
+            "y": 7.2
+          }
+        }
+      ],
+      "gatling": [],
+      "specialCancel": false,
+      "superCancel": false,
+      "meter": {
+        "hit": 0,
+        "block": 0,
+        "whiff": 0
+      },
+      "stopAtEnd": true
+    },
+    "SP2": {
+      "name": "TWIN CUT",
+      "cmd": "SUPER + M",
+      "note": "Level 2. High hit, then a low hit after a clear pause. React to the petal flare.",
+      "style": "super2",
+      "startup": 9,
+      "active": 3,
+      "recovery": 26,
+      "dmg": 55,
+      "hitstun": 22,
+      "blockstun": 16,
+      "hitstop": 8,
+      "guard": "high",
+      "box": {
+        "x": 4,
+        "y": 34,
+        "w": 62,
+        "h": 58
+      },
+      "push": 1,
+      "invuln": [
+        0,
+        10
+      ],
+      "cost": 0,
+      "level": 2,
+      "superFreeze": 8,
+      "doll": {
+        "act": "post",
+        "at": 0,
+        "auto": false
+      },
+      "multi": [
+        {
+          "at": 18,
+          "len": 3,
+          "dmg": 55,
+          "hitstop": 8,
+          "guard": "low",
+          "launch": {
+            "x": 1.2,
+            "y": 8
+          }
+        }
+      ],
+      "gatling": [],
+      "specialCancel": false,
+      "superCancel": false,
+      "meter": {
+        "hit": 0,
+        "block": 0,
+        "whiff": 0
+      }
+    },
+    "SP3": {
+      "name": "HUNDRED PETALS, ONE CUT",
+      "cmd": "SUPER + H",
+      "note": "Level 3. Cinematic finisher. 300 damage.",
+      "style": "super3",
+      "startup": 7,
+      "active": 3,
+      "recovery": 20,
+      "dmg": 60,
+      "hitstun": 30,
+      "blockstun": 18,
+      "hitstop": 10,
+      "guard": "mid",
+      "box": {
+        "x": 0,
+        "y": 20,
+        "w": 64,
+        "h": 70
+      },
+      "push": 0,
+      "invuln": [
+        0,
+        10
+      ],
+      "cost": 0,
+      "level": 3,
+      "cinematic": false,
+      "cinematicOnHit": true,
+      "gatling": [],
+      "specialCancel": false,
+      "superCancel": false,
+      "meter": {
+        "hit": 0,
+        "block": 0,
+        "whiff": 0
+      }
+    }
+  },
+  "comboWindow": 90
+}

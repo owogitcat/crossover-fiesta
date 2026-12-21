@@ -9,10 +9,29 @@
 // once at load, and the draw loops write to local numbers only.
 
 import { GROUND_LINE, VIEW } from '../config.js';
-import { drawTalisman, RAINBOW } from '../vfx.js';
+import { drawTalisman, RAINBOW, drawDollArt } from '../vfx.js';
+import { bambooPyre } from './bamboo-pyre.js';
 
 const TAU = Math.PI * 2;
 const F = GROUND_LINE;
+const BACKDROP_DOLL_OPT = { dir: 1, anim: 'idle', frame: 0, alpha: 0.95, scale: 0.72, bob: 0, spin: 0, glow: 0, flash: 0 };
+
+// The first doll sprite pack on screen or in the roster, so the theater's
+// hanging dolls use real doll art when it is loaded.
+function dollSpritesOf(game) {
+  if (!game) return null;
+  const onStage = [game.cinematic && game.cinematic.a, game.p1, game.p2];
+  for (let i = 0; i < onStage.length; i++) {
+    const spr = onStage[i] && onStage[i].char && onStage[i].char.familiarSprites;
+    if (spr && spr.anims) return spr;
+  }
+  const roster = game.roster || [];
+  for (let i = 0; i < roster.length; i++) {
+    const spr = roster[i] && roster[i].familiarSprites;
+    if (spr && spr.anims) return spr;
+  }
+  return null;
+}
 // A shared empty param object, so a draw caller never allocates one.
 export const NO_PARAMS = Object.freeze({});
 const NO_LIST = Object.freeze([]);
@@ -261,9 +280,13 @@ const SKY_STAGE = [0, '#1b0a12', 0.55, '#3a1220', 1, '#12050a'];
 const RED_CURTAIN = ['#7d0f24', '#5c0a1a', '#9c1730'];
 
 function puppetTheater(g, game, t, params) {
+  const P = params || NO_PARAMS;
   const cx = camX(game);
   const x0 = Math.round(cx - 380);
-  const open = 0.32 + 0.3 * Math.sin(t * 0.011);
+  // `open` pins the curtain opening (0 shut, 1 wide open); no value keeps the
+  // slow idle sway. `lamps` dims the footlights, for a blackout.
+  const open = P.open === undefined ? 0.32 + 0.3 * Math.sin(t * 0.011) : clamp01(P.open);
+  const lamps = P.lamps === undefined ? 1 : clamp01(P.lamps);
   const halfStage = 210;
 
   // The house behind the stage.
@@ -337,14 +360,15 @@ function puppetTheater(g, game, t, params) {
     const lx = fx + 14 + i * ((fw - 28) / 8);
     const ly = F + 10;
     const pulse = 0.55 + 0.45 * Math.abs(Math.sin(t * 0.06 + i * 0.7));
-    g.globalAlpha = 0.5 * pulse;
+    g.globalAlpha = 0.5 * pulse * lamps;
     g.fillStyle = '#ffcf7a';
     g.beginPath();
     g.arc(lx, ly, 10, 0, TAU);
     g.fill();
-    g.globalAlpha = 1;
-    g.fillStyle = '#fff2cc';
+    g.globalAlpha = 0.4 + 0.6 * lamps;
+    g.fillStyle = lamps < 0.3 ? '#6b5a48' : '#fff2cc';
     g.fillRect(lx - 2, ly - 2, 4, 4);
+    g.globalAlpha = 1;
     g.fillStyle = '#2a0d16';
     g.fillRect(lx - 4, ly + 4, 8, 2);
   }
@@ -357,6 +381,7 @@ function puppetTheater(g, game, t, params) {
   g.fillStyle = '#3a1622';
   for (let i = 0; i < 3; i++) g.fillRect(x0, 6 + i * 11, 760, 1);
 
+  const dspr = dollSpritesOf(game);
   for (let i = 0; i < 5; i++) {
     const sway = Math.sin(t * 0.03 + i * 1.3) * 5;
     const hx = cx - 170 + i * 84 + sway;
@@ -367,7 +392,17 @@ function puppetTheater(g, game, t, params) {
     g.moveTo(hx, 26);
     g.lineTo(hx, drop);
     g.stroke();
-    // A small blocky doll: head, dress, two legs.
+    // A hanging doll: the pack's doll sprite art when it is loaded, else a
+    // small blocky doll for previews with no roster loaded.
+    let drawn = false;
+    if (dspr) {
+      const o = BACKDROP_DOLL_OPT;
+      o.dir = 1;
+      o.frame = t * 0.1 + i * 2;
+      o.alpha = 0.95;
+      drawn = drawDollArt(g, dspr, hx, drop + 20, o);
+    }
+    if (drawn) continue;
     g.fillStyle = '#e9e2dc';
     g.beginPath();
     g.arc(hx, drop + 6, 6, 0, TAU);
@@ -838,7 +873,709 @@ function starfield(g, game, t, params) {
   g.fillRect(x0, F, 760, 1);
 }
 
+// ------------------------------------------------------------------ 8. sunburst
+
+// A flat cartoon card: warm yellow with radial stripes that turn slowly.
+// Used for the "Big Talk" shot of PERFECT FREEZE.
+function sunburst(g, game, t, params) {
+  const P = params || NO_PARAMS;
+  const cx = camX(game);
+  const x0 = Math.round(cx - 380);
+  const ray = P.color || '#ffd83a';
+  const rays = P.rays === undefined ? 16 : Math.max(4, Math.round(P.rays));
+  g.fillStyle = '#fff4b8';
+  g.fillRect(x0, -140, 760, 430);
+  g.save();
+  g.translate(cx, 118);
+  const spin = t * 0.004;
+  const R = 560;
+  for (let i = 0; i < rays; i++) {
+    const a0 = spin + (i / rays) * TAU;
+    const a1 = a0 + (TAU / rays) * 0.5;
+    g.globalAlpha = 0.9;
+    g.fillStyle = i % 2 ? ray : '#ffb13b';
+    g.beginPath();
+    g.moveTo(0, 0);
+    g.lineTo(Math.cos(a0) * R, Math.sin(a0) * R);
+    g.lineTo(Math.cos(a1) * R, Math.sin(a1) * R);
+    g.closePath();
+    g.fill();
+  }
+  g.globalAlpha = 1;
+  g.fillStyle = '#fffbe2';
+  g.beginPath();
+  g.arc(0, 0, 70, 0, TAU);
+  g.fill();
+  g.strokeStyle = '#ffffff';
+  g.lineWidth = 4;
+  g.stroke();
+  g.restore();
+  g.fillStyle = 'rgba(255,176,60,0.6)';
+  g.fillRect(x0, GROUND_LINE, 760, 80);
+}
+
+// ------------------------------------------------------------------ 9. cherry night
+
+const SKY_CHERRY = [0, '#050814', 0.42, '#101a33', 0.72, '#26314f', 0.9, '#3b3550', 1, '#0a0b16'];
+const MOON_CHERRY = [0, 'rgba(255,250,235,0.98)', 0.62, 'rgba(225,235,255,0.92)', 1, 'rgba(160,180,220,0.75)'];
+const MOON_HALO_CHERRY = [0, 'rgba(210,230,255,0.28)', 0.55, 'rgba(160,190,240,0.10)', 1, 'rgba(0,0,0,0)'];
+
+// A long stone stair under a huge moon, an old cherry tree, falling petals and
+// blue-white fog. Used by HUNDRED PETALS, ONE CUT.
+function cherryNight(g, game, t, params) {
+  const P = params || NO_PARAMS;
+  const cx = camX(game);
+  const x0 = Math.round(cx - 380);
+  const fog = P.fog === undefined ? 0.55 : clamp01(P.fog);
+  const petalDensity = P.petals === undefined ? 0.8 : clamp01(P.petals);
+
+  g.fillStyle = grad(g, 'cherry.sky', 0, -140, 0, F + 10, SKY_CHERRY);
+  g.fillRect(x0, -140, 760, F + 150);
+
+  // Stars.
+  for (let i = 0; i < 54; i++) {
+    const sx = x0 + ((i * 137) % 760);
+    const sy = -30 + ((i * 71) % 150);
+    g.globalAlpha = 0.15 + 0.55 * Math.abs(Math.sin(t * 0.015 + i));
+    g.fillStyle = i % 9 === 0 ? '#ffd6e7' : '#e8f0ff';
+    g.fillRect(sx, sy, i % 7 === 0 ? 2 : 1, 1);
+  }
+  g.globalAlpha = 1;
+
+  // The moon, huge and low over the stairs.
+  g.save();
+  g.translate(cx + 30, 72);
+  g.fillStyle = radial(g, 'r:cherry.halo', 20, 300, MOON_HALO_CHERRY);
+  g.fillRect(-300, -300, 600, 600);
+  g.fillStyle = radial(g, 'r:cherry.moon', 4, 96, MOON_CHERRY);
+  g.beginPath();
+  g.arc(0, 0, 86, 0, TAU);
+  g.fill();
+  g.fillStyle = 'rgba(150,170,205,0.22)';
+  for (let i = 0; i < 8; i++) {
+    const a = i * 2.39996;
+    const r = 16 + (i % 4) * 14;
+    g.beginPath();
+    g.arc(Math.cos(a) * r, Math.sin(a) * r * 0.8, 4 + (i % 3) * 4, 0, TAU);
+    g.fill();
+  }
+  g.restore();
+
+  // Distant hills.
+  g.fillStyle = '#0c1222';
+  g.beginPath();
+  g.moveTo(x0, F - 42);
+  for (let i = 0; i <= 12; i++) {
+    const hx = x0 + (i / 12) * 760;
+    const hy = F - 40 - Math.sin(i * 1.7) * 16 - (i % 3) * 5;
+    g.lineTo(hx, hy);
+  }
+  g.lineTo(x0 + 760, F);
+  g.lineTo(x0, F);
+  g.closePath();
+  g.fill();
+
+  // The staircase: a long run of stone steps climbing to the moon.
+  const steps = 16;
+  const topY = 58;
+  for (let i = steps - 1; i >= 0; i--) {
+    const k = i / (steps - 1);
+    const y = F - 4 - k * (F - topY);
+    const half = 54 + (1 - k) * 120;
+    const h = 4 + (1 - k) * 4;
+    g.fillStyle = i % 2 ? '#2a2c38' : '#242632';
+    g.fillRect(cx - half, y, half * 2, h);
+    g.fillStyle = 'rgba(210,220,240,0.18)';
+    g.fillRect(cx - half, y, half * 2, 1);
+    g.fillStyle = 'rgba(0,0,0,0.28)';
+    g.fillRect(cx - half, y + h - 1, half * 2, 1);
+    // Side walls.
+    g.fillStyle = '#171a24';
+    g.fillRect(cx - half - 10, y - 2, 10, h + 4);
+    g.fillRect(cx + half, y - 2, 10, h + 4);
+  }
+  // A pale centre runner on the stairs.
+  g.globalAlpha = 0.12;
+  g.fillStyle = '#d8e4ff';
+  g.beginPath();
+  g.moveTo(cx - 30, F);
+  g.lineTo(cx - 10, topY);
+  g.lineTo(cx + 10, topY);
+  g.lineTo(cx + 30, F);
+  g.closePath();
+  g.fill();
+  g.globalAlpha = 1;
+
+  // The ancient cherry tree on the left, leaning over the stairs.
+  g.strokeStyle = '#1a1018';
+  g.lineCap = 'round';
+  g.lineWidth = 13;
+  g.beginPath();
+  g.moveTo(cx - 210, F + 4);
+  g.quadraticCurveTo(cx - 200, F - 80, cx - 160, F - 150);
+  g.quadraticCurveTo(cx - 130, F - 200, cx - 90, F - 230);
+  g.stroke();
+  g.lineWidth = 7;
+  g.beginPath();
+  g.moveTo(cx - 160, F - 150);
+  g.quadraticCurveTo(cx - 220, F - 190, cx - 260, F - 205);
+  g.moveTo(cx - 130, F - 190);
+  g.quadraticCurveTo(cx - 90, F - 235, cx - 40, F - 245);
+  g.moveTo(cx - 170, F - 120);
+  g.quadraticCurveTo(cx - 230, F - 130, cx - 270, F - 110);
+  g.stroke();
+  g.lineWidth = 3;
+  for (let i = 0; i < 8; i++) {
+    const bx = cx - 250 + i * 26;
+    const by = F - 200 - (i % 3) * 12;
+    g.beginPath();
+    g.moveTo(cx - 160, F - 150);
+    g.quadraticCurveTo(bx, by - 20, bx + 8, by);
+    g.stroke();
+  }
+  // Blossom clusters.
+  for (let i = 0; i < 26; i++) {
+    const a = i * 2.39996;
+    const bx = cx - 160 + Math.cos(a) * (70 + (i % 5) * 18);
+    const by = F - 190 + Math.sin(a) * (34 + (i % 4) * 12);
+    g.globalAlpha = 0.35 + 0.4 * Math.abs(Math.sin(t * 0.02 + i));
+    g.fillStyle = i % 3 === 0 ? '#ffd6e7' : i % 3 === 1 ? '#fff5fa' : '#ff9ec4';
+    g.beginPath();
+    g.arc(bx, by, 3 + (i % 3), 0, TAU);
+    g.fill();
+  }
+  g.globalAlpha = 1;
+
+  // Blue-white fog bands near the floor.
+  g.save();
+  for (let i = 0; i < 5; i++) {
+    const fy = F - 8 - i * 13;
+    g.globalAlpha = (0.05 + 0.05 * fog) * (1 - i * 0.12);
+    g.fillStyle = i % 2 ? '#cfe6ff' : '#e8f4ff';
+    g.beginPath();
+    g.ellipse(cx + Math.sin(t * 0.01 + i) * 40, fy, 260 - i * 20, 10 + i * 2, 0, 0, TAU);
+    g.fill();
+  }
+  g.restore();
+
+  // Falling petals, fixed table.
+  const n = Math.round(30 + 50 * petalDensity);
+  for (let i = 0; i < n; i++) {
+    const px = x0 + ((i * 97 + t * (0.25 + (i % 4) * 0.08)) % 780);
+    const py = ((i * 53 + t * (0.35 + (i % 5) * 0.09)) % (F + 20)) - 10;
+    const s = 2 + (i % 3);
+    g.globalAlpha = 0.45 + 0.4 * Math.abs(Math.sin(t * 0.03 + i));
+    g.fillStyle = i % 3 === 0 ? '#ffd6e7' : i % 3 === 1 ? '#fff5fa' : '#ff9ec4';
+    g.save();
+    g.translate(px, py);
+    g.rotate(t * 0.02 + i);
+    g.scale(0.45 + 0.55 * Math.abs(Math.sin(t * 0.05 + i)), 1);
+    g.beginPath();
+    g.moveTo(0, -s * 1.5);
+    g.bezierCurveTo(s * 1.5, -s * 0.7, s * 1.1, s * 0.9, 0, s * 1.4);
+    g.bezierCurveTo(-s * 1.2, s * 0.8, -s * 1.4, -s * 0.6, 0, -s * 1.5);
+    g.fill();
+    g.restore();
+  }
+  g.globalAlpha = 1;
+
+  // Floor.
+  g.fillStyle = '#0b0d16';
+  g.fillRect(x0, F, 760, 80);
+  g.fillStyle = 'rgba(210,230,255,0.14)';
+  g.fillRect(x0, F, 760, 1);
+}
+
+// ------------------------------------------------------------------ 10. scarlet gate
+
+const SKY_GATE = [0, '#05070f', 0.38, '#0d1230', 0.68, '#2d2148', 0.88, '#59203a', 1, '#120b16'];
+const MOON_GATE = [0, 'rgba(255,250,235,0.98)', 0.62, 'rgba(230,235,245,0.95)', 1, 'rgba(170,180,210,0.8)'];
+const MOON_HALO_GATE = [0, 'rgba(220,230,255,0.24)', 0.55, 'rgba(170,190,240,0.09)', 1, 'rgba(0,0,0,0)'];
+const LANTERN_GLOW = [0, 'rgba(255,150,80,0.55)', 0.55, 'rgba(255,100,50,0.16)', 1, 'rgba(0,0,0,0)'];
+const TUNNEL_GATE = [0, '#080418', 0.5, '#130a32', 0.85, '#281248', 1, '#140a24'];
+const TUNNEL_RAINBOW = ['#ff3b6b', '#ff9a1f', '#ffe629', '#2ee86f', '#20b7ff', '#9d63ff'];
+const GATE_STUD_COLS = [-55, -37, -19, 19, 37, 55];
+const GATE_STUD_ROWS = [66, 86, 128, 148, 196];
+
+// A stone path to the Scarlet Devil Mansion gate at night: a huge red gate with
+// paper lanterns, drifting mist and a pale moon. `tunnel` 0..1 fades the gate
+// into a rainbow tunnel for the Dragon Fist launch shot.
+function scarletGate(g, game, t, params) {
+  const P = params || NO_PARAMS;
+  const cx = camX(game);
+  const x0 = Math.round(cx - 380);
+  const mist = P.mist === undefined ? 0.55 : clamp01(P.mist);
+  const tunnel = P.tunnel === undefined ? 0 : clamp01(P.tunnel);
+  const lanterns = P.lanterns === undefined ? 0.85 : clamp01(P.lanterns);
+
+  g.fillStyle = grad(g, 'gate.sky', 0, -140, 0, F + 10, SKY_GATE);
+  g.fillRect(x0, -140, 760, F + 150);
+
+  // Stars.
+  for (let i = 0; i < 60; i++) {
+    const sx = x0 + ((i * 137) % 760);
+    const sy = -46 + ((i * 71) % 160);
+    g.globalAlpha = 0.14 + 0.5 * Math.abs(Math.sin(t * 0.015 + i));
+    g.fillStyle = i % 8 === 0 ? '#ffe6c8' : i % 11 === 0 ? '#ffd7e6' : '#e8f0ff';
+    g.fillRect(sx, sy, i % 7 === 0 ? 2 : 1, 1);
+  }
+  g.globalAlpha = 1;
+
+  // Thin cloud bands drift across the sky and the moon.
+  g.save();
+  for (let i = 0; i < 3; i++) {
+    const cxp = cx + 96 + Math.sin(t * 0.004 + i * 1.8) * 46;
+    const cyp = 46 + i * 15;
+    g.globalAlpha = 0.1 - i * 0.022;
+    g.fillStyle = i % 2 ? '#9fb0e8' : '#d9c8ef';
+    g.beginPath();
+    g.ellipse(cxp, cyp, 175 - i * 34, 9 + i * 2, 0, 0, TAU);
+    g.fill();
+  }
+  g.restore();
+  g.globalAlpha = 1;
+
+  // Pale moon, upper right.
+  g.save();
+  g.translate(cx + 132, 56);
+  g.fillStyle = radial(g, 'r:gate.halo', 18, 250, MOON_HALO_GATE);
+  g.fillRect(-250, -250, 500, 500);
+  g.fillStyle = radial(g, 'r:gate.moon', 4, 76, MOON_GATE);
+  g.beginPath();
+  g.arc(0, 0, 50, 0, TAU);
+  g.fill();
+  g.fillStyle = 'rgba(160,175,205,0.22)';
+  for (let i = 0; i < 6; i++) {
+    const a = i * 2.39996;
+    const r = 10 + (i % 3) * 10;
+    g.beginPath();
+    g.arc(Math.cos(a) * r, Math.sin(a) * r * 0.8, 3 + (i % 3) * 3, 0, TAU);
+    g.fill();
+  }
+  g.restore();
+  g.globalAlpha = 1;
+
+  // The gatehouse: dark roof, tall red pillars, carved doors with gold studs
+  // and ring knockers. The camera usually crops the roof, so most detail lives
+  // on the doors, pillars and threshold.
+  const gx = cx - 10;
+  const base = F - 2;
+
+  // Roof with a curved eave, a tile edge and gold ridge tips.
+  g.fillStyle = '#141827';
+  g.beginPath();
+  g.moveTo(gx - 136, 38);
+  g.quadraticCurveTo(gx - 90, 24, gx - 54, 8);
+  g.lineTo(gx + 54, 8);
+  g.quadraticCurveTo(gx + 90, 24, gx + 136, 38);
+  g.lineTo(gx + 118, 46);
+  g.lineTo(gx - 118, 46);
+  g.closePath();
+  g.fill();
+  g.fillStyle = '#242a40';
+  g.fillRect(gx - 120, 39, 240, 5);
+  g.fillStyle = '#3a4260';
+  g.fillRect(gx - 118, 38, 236, 1);
+  g.fillStyle = '#c9a24a';
+  for (let i = 0; i < 13; i++) g.fillRect(gx - 108 + i * 18, 40, 2, 3);
+  g.fillStyle = '#e2bd66';
+  g.beginPath();
+  g.moveTo(gx - 136, 38);
+  g.lineTo(gx - 122, 32);
+  g.lineTo(gx - 118, 44);
+  g.closePath();
+  g.fill();
+  g.beginPath();
+  g.moveTo(gx + 136, 38);
+  g.lineTo(gx + 122, 32);
+  g.lineTo(gx + 118, 44);
+  g.closePath();
+  g.fill();
+
+  // Back wall between the pillars: deep red under a dark top band.
+  g.fillStyle = '#26090f';
+  g.fillRect(gx - 104, 46, 208, base - 46);
+  g.fillStyle = '#160509';
+  g.fillRect(gx - 104, 46, 208, 7);
+
+  // Stone plinth under the pillars.
+  g.fillStyle = '#2b2536';
+  g.fillRect(gx - 112, F - 9, 230, 9);
+  g.fillStyle = '#443b54';
+  g.fillRect(gx - 112, F - 9, 230, 2);
+
+  // Pillars: dark outer face, bright inner face, three gold bands.
+  const pTop = 40;
+  const pH = base - pTop;
+  g.fillStyle = '#4a0d15';
+  g.fillRect(gx - 100, pTop, 32, pH);
+  g.fillRect(gx + 68, pTop, 32, pH);
+  g.fillStyle = '#2c070d';
+  g.fillRect(gx - 100, pTop, 8, pH);
+  g.fillRect(gx + 92, pTop, 8, pH);
+  g.fillStyle = '#7e1b24';
+  g.fillRect(gx - 79, pTop, 7, pH);
+  g.fillRect(gx + 72, pTop, 7, pH);
+  for (let i = 0; i < 3; i++) {
+    const by = 86 + i * 46;
+    g.fillStyle = '#d8b25c';
+    g.fillRect(gx - 101, by, 34, 3);
+    g.fillRect(gx + 67, by, 34, 3);
+    g.fillStyle = 'rgba(255,240,190,0.5)';
+    g.fillRect(gx - 101, by, 34, 1);
+    g.fillRect(gx + 67, by, 34, 1);
+  }
+
+  // Doors: graded dark wood, plank seams, iron bands and gold studs.
+  g.fillStyle = grad(g, 'gate.door', 0, 50, 0, base, [0, '#260a10', 0.48, '#341014', 1, '#1a060a']);
+  g.fillRect(gx - 68, 50, 136, base - 50);
+  g.fillStyle = '#150608';
+  g.fillRect(gx - 70, 50, 2, base - 50);
+  g.fillRect(gx + 68, 50, 2, base - 50);
+  g.fillStyle = '#1a0709';
+  g.fillRect(gx - 1, 50, 2, base - 50);
+  g.fillStyle = 'rgba(18,5,7,0.45)';
+  for (let i = 1; i < 4; i++) {
+    g.fillRect(gx - 68 + i * 17, 52, 1, base - 54);
+    g.fillRect(gx + 1 + i * 17, 52, 1, base - 54);
+  }
+  // Warm lantern wash across the middle of the doors.
+  g.save();
+  g.translate(gx, 140);
+  g.globalAlpha = 0.36;
+  g.fillStyle = radial(g, 'r:gate.doorlight', 4, 138, [0, 'rgba(255,160,86,0.3)', 0.55, 'rgba(255,110,66,0.08)', 1, 'rgba(0,0,0,0)']);
+  g.fillRect(-140, -140, 280, 280);
+  g.restore();
+  g.globalAlpha = 1;
+  // Iron bands across both doors.
+  g.fillStyle = '#200e14';
+  g.fillRect(gx - 68, 106, 136, 6);
+  g.fillRect(gx - 68, 174, 136, 6);
+  g.fillStyle = 'rgba(255,185,120,0.25)';
+  g.fillRect(gx - 68, 105, 136, 1);
+  g.fillRect(gx - 68, 173, 136, 1);
+  g.fillStyle = '#120709';
+  g.fillRect(gx - 68, 111, 136, 1);
+  g.fillRect(gx - 68, 179, 136, 1);
+  // Gold studs.
+  for (let r = 0; r < GATE_STUD_ROWS.length; r++) {
+    for (let c = 0; c < GATE_STUD_COLS.length; c++) {
+      const sx = gx + GATE_STUD_COLS[c];
+      const sy = GATE_STUD_ROWS[r];
+      g.fillStyle = '#a57c32';
+      g.beginPath();
+      g.arc(sx, sy, 2.7, 0, TAU);
+      g.fill();
+      g.fillStyle = '#e6c46a';
+      g.beginPath();
+      g.arc(sx - 0.5, sy - 0.6, 1.7, 0, TAU);
+      g.fill();
+    }
+  }
+  // Big bronze ring knockers on each door.
+  for (const side of [-1, 1]) {
+    const kx = gx + side * 26;
+    const ky = 142;
+    // Hanging ring, then the round boss on top of it.
+    g.strokeStyle = '#c9a24a';
+    g.lineWidth = 3.2;
+    g.beginPath();
+    g.arc(kx, ky + 8, 8, 0, TAU);
+    g.stroke();
+    g.strokeStyle = '#fff0b4';
+    g.lineWidth = 1;
+    g.beginPath();
+    g.arc(kx, ky + 8, 8.6, -0.72 * Math.PI, -0.18 * Math.PI);
+    g.stroke();
+    g.fillStyle = '#2a1812';
+    g.beginPath();
+    g.arc(kx, ky, 8.5, 0, TAU);
+    g.fill();
+    g.fillStyle = '#c9a24a';
+    g.beginPath();
+    g.arc(kx, ky, 6.5, 0, TAU);
+    g.fill();
+    g.fillStyle = '#4a2c1a';
+    g.beginPath();
+    g.arc(kx, ky, 2.8, 0, TAU);
+    g.fill();
+  }
+  // Gold plaque over the door.
+  g.fillStyle = '#170d10';
+  g.fillRect(gx - 34, 52, 68, 16);
+  g.strokeStyle = '#c9a24a';
+  g.lineWidth = 1.2;
+  g.strokeRect(gx - 33.5, 52.5, 67, 15);
+  g.fillStyle = '#e6c46a';
+  g.fillRect(gx - 24, 58, 14, 4);
+  g.fillRect(gx - 4, 58, 4, 4);
+  g.fillRect(gx + 10, 58, 14, 4);
+  g.fillRect(gx - 24, 55, 4, 10);
+  g.fillRect(gx + 20, 55, 4, 10);
+  // Warm threshold light under the doors.
+  g.fillStyle = 'rgba(255,180,100,0.3)';
+  g.fillRect(gx - 70, base - 1, 140, 2);
+
+  // Side walls with a tiled cap, fading into the dark at the edges.
+  const lw = Math.max(0, cx - 110 - x0);
+  const rw = Math.max(0, x0 + 760 - (gx + 100));
+  const wallTop = F - 52;
+  g.fillStyle = '#22101a';
+  g.fillRect(x0, wallTop, lw, 52);
+  g.fillRect(gx + 100, wallTop, rw, 52);
+  g.fillStyle = '#3d1c28';
+  g.fillRect(x0, wallTop - 5, lw, 5);
+  g.fillRect(gx + 100, wallTop - 5, rw, 5);
+  g.fillStyle = 'rgba(255,170,130,0.3)';
+  g.fillRect(x0, wallTop - 5, lw, 1);
+  g.fillRect(gx + 100, wallTop - 5, rw, 1);
+  g.fillStyle = '#3a1822';
+  for (let i = 0; i < 8; i++) {
+    const lx = cx - 132 - i * 68;
+    if (lx > x0) g.fillRect(lx, wallTop - 3, 7, 55);
+    const rx = gx + 120 + i * 68;
+    if (rx < x0 + 760) g.fillRect(rx, wallTop - 3, 7, 55);
+  }
+  g.fillStyle = 'rgba(120,40,50,0.22)';
+  g.fillRect(x0, wallTop + 6, lw, 2);
+  g.fillRect(gx + 100, wallTop + 6, rw, 2);
+
+  // Hanging paper lanterns on ropes, low enough to read in frame.
+  for (let i = 0; i < 8; i++) {
+    const side = i < 4 ? -1 : 1;
+    const n = i % 4;
+    const lx = gx + side * (128 + n * 30);
+    const sag = 6 + Math.sin(n * 1.3) * 3 + Math.sin(t * 0.03 + i) * 1.2;
+    const ly = 76 + sag + (n % 2) * 7;
+    g.strokeStyle = 'rgba(255,210,150,0.4)';
+    g.lineWidth = 1;
+    g.beginPath();
+    g.moveTo(lx, 60);
+    g.lineTo(lx, ly - 9);
+    g.stroke();
+    const flick = 0.75 + 0.25 * Math.abs(Math.sin(t * 0.08 + i * 1.7));
+    g.save();
+    g.translate(lx, ly);
+    g.globalAlpha = 0.65 * lanterns * flick;
+    g.fillStyle = radial(g, 'r:gate.lantern', 1, 50, LANTERN_GLOW);
+    g.fillRect(-50, -50, 100, 100);
+    g.restore();
+    g.globalAlpha = 1;
+    // Cord cap, cap and tassel.
+    g.fillStyle = '#1c0d0a';
+    g.fillRect(lx - 5, ly - 10, 10, 3);
+    g.fillRect(lx - 4, ly + 12, 8, 2);
+    g.fillRect(lx - 1, ly + 14, 2, 6);
+    // Lantern body.
+    g.fillStyle = 'rgba(30,10,8,0.85)';
+    g.beginPath();
+    g.ellipse(lx, ly + 1, 9.5, 12, 0, 0, TAU);
+    g.fill();
+    g.fillStyle = '#d8452e';
+    g.beginPath();
+    g.ellipse(lx, ly + 1, 8, 10.5, 0, 0, TAU);
+    g.fill();
+    g.fillStyle = '#ff9a4a';
+    g.beginPath();
+    g.ellipse(lx - 1, ly, 5.5, 8, 0, 0, TAU);
+    g.fill();
+    g.fillStyle = 'rgba(255,240,190,0.9)';
+    g.beginPath();
+    g.ellipse(lx - 1, ly, 2.4, 5, 0, 0, TAU);
+    g.fill();
+    // Paper rib.
+    g.strokeStyle = 'rgba(120,30,20,0.45)';
+    g.lineWidth = 1;
+    g.beginPath();
+    g.ellipse(lx, ly + 1, 4.5, 10.5, 0, 0, TAU);
+    g.stroke();
+  }
+  g.globalAlpha = 1;
+
+  // Stone path, widening toward the camera, with a warm pool of light.
+  g.fillStyle = '#17131f';
+  g.fillRect(x0, F, 760, 80);
+  g.fillStyle = grad(g, 'gate.path', 0, F, 0, F + 64, [0, '#4b4256', 0.5, '#3b3347', 1, '#2a2434']);
+  g.beginPath();
+  g.moveTo(gx - 50, F);
+  g.lineTo(gx + 50, F);
+  g.lineTo(gx + 200, F + 64);
+  g.lineTo(gx - 200, F + 64);
+  g.closePath();
+  g.fill();
+  g.strokeStyle = 'rgba(12,10,18,0.7)';
+  g.lineWidth = 1;
+  for (let i = 0; i < 7; i++) {
+    const k = i / 7;
+    const y = F + 3 + k * 58;
+    const half = 50 + k * 146;
+    g.beginPath();
+    g.moveTo(gx - half, y);
+    g.lineTo(gx + half, y);
+    g.stroke();
+  }
+  for (let i = -4; i <= 4; i++) {
+    g.beginPath();
+    g.moveTo(gx + i * 11, F);
+    g.lineTo(gx + i * 46, F + 64);
+    g.stroke();
+  }
+  g.save();
+  g.translate(gx, F + 4);
+  g.globalAlpha = 0.5;
+  g.fillStyle = radial(g, 'r:gate.pathlight', 2, 120, [0, 'rgba(255,180,100,0.5)', 0.5, 'rgba(255,130,80,0.14)', 1, 'rgba(0,0,0,0)']);
+  g.beginPath();
+  g.ellipse(0, 0, 150, 16, 0, 0, TAU);
+  g.fill();
+  g.restore();
+  g.globalAlpha = 1;
+  g.fillStyle = 'rgba(230,220,240,0.2)';
+  g.fillRect(gx - 50, F, 100, 1);
+
+  // Flanking stone lanterns with small warm fires.
+  for (const side of [-1, 1]) {
+    const sx = gx + side * 156;
+    const sy = F - 2;
+    g.fillStyle = '#2c2736';
+    g.fillRect(sx - 5, sy - 18, 10, 18);
+    g.fillRect(sx - 8, sy - 22, 16, 5);
+    g.fillStyle = '#3d3748';
+    g.fillRect(sx - 6, sy - 32, 12, 10);
+    g.fillStyle = '#ffb24d';
+    g.fillRect(sx - 3, sy - 29, 6, 4);
+    g.fillStyle = '#fff0b8';
+    g.fillRect(sx - 1, sy - 28, 2, 2);
+    g.fillStyle = '#241f2c';
+    g.beginPath();
+    g.moveTo(sx - 10, sy - 32);
+    g.lineTo(sx, sy - 39);
+    g.lineTo(sx + 10, sy - 32);
+    g.closePath();
+    g.fill();
+    g.save();
+    g.translate(sx, sy - 27);
+    g.globalAlpha = 0.55 * lanterns * (0.8 + 0.2 * Math.sin(t * 0.09 + side));
+    g.fillStyle = radial(g, 'r:gate.stonefire', 1, 42, LANTERN_GLOW);
+    g.fillRect(-42, -42, 84, 84);
+    g.restore();
+    g.globalAlpha = 1;
+  }
+
+  // Drifting mist bands near the floor and around the gate.
+  g.save();
+  for (let i = 0; i < 6; i++) {
+    const fy = F - 6 - i * 13;
+    const drift = Math.sin(t * 0.012 + i * 1.3) * 46;
+    g.globalAlpha = (0.05 + 0.09 * mist) * (1 - i * 0.1);
+    g.fillStyle = i % 2 ? '#cbd7ee' : '#e6ecfa';
+    g.beginPath();
+    g.ellipse(gx + drift, fy, 260 - i * 20, 11 + i * 2, 0, 0, TAU);
+    g.fill();
+  }
+  g.restore();
+
+  // Lantern flies: warm specks wandering around the lanterns and gate.
+  g.save();
+  g.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 16; i++) {
+    const fx = gx - 170 + ((i * 59 + Math.sin(t * 0.02 + i) * 26 + t * 0.18 * ((i % 3) - 1)) % 340 + 340) % 340;
+    const fy = 72 + ((i * 43 + Math.cos(t * 0.025 + i * 1.4) * 16) % 110 + 110) % 110;
+    const glow = 0.4 + 0.5 * Math.abs(Math.sin(t * 0.09 + i * 1.9));
+    g.globalAlpha = glow * 0.8;
+    g.fillStyle = i % 4 === 0 ? '#ffe9b0' : '#ffd98a';
+    g.beginPath();
+    g.arc(fx, fy, 1.6, 0, TAU);
+    g.fill();
+    g.globalAlpha = glow * 0.22;
+    g.beginPath();
+    g.arc(fx, fy, 6, 0, TAU);
+    g.fill();
+  }
+  g.restore();
+  g.globalAlpha = 1;
+
+  // Rainbow tunnel: the night gate becomes a deep indigo tunnel with vivid
+  // rainbow rings and rays. No giant white wash, so the fighters stay readable.
+  if (tunnel > 0.01) {
+    const cy = F - 96;
+    g.save();
+    g.globalAlpha = tunnel * 0.96;
+    g.fillStyle = grad(g, 'gate.tunnel.bg', 0, -140, 0, F + 10, TUNNEL_GATE);
+    g.fillRect(x0, -140, 760, F + 150);
+    g.globalAlpha = 1;
+    g.translate(cx, cy);
+    g.globalCompositeOperation = 'lighter';
+    // Rotating searchlight rays.
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * TAU + t * 0.014;
+      g.globalAlpha = tunnel * 0.1;
+      g.strokeStyle = TUNNEL_RAINBOW[i % TUNNEL_RAINBOW.length];
+      g.lineWidth = 26;
+      g.beginPath();
+      g.moveTo(0, 0);
+      g.lineTo(Math.cos(a) * 470, Math.sin(a) * 470);
+      g.stroke();
+    }
+    // Rings racing outward, each with a soft neon glow and a crisp core.
+    for (let i = 0; i < 22; i++) {
+      const p = ((i / 22 + t * 0.017) % 1 + 1) % 1;
+      const r = 8 + Math.pow(p, 2.15) * 560;
+      const col = TUNNEL_RAINBOW[i % TUNNEL_RAINBOW.length];
+      const fade = Math.sin(Math.min(1, p * 1.5) * Math.PI * 0.5) * (1 - p * 0.35);
+      g.strokeStyle = col;
+      g.globalAlpha = tunnel * 0.3 * fade;
+      g.lineWidth = 7 + 14 * p;
+      g.beginPath();
+      g.arc(0, 0, r, 0, TAU);
+      g.stroke();
+      g.globalAlpha = tunnel * 0.85 * fade;
+      g.lineWidth = 1.5 + 3.4 * p;
+      g.beginPath();
+      g.arc(0, 0, r, 0, TAU);
+      g.stroke();
+    }
+    // Rainbow speed streaks flying down the tunnel.
+    for (let i = 0; i < 28; i++) {
+      const p = ((i * 0.137 + t * 0.03) % 1 + 1) % 1;
+      const a = i * 2.39996 + t * 0.006;
+      const r0 = 30 + p * p * 480;
+      const len = 10 + 90 * p;
+      g.globalAlpha = tunnel * 0.5 * Math.sin(p * Math.PI);
+      g.strokeStyle = TUNNEL_RAINBOW[(i + 2) % TUNNEL_RAINBOW.length];
+      g.lineWidth = 1 + 2.2 * p;
+      g.beginPath();
+      g.moveTo(Math.cos(a) * r0, Math.sin(a) * r0);
+      g.lineTo(Math.cos(a) * (r0 + len), Math.sin(a) * (r0 + len));
+      g.stroke();
+    }
+    // Small hot core and a sharp star at the vanishing point.
+    g.globalAlpha = tunnel * 0.5;
+    g.fillStyle = radial(g, 'r:gate.tunnel', 2, 120, [0, 'rgba(255,255,255,0.85)', 0.25, 'rgba(255,230,170,0.35)', 0.6, 'rgba(180,120,255,0.12)', 1, 'rgba(0,0,0,0)']);
+    g.fillRect(-120, -120, 240, 240);
+    g.globalAlpha = tunnel * 0.9;
+    g.strokeStyle = '#ffffff';
+    g.lineWidth = 2;
+    g.beginPath();
+    g.arc(0, 0, 10, 0, TAU);
+    g.stroke();
+    g.beginPath();
+    g.moveTo(-22, 0);
+    g.lineTo(22, 0);
+    g.moveTo(0, -22);
+    g.lineTo(0, 22);
+    g.stroke();
+    g.restore();
+    g.globalAlpha = 1;
+  }
+}
+
 // ------------------------------------------------------------------ register
+
+register('scarletGate', scarletGate, [
+  { key: 'mist', label: 'MIST', min: 0, max: 1, step: 0.05, def: 0.55 },
+  { key: 'lanterns', label: 'LANTERNS', min: 0, max: 1, step: 0.05, def: 0.85 },
+  { key: 'tunnel', label: 'RAINBOW TUNNEL', min: 0, max: 1, step: 0.05, def: 0 },
+]);
 
 register('starfield', starfield, [
   { key: 'density', label: 'STAR DENSITY', min: 0, max: 1, step: 0.05, def: 0.7 },
@@ -854,7 +1591,10 @@ register('starTunnel', starTunnel, [
   { key: 'intensity', label: 'INTENSITY', min: 0, max: 1, step: 0.05, def: 0.7 },
 ]);
 
-register('puppetTheater', puppetTheater, []);
+register('puppetTheater', puppetTheater, [
+  { key: 'open', label: 'CURTAIN OPEN', min: 0, max: 1, step: 0.05, def: 0.5 },
+  { key: 'lamps', label: 'FOOTLIGHTS', min: 0, max: 1, step: 0.05, def: 1 },
+]);
 
 register('frozenLake', frozenLake, [
   { key: 'freeze', label: 'FREEZE', min: 0, max: 1, step: 0.05, def: 0.35 },
@@ -867,4 +1607,485 @@ register('libraryNight', libraryNight, [
 
 register('redMoonNight', redMoonNight, [
   { key: 'crack', label: 'GROUND CRACK', min: 0, max: 1, step: 0.05, def: 0.4 },
+]);
+
+register('cherryNight', cherryNight, [
+  { key: 'fog', label: 'FOG', min: 0, max: 1, step: 0.05, def: 0.55 },
+  { key: 'petals', label: 'PETALS', min: 0, max: 1, step: 0.05, def: 0.8 },
+]);
+
+register('sunburst', sunburst, [
+  { key: 'color', label: 'RAY COLOUR', kind: 'color', colors: ['#ffd83a', '#ffb13b', '#ffe066', '#ff9a3c'] },
+  { key: 'rays', label: 'RAY COUNT', min: 4, max: 24, step: 2, def: 16, count: true },
+]);
+
+// ------------------------------------------------------------------ sunflowerMeadow
+
+// A bright sunflower field under a blue sky, with drifting pollen and a picnic
+// blanket in the foreground. The `crimson` slider bleeds the sky to red, turns
+// the pollen to ash and the sunflowers to thorny silhouettes (shots 4 and 5).
+function mixHex(a, b, k) {
+  const pa = parseInt(a.slice(1), 16);
+  const pb = parseInt(b.slice(1), 16);
+  const r = Math.round(((pa >> 16) & 255) * (1 - k) + ((pb >> 16) & 255) * k);
+  const gg = Math.round(((pa >> 8) & 255) * (1 - k) + ((pb >> 8) & 255) * k);
+  const bb = Math.round((pa & 255) * (1 - k) + (pb & 255) * k);
+  return `rgb(${r},${gg},${bb})`;
+}
+
+function sunflowerMeadow(g, game, t, p) {
+  const cam = camX(game);
+  const x0 = Math.round(cam - VIEW.w / 2 - 20);
+  const w = VIEW.w + 40;
+  const cr = clamp01(p.crimson === undefined ? 0 : p.crimson);
+  const pol = clamp01(p.pollen === undefined ? 0.7 : p.pollen);
+  const top = -170;
+  // Sky: blue to warm horizon, bleeding to crimson with the slider.
+  const sTop = mixHex('#3f97f0', '#22030d', cr);
+  const sMid = mixHex('#8fd0ff', '#6d0c1b', cr);
+  const sHor = mixHex('#fff1c4', '#e2404f', cr);
+  const m = cache(g);
+  const key = `sunMeadowSky|${sTop}|${sMid}|${sHor}`;
+  let sky = m.get(key);
+  if (!sky) {
+    sky = g.createLinearGradient(0, top, 0, F);
+    sky.addColorStop(0, sTop);
+    sky.addColorStop(0.55, sMid);
+    sky.addColorStop(0.9, sHor);
+    m.set(key, sky);
+  }
+  g.fillStyle = sky;
+  g.fillRect(x0, top, w, F - top + 200);
+  // Sun glow.
+  g.save();
+  g.translate(cam + 220, 96);
+  g.fillStyle = radial(g, `sunMeadowSun|${cr.toFixed(2)}`, 0, 190, [
+    0, cr > 0.5 ? 'rgba(255,120,120,0.55)' : 'rgba(255,248,200,0.85)',
+    0.4, cr > 0.5 ? 'rgba(229,56,79,0.25)' : 'rgba(255,238,170,0.35)',
+    1, 'rgba(255,255,255,0)',
+  ]);
+  g.fillRect(-190, -190, 380, 380);
+  g.restore();
+  // Soft clouds (pastel, turning dark with the crimson shift).
+  g.fillStyle = cr > 0.5 ? 'rgba(40,6,14,0.55)' : 'rgba(255,255,255,0.8)';
+  for (let i = 0; i < 6; i++) {
+    const cx = ((i * 197 + 90 - cam * 0.15) % (w + 240) + (w + 240)) % (w + 240) + x0 - 120;
+    const cy = 34 + (i % 3) * 34 + Math.sin(t * 0.005 + i) * 4;
+    const rw = 70 + (i % 3) * 26;
+    g.beginPath();
+    g.ellipse(cx, cy, rw, 16, 0, 0, TAU);
+    g.ellipse(cx + rw * 0.45, cy - 8, rw * 0.55, 13, 0, 0, TAU);
+    g.fill();
+  }
+  // Distant pastel hills.
+  g.fillStyle = mixHex('#a9e3a0', '#3a0912', cr);
+  g.beginPath();
+  g.moveTo(x0, F);
+  for (let i = 0; i <= 12; i++) {
+    const hx = x0 + (i / 12) * w;
+    const hy = F - 96 - Math.sin(i * 0.9 + 0.5) * 26 - Math.sin(i * 0.37 + 2) * 14;
+    g.lineTo(hx, hy);
+  }
+  g.lineTo(x0 + w, F);
+  g.closePath();
+  g.fill();
+  // Field band.
+  g.fillStyle = mixHex('#8ed47a', '#4a0b14', cr);
+  g.fillRect(x0, F - 74, w, 120);
+  // Sunflowers in three rows, back to front. Each head sways and faces the
+  // viewer; with crimson on they become thorny, drooping silhouettes.
+  const rows = [
+    { y: F - 46, h: 66, r: 12, n: 15, a: 0.78 },
+    { y: F - 22, h: 88, r: 16, n: 13, a: 0.9 },
+    { y: F + 4, h: 112, r: 21, n: 11, a: 1 },
+  ];
+  const thorn = cr > 0.5;
+  for (let ri = 0; ri < rows.length; ri++) {
+    const row = rows[ri];
+    const step = w / row.n;
+    for (let i = 0; i <= row.n; i++) {
+      const fx = x0 + i * step + ((ri * 37) % 23) - 11;
+      const sway = Math.sin(t * 0.03 + i * 1.3 + ri * 0.8) * (4 + ri);
+      const droop = thorn ? 16 : 0;
+      const hx = fx + sway;
+      const hy = row.y - row.h + droop;
+      g.save();
+      g.globalAlpha = row.a;
+      g.strokeStyle = thorn ? '#1c0409' : '#3f8f45';
+      g.lineWidth = 3 + ri * 0.6;
+      g.beginPath();
+      g.moveTo(fx, row.y + 20);
+      g.quadraticCurveTo(fx + sway * 0.4, row.y - row.h * 0.5, hx, hy + row.r * 0.5);
+      g.stroke();
+      // Leaves.
+      if (!thorn) {
+        g.fillStyle = '#4fa850';
+        for (let l = 0; l < 2; l++) {
+          const ly = row.y - row.h * (0.28 + l * 0.26);
+          const lx = fx + sway * 0.3 * (l + 1);
+          g.beginPath();
+          g.ellipse(lx + (l ? 10 : -10), ly, 11, 4, l ? -0.6 : 0.6, 0, TAU);
+          g.fill();
+        }
+      }
+      if (thorn) {
+        // Thorny silhouette: maroon head with sharp spikes.
+        g.fillStyle = '#150207';
+        g.beginPath();
+        g.arc(hx, hy, row.r * 0.9, 0, TAU);
+        g.fill();
+        g.strokeStyle = '#3c0a12';
+        g.lineWidth = 2;
+        for (let k = 0; k < 9; k++) {
+          const a = (k / 9) * TAU + Math.sin(t * 0.02 + i) * 0.15;
+          g.beginPath();
+          g.moveTo(hx + Math.cos(a) * row.r * 0.7, hy + Math.sin(a) * row.r * 0.7);
+          g.lineTo(hx + Math.cos(a) * row.r * 1.55, hy + Math.sin(a) * row.r * 1.55 + 4);
+          g.stroke();
+        }
+        g.fillStyle = cr > 0.85 ? '#e5384f' : '#7a1020';
+        g.beginPath();
+        g.arc(hx, hy + 2, row.r * 0.26, 0, TAU);
+        g.fill();
+      } else {
+        // Sunflower head: a wheel of yellow petals around a brown seed disc.
+        const petals = 12;
+        for (let k = 0; k < petals; k++) {
+          const a = (k / petals) * TAU + Math.sin(t * 0.015 + i) * 0.06;
+          g.fillStyle = k % 2 ? '#ffd83a' : '#ffc626';
+          g.beginPath();
+          g.ellipse(hx + Math.cos(a) * row.r * 0.95, hy + Math.sin(a) * row.r * 0.95, row.r * 0.5, row.r * 0.24, a, 0, TAU);
+          g.fill();
+        }
+        g.fillStyle = '#7a4a1e';
+        g.beginPath();
+        g.arc(hx, hy, row.r * 0.52, 0, TAU);
+        g.fill();
+        g.fillStyle = '#5a3312';
+        g.beginPath();
+        g.arc(hx, hy, row.r * 0.3, 0, TAU);
+        g.fill();
+      }
+      g.restore();
+    }
+  }
+  // Pollen motes drift across the field; with crimson they turn to grey ash.
+  const motes = Math.round(8 + pol * 44);
+  for (let i = 0; i < motes; i++) {
+    const speed = 0.25 + (i % 5) * 0.12;
+    const mx = ((i * 131.7 + t * speed * 2.2 - cam * 0.3) % (w + 40) + (w + 40)) % (w + 40) + x0 - 20;
+    const my = F - 150 + ((i * 53.3 + Math.sin(t * 0.018 + i) * 22 + t * 0.3 * ((i % 3) - 1)) % 170 + 170) % 170;
+    g.fillStyle = cr > 0.5 ? `rgba(70,62,64,${0.35 + (i % 4) * 0.1})` : `rgba(255,246,190,${0.35 + (i % 4) * 0.12})`;
+    g.beginPath();
+    g.arc(mx, my, 1.4 + (i % 3) * 0.8, 0, TAU);
+    g.fill();
+  }
+  // Foreground picnic blanket and tea set, bottom-left of the view.
+  const bx = x0 + 34;
+  const by = F + 6;
+  g.save();
+  g.translate(bx, by);
+  g.fillStyle = cr > 0.5 ? 'rgba(30,4,10,0.35)' : 'rgba(40,70,30,0.25)';
+  g.beginPath();
+  g.ellipse(96, 34, 118, 20, 0, 0, TAU);
+  g.fill();
+  // Checkered blanket in soft perspective.
+  const cols = 7;
+  for (let r = 0; r < 3; r++) {
+    for (let c = 0; c < cols; c++) {
+      g.fillStyle = (r + c) % 2 ? '#fff5f0' : '#f39ab6';
+      g.beginPath();
+      const xa = c * 24 - r * 7;
+      const xb = xa + 24;
+      const ya = r * 13 + (c % 2 ? 2 : 0);
+      g.moveTo(xa, ya);
+      g.lineTo(xb, ya + 2);
+      g.lineTo(xb - 7, ya + 14);
+      g.lineTo(xa - 7, ya + 12);
+      g.closePath();
+      g.fill();
+    }
+  }
+  // Tea set: pot, two cups, a small plate of sweets.
+  g.fillStyle = '#ffffff';
+  g.beginPath();
+  g.ellipse(108, 12, 13, 11, 0, 0, TAU);
+  g.fill();
+  g.fillStyle = '#ffd6e7';
+  g.beginPath();
+  g.ellipse(108, 12, 7, 6, 0, 0, TAU);
+  g.fill();
+  g.strokeStyle = '#ffffff';
+  g.lineWidth = 3;
+  g.beginPath();
+  g.moveTo(120, 11);
+  g.quadraticCurveTo(132, 8, 134, 2);
+  g.stroke();
+  g.beginPath();
+  g.arc(93, 11, 6, Math.PI * 0.4, Math.PI * 1.4);
+  g.stroke();
+  g.fillStyle = '#ffd6e7';
+  g.beginPath();
+  g.arc(108, 3, 3, 0, TAU);
+  g.fill();
+  g.fillStyle = '#ffffff';
+  g.fillRect(62, 16, 10, 8);
+  g.fillRect(78, 19, 10, 8);
+  g.fillStyle = '#c4122a';
+  g.fillRect(65, 15, 4, 2);
+  g.fillRect(81, 18, 4, 2);
+  g.fillStyle = '#fff5f0';
+  g.beginPath();
+  g.ellipse(70, 26, 20, 4, 0, 0, TAU);
+  g.fill();
+  // Steam curls from the pot.
+  g.strokeStyle = cr > 0.5 ? 'rgba(255,180,180,0.5)' : 'rgba(255,255,255,0.75)';
+  g.lineWidth = 2;
+  for (let i = 0; i < 3; i++) {
+    g.beginPath();
+    const sx = 102 + i * 6;
+    g.moveTo(sx, 0);
+    g.quadraticCurveTo(sx + Math.sin(t * 0.05 + i) * 6, -8, sx + Math.sin(t * 0.04 + i * 2) * 4, -17 - i * 2);
+    g.stroke();
+  }
+  g.restore();
+  // Low sun haze over the horizon.
+  g.fillStyle = cr > 0.5 ? 'rgba(229,56,79,0.12)' : 'rgba(255,244,200,0.16)';
+  g.fillRect(x0, F - 80, w, 90);
+}
+
+register('sunflowerMeadow', sunflowerMeadow, [
+  { key: 'crimson', label: 'CRIMSON SHIFT', min: 0, max: 1, step: 0.05, def: 0 },
+  { key: 'pollen', label: 'POLLEN', min: 0, max: 1, step: 0.05, def: 0.7 },
+]);
+
+// ------------------------------------------------------------------ moonBamboo
+
+// A tall bamboo grove under a huge, unnaturally bright full moon. Stalks sway,
+// pale motes drift, and the `warp` slider ripples the whole scene with a
+// wavelength shear that rises with height.
+const SKY_BAMBOO = [0, '#070417', 0.34, '#1a0f3a', 0.62, '#35205c', 0.84, '#5a2c6a', 1, '#160b22'];
+const MOON_BAMBOO = [0, 'rgba(255,252,240,1)', 0.55, 'rgba(255,240,214,0.97)', 0.85, 'rgba(236,214,244,0.93)', 1, 'rgba(190,170,235,0.86)'];
+const MOON_HALO_BAMBOO = [0, 'rgba(255,236,214,0.42)', 0.45, 'rgba(214,170,255,0.16)', 1, 'rgba(0,0,0,0)'];
+const MOON_RING_BAMBOO = [0, 'rgba(255,240,225,0.0)', 0.55, 'rgba(255,214,230,0.34)', 0.8, 'rgba(201,166,242,0.16)', 1, 'rgba(0,0,0,0)'];
+const BAMBOO_DARK = ['#1c2c24', '#22382b', '#2c4634', '#182420', '#31503a'];
+
+function bambooStalk(g, bx, topY, lean, color, width, nodes, t, phase, amp, leaves) {
+  const swayX = Math.sin(t * 0.021 + phase) * amp + Math.sin(t * 0.047 + phase * 1.7) * amp * 0.35;
+  const tx = bx + lean + swayX;
+  const midX = bx + lean * 0.4 + swayX * 0.45;
+  const midY = (F + topY) / 2;
+  // Stem: a soft quadratic arc.
+  g.strokeStyle = color;
+  g.lineWidth = width;
+  g.lineCap = 'round';
+  g.beginPath();
+  g.moveTo(bx, F + 6);
+  g.quadraticCurveTo(midX, midY, tx, topY);
+  g.stroke();
+  // Highlight edge on the moon side.
+  g.strokeStyle = 'rgba(255,236,214,0.16)';
+  g.lineWidth = Math.max(1, width * 0.22);
+  g.beginPath();
+  g.moveTo(bx + width * 0.3, F + 6);
+  g.quadraticCurveTo(midX + width * 0.3, midY, tx + width * 0.3, topY);
+  g.stroke();
+  // Nodes: short horizontal collars along the stem.
+  g.strokeStyle = 'rgba(8,12,14,0.55)';
+  g.lineWidth = Math.max(1, width * 0.45);
+  for (let n = 1; n <= nodes; n++) {
+    const s = n / (nodes + 1);
+    const inv = 1 - s;
+    const nx = inv * inv * bx + 2 * inv * s * midX + s * s * tx;
+    const ny = inv * inv * (F + 6) + 2 * inv * s * midY + s * s * topY;
+    g.beginPath();
+    g.moveTo(nx - width * 0.7, ny);
+    g.lineTo(nx + width * 0.7, ny);
+    g.stroke();
+  }
+  // Leaf sprays near the top.
+  if (leaves) {
+    g.fillStyle = color;
+    for (let l = 0; l < 4; l++) {
+      const s = 0.72 + l * 0.075;
+      const inv = 1 - s;
+      const lx = inv * inv * bx + 2 * inv * s * midX + s * s * tx;
+      const ly = inv * inv * (F + 6) + 2 * inv * s * midY + s * s * topY;
+      const dir = l % 2 ? 1 : -1;
+      const wob = Math.sin(t * 0.05 + phase + l) * 0.12;
+      g.save();
+      g.translate(lx, ly);
+      g.rotate(dir * (0.35 + l * 0.08) + wob);
+      for (let k = 0; k < 3; k++) {
+        g.beginPath();
+        g.ellipse(dir * (12 + k * 9), -k * 3, 12, 2.2, dir * -0.35, 0, TAU);
+        g.fill();
+      }
+      g.restore();
+    }
+  }
+}
+
+function moonBamboo(g, game, t, params) {
+  const P = params || NO_PARAMS;
+  const cx = camX(game);
+  const x0 = Math.round(cx - 380);
+  const warp = clamp01(P.warp === undefined ? 0.12 : P.warp);
+  const sway = clamp01(P.sway === undefined ? 0.5 : P.sway);
+  const motes = clamp01(P.motes === undefined ? 0.7 : P.motes);
+  const pulse = clamp01(P.pulse === undefined ? 0.2 : P.pulse);
+
+  // Wavelength ripple: a horizontal shear that varies with height.
+  g.save();
+  if (warp > 0.001) {
+    const k = Math.sin(t * 0.085) * 0.085 * warp + Math.sin(t * 0.21 + 1.3) * 0.03 * warp;
+    const dx = Math.sin(t * 0.13 + warp * 2.2) * 14 * warp;
+    g.transform(1, 0, k, 1, dx - k * F, 0);
+  }
+
+  // Sky.
+  g.fillStyle = grad(g, 'bamboo.sky', 0, -170, 0, F + 14, SKY_BAMBOO);
+  g.fillRect(x0 - 110, -190, 1000, F + 240);
+
+  // Stars, kept faint because the moon is unnaturally bright.
+  for (let i = 0; i < 44; i++) {
+    const sx = x0 - 80 + ((i * 149) % 900);
+    const sy = -80 + ((i * 67) % 200);
+    g.globalAlpha = 0.1 + 0.4 * Math.abs(Math.sin(t * 0.013 + i * 1.9));
+    g.fillStyle = i % 7 === 0 ? '#ffd6e7' : i % 11 === 0 ? '#c9a6f2' : '#f4ecff';
+    g.fillRect(sx, sy, i % 5 === 0 ? 2 : 1, 1);
+  }
+  g.globalAlpha = 1;
+
+  // The huge full moon.
+  const pulseK = 1 + pulse * 0.06 * Math.sin(t * 0.18);
+  const mcx = cx + Math.sin(t * 0.011) * 5;
+  const mcy = 44;
+  const R = 102 * pulseK;
+  g.save();
+  g.translate(mcx, mcy);
+  g.fillStyle = radial(g, 'r:bamboo.halo', 24, 360, MOON_HALO_BAMBOO);
+  g.fillRect(-360, -360, 720, 720);
+  g.globalAlpha = 0.22 + 0.28 * pulse + 0.08 * Math.sin(t * 0.2);
+  g.fillStyle = radial(g, 'r:bamboo.ring', 70, 260, MOON_RING_BAMBOO);
+  g.beginPath();
+  g.arc(0, 0, 260, 0, TAU);
+  g.fill();
+  g.globalAlpha = 1;
+  g.fillStyle = radial(g, 'r:bamboo.moon', 6, R, MOON_BAMBOO);
+  g.beginPath();
+  g.arc(0, 0, R, 0, TAU);
+  g.fill();
+  // Maria: pale lilac seas that slowly turn with the pulse.
+  g.fillStyle = 'rgba(164,146,208,0.24)';
+  for (let i = 0; i < 9; i++) {
+    const a = i * 2.39996 + t * 0.002;
+    const r = 14 + (i % 4) * 17;
+    g.beginPath();
+    g.arc(Math.cos(a) * r, Math.sin(a) * r * 0.82, 6 + (i % 3) * 6, 0, TAU);
+    g.fill();
+  }
+  // A thin red-violet rim on the moon's lower edge.
+  g.strokeStyle = 'rgba(255,90,122,0.35)';
+  g.lineWidth = 2;
+  g.beginPath();
+  g.arc(0, 0, R - 1, 0.25, Math.PI - 0.25);
+  g.stroke();
+  g.restore();
+
+  // Far bamboo: dense hazy silhouettes behind the moon.
+  for (let i = 0; i < 22; i++) {
+    const bx = x0 - 60 + ((i * 53) % 900);
+    const top = -120 + ((i * 29) % 70);
+    const wob = Math.sin(t * 0.012 + i * 0.8) * (3 + sway * 8);
+    g.globalAlpha = 0.3 + (i % 3) * 0.08;
+    g.strokeStyle = i % 2 ? '#2a1f52' : '#241a48';
+    g.lineWidth = 4 + (i % 3);
+    g.beginPath();
+    g.moveTo(bx, F + 2);
+    g.quadraticCurveTo(bx + wob * 0.4, (F + top) / 2, bx + wob, top);
+    g.stroke();
+  }
+  g.globalAlpha = 1;
+
+  // Mid bamboo: darker, with nodes.
+  const ampMid = 4 + sway * 12;
+  for (let i = 0; i < 12; i++) {
+    const bx = x0 - 40 + i * 76 + ((i * 37) % 23);
+    const top = -110 - (i % 4) * 22;
+    bambooStalk(g, bx, top, (i % 2 ? 1 : -1) * 8, i % 3 === 0 ? '#1f2d3c' : '#1b2836', 7 + (i % 2) * 2, 8, t, i * 0.9, ampMid, true);
+  }
+
+  // Ground: a dark path with a pale moonlit strip.
+  g.fillStyle = '#120b1e';
+  g.fillRect(x0 - 110, F, 1000, 90);
+  g.fillStyle = 'rgba(255,230,214,0.12)';
+  g.beginPath();
+  g.ellipse(mcx, F + 10, 190, 26, 0, 0, TAU);
+  g.fill();
+  g.fillStyle = 'rgba(201,166,242,0.1)';
+  g.fillRect(x0 - 110, F, 1000, 1);
+
+  // Front bamboo: tall, swaying, some leaning across the frame.
+  const ampNear = 6 + sway * 22;
+  const front = [
+    [-56, -8, 15], [-22, 12, 11], [18, -14, 13], [58, 6, 16], [96, -6, 10],
+    [136, 14, 14], [182, -10, 17], [226, 8, 11], [262, -12, 13],
+  ];
+  for (let i = 0; i < front.length; i++) {
+    const f = front[i];
+    const bx = x0 + 30 + f[0] + 40;
+    bambooStalk(g, bx, -130 + (i % 3) * 16, f[1] * (1 + sway * 0.4), BAMBOO_DARK[i % BAMBOO_DARK.length], f[2], 9, t, i * 1.3 + 0.4, ampNear, true);
+  }
+  // One leaning stalk from the far right, crossing the moonlit area.
+  bambooStalk(g, x0 + 700, -140, -34, '#16241d', 12, 9, t, 4.1, ampNear * 0.8, true);
+
+  // Floating pale motes.
+  const n = Math.round(14 + 44 * motes);
+  for (let i = 0; i < n; i++) {
+    const mx = x0 - 60 + ((i * 173 + Math.sin(t * 0.02 + i) * 40 + t * (0.15 + (i % 4) * 0.05)) % 920);
+    const my = ((i * 71 + t * (0.12 + (i % 5) * 0.04)) % (F + 20)) - 10;
+    const r = 1 + (i % 3) * 0.8;
+    g.globalAlpha = 0.28 + 0.45 * Math.abs(Math.sin(t * 0.03 + i * 1.7));
+    g.fillStyle = i % 4 === 0 ? '#ffd6e7' : i % 4 === 1 ? '#fff3c4' : i % 4 === 2 ? '#c9a6f2' : '#ffffff';
+    g.beginPath();
+    g.arc(mx, my, r, 0, TAU);
+    g.fill();
+  }
+  g.globalAlpha = 1;
+  g.restore();
+
+  // Ripple bands when the warp is turned up: soft violet-red waves over the
+  // whole frame, so the scene reads as bending even at a still camera.
+  if (warp > 0.35) {
+    g.save();
+    g.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 4; i++) {
+      const ry = ((t * 1.6 + i * 64) % (F + 60)) - 20;
+      g.globalAlpha = 0.05 + 0.1 * warp;
+      g.strokeStyle = i % 2 ? '#ff5a7a' : '#c9a6f2';
+      g.lineWidth = 2;
+      g.beginPath();
+      for (let sx = 0; sx <= 760; sx += 20) {
+        const yy = ry + Math.sin(sx * 0.03 + t * 0.18 + i * 1.4) * (4 + 10 * warp);
+        if (sx === 0) g.moveTo(x0 + sx, yy);
+        else g.lineTo(x0 + sx, yy);
+      }
+      g.stroke();
+    }
+    g.restore();
+  }
+}
+
+register('moonBamboo', moonBamboo, [
+  { key: 'warp', label: 'WARP', min: 0, max: 1, step: 0.05, def: 0.12 },
+  { key: 'sway', label: 'SWAY', min: 0, max: 1, step: 0.05, def: 0.5 },
+  { key: 'motes', label: 'MOTES', min: 0, max: 1, step: 0.05, def: 0.7 },
+  { key: 'pulse', label: 'MOON PULSE', min: 0, max: 1, step: 0.05, def: 0.2 },
+]);
+
+register('bambooPyre', bambooPyre, [
+  { key: 'fire', label: 'FIRE', min: 0, max: 1, step: 0.05, def: 0.2 },
+  { key: 'dark', label: 'DARK', min: 0, max: 1, step: 0.05, def: 0.2 },
+  { key: 'sway', label: 'SWAY', min: 0, max: 1, step: 0.05, def: 0.5 },
 ]);

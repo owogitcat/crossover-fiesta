@@ -77,6 +77,26 @@ export function validateShot(data) {
     if (b.clearAt !== undefined && (!isNum(b.clearAt) || b.clearAt < s.from || b.clearAt > s.to)) {
       errors.push(`${tag} backdrop.clearAt must sit inside the shot`);
     }
+    const bks = Array.isArray(b.keys) ? b.keys : [];
+    for (let k = 0; k < bks.length; k++) {
+      if (!bks[k] || !isNum(bks[k].at) || bks[k].at < s.from || bks[k].at > s.to) {
+        errors.push(`${tag} backdrop.keys[${k}] must sit inside the shot`);
+      } else if (k && bks[k].at <= bks[k - 1].at) {
+        errors.push(`${tag} backdrop.keys must be in frame order`);
+      }
+    }
+    const dolls = (s.draw && Array.isArray(s.draw.dolls)) ? s.draw.dolls : [];
+    dolls.forEach((dl, n) => {
+      const dks = (dl && Array.isArray(dl.keys)) ? dl.keys : [];
+      for (let k = 0; k < dks.length; k++) {
+        const dk = dks[k];
+        if (!dk || !isNum(dk.at) || !isNum(dk.x) || !isNum(dk.y)) {
+          errors.push(`${tag} doll[${n}] keys[${k}] needs at, x and y`);
+        } else if (k && dk.at < dks[k - 1].at) {
+          errors.push(`${tag} doll[${n}] keys must be in frame order`);
+        }
+      }
+    });
 
     for (const side of ['attacker', 'defender']) {
       const pose = (s.actor && s.actor[side]) || {};
@@ -118,6 +138,28 @@ export function validateShot(data) {
     if (!l || !isNum(l.at) || !l.text) errors.push(`lines[${i}] needs at and text`);
     else if (l.at < 0 || l.at >= data.frames) errors.push(`lines[${i}] at ${l.at} is outside the timeline`);
   });
+
+  // Events: a subtitle event is a voice line (text, optional hold, voice id).
+  const events = Array.isArray(data.events) ? data.events : [];
+  events.forEach((e, i) => {
+    if (!e || typeof e !== 'object') {
+      errors.push(`events[${i}] must be an object`);
+      return;
+    }
+    if (e.type === 'subtitle') {
+      if (!isNum(e.at) || e.at < 0 || e.at >= data.frames) {
+        errors.push(`events[${i}] subtitle at is outside the timeline`);
+      }
+      if (!e.text) errors.push(`events[${i}] subtitle needs text`);
+      if (e.hold !== undefined && !isNum(e.hold)) errors.push(`events[${i}] hold must be a number`);
+      if (e.voice !== undefined && typeof e.voice !== 'string') {
+        errors.push(`events[${i}] voice must be a string id`);
+      }
+    }
+  });
+  if (data.freezeImmune !== undefined && (!isNum(data.freezeImmune) || data.freezeImmune < 0)) {
+    errors.push('freezeImmune must be a number of 0 or more');
+  }
 
   return { ok: errors.length === 0, errors, warnings, total };
 }

@@ -2,9 +2,20 @@
   "id": "alice",
   "name": "ALICE",
   "tag": "SEVEN-COLOR PUPPETEER",
+  "series": "TOUHOU PROJECT",
   "arcade": { "rank": 3, "stage": "bamboo" },
   "style": "PUPPET / TWO DOLLS",
+  "cinematicVariant": "alice-sp3",
   "signature": "DOLLS GIVE PRESSURE, COVER AND CROSS-UPS. LOSE THEM AND LOSE THE ROUND.",
+  "easeOfUse": { "level": 2, "label": "HARD" },
+  "lore": "Alice Margatroid is a magician who lives in the Forest of Magic and controls her dolls with fine threads of magic. She fights with care, using her dolls for cover, pressure and cross-ups. She fell into FIESTA with a case of dolls and is studying the world's strange artifacts.",
+  "mechanics": [
+    { "name": "DOLLS", "text": "Alice starts with one doll. SPECIAL calls a second. Dolls walk, fly and attack on their own." },
+    { "name": "DOLL HEALTH", "text": "A doll has 64 HP and can be hit. When a doll breaks, she cannot call it back for a while." },
+    { "name": "DOLL COMMANDS", "text": "Strings and needles use every doll on the field. With two out, SPECIAL sends both in." },
+    { "name": "PUPPET SWAP", "text": "DOWN + SPECIAL trades places with a doll. Use it to cross the foe up." },
+    { "name": "AIR SPECIAL", "text": "AIR + SPECIAL dives and calls the dolls home." }
+  ],
   "healthScale": 0.94,
   "stats": { "walk": 1.04, "dash": 1, "jump": 1, "airDash": 1.05 },
   "palette": {
@@ -23,7 +34,21 @@
     "win": ["SHOW'S OVER. PLEASE RETURN THE DOLLS."]
   },
   "palettes": [
-    { "name": "CLASSIC", "hue": null, "hair": null }
+    { "name": "CLASSIC" },
+    { "name": "GLASS SLIPPER", "ref": "CINDERELLA / DISNEY", "rot": 345, "sat": 1.05, "val": 1.12 },
+    { "name": "ORDINARY FRIEND", "ref": "MARISA KIRISAME / TOUHOU PROJECT", "sat": 0.15, "val": 0.55, "minSat": 0.08 },
+    { "name": "STAR PUPPET", "ref": "GENO / SUPER MARIO RPG", "rot": 30, "sat": 1.05, "val": 1.04 },
+    { "name": "COSMIC PRINCESS", "ref": "ROSALINA / SUPER MARIO", "rot": 345, "sat": 0.4, "val": 1.15, "minSat": 0.1 },
+    { "name": "VIOLET LIME", "note": "VIOLET AND LIME", "rot": 60 },
+    { "name": "ORCHID MINT", "note": "ORCHID AND MINT", "rot": 90 },
+    { "name": "WATERMELON", "note": "ROSE PINK AND AQUA", "rot": 120 },
+    { "name": "SKY CORAL", "note": "CORAL AND SKY BLUE", "rot": 150 },
+    { "name": "PEACH PIE", "note": "PEACH AND COBALT", "rot": 180 },
+    { "name": "LAVENDER FIELD", "note": "OLIVE AND LAVENDER", "rot": 210 },
+    { "name": "SAGE ROSE", "note": "SAGE GREEN AND ORCHID", "rot": 240 },
+    { "name": "ROSE GARDEN", "note": "LEAF GREEN AND ROSE", "rot": 270 },
+    { "name": "MINT CORAL", "note": "MINT AND CORAL", "rot": 300 },
+    { "name": "LAGOON", "note": "TEAL AND PEACH", "rot": 330 }
   ],
   "sprite": {
     "type": "gif",
@@ -73,6 +98,14 @@
     "backdrop": "dolls",
     "motif": "doll",
     "glow": "#ffd25e",
+    "driveRush": {
+      "main": "#5a7dff",
+      "hot": "#ffe08a",
+      "deep": "#182a78",
+      "light": "#eef2ff",
+      "accent": "#ff9ec4",
+      "dark": "#0a1238"
+    },
     "superTag": "GRAND PUPPET SHOW",
     "l3": {
       "lines": [
@@ -450,7 +483,7 @@
     "SP1": {
       "name": "THOUSAND DOLLS",
       "cmd": "SUPER + L",
-      "note": "Level 1. Five dolls thrown in a burst, plus a doll volley.",
+      "note": "Level 1. Five dolls thrown one after another in a quick burst, then a doll volley.",
       "startup": 8,
       "active": 1,
       "recovery": 30,
@@ -469,6 +502,7 @@
         "kind": "doll",
         "color": "#4f8fe8",
         "count": 5,
+        "every": 3,
         "spreadY": 20,
         "spreadV": 0.6,
         "speed": 8.6,
@@ -485,7 +519,7 @@
       },
       "doll": {
         "act": "volley",
-        "at": 4,
+        "at": 28,
         "fallback": false,
         "projectile": {
           "kind": "shard",
@@ -529,9 +563,9 @@
       "meter": { "hit": 0, "block": 0, "whiff": 0 }
     },
     "SP3": {
-      "name": "GIGADOLL",
+      "name": "MARIONETTE JUDGMENT",
       "cmd": "SUPER + H",
-      "note": "Level 3. Summons the gigadoll for a cinematic finisher.",
+      "note": "Level 3. A puppet-theater cinematic finisher: the doll cast dances, then explodes around the foe.",
       "startup": 14,
       "active": 4,
       "recovery": 26,

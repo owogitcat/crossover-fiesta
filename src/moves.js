@@ -338,10 +338,37 @@ export const BASE_MOVES = {
     superCancel: true,
     meter: { hit: 16, block: 8, whiff: 5 },
   },
+  DRIVE_IMPACT: {
+    name: 'DRIVE IMPACT',
+    cmd: 'DOWN + DRIVE',
+    note: 'Armored paint rush. Costs two drive bars.',
+    style: 'rush',
+    anim: '5H',
+    stance: STAND,
+    startup: 14,
+    active: 5,
+    recovery: 26,
+    dmg: 100,
+    hitstun: 26,
+    blockstun: 22,
+    hitstop: 14,
+    stop: 'heavy',
+    guard: 'mid',
+    box: { x: 10, y: 16, w: 86, h: 70 },
+    push: 12,
+    knockdown: true,
+    armor: { hits: 1, from: 2, to: 18, damageScale: 0.5 },
+    moveSelf: { vx: 6.4, frames: 17 },
+    gatling: [],
+    specialCancel: false,
+    superCancel: false,
+    meter: { hit: 0, block: 0, whiff: 0 },
+    fx: 'driveImpact',
+  },
   VANISH: {
     name: 'PHASE STEP',
     cmd: 'BACK + DRIVE',
-    note: 'Cancel any hit into a warp. Costs one bar.',
+    note: 'Cancel any hit into a warp. Costs two drive bars.',
     style: 'rush',
     stance: STAND,
     anim: '214S',
@@ -355,7 +382,6 @@ export const BASE_MOVES = {
     guard: 'mid',
     box: { x: 0, y: 0, w: 1, h: 1 },
     push: 0,
-    cost: 100,
     warp: { behind: true },
     invuln: [0, 8],
     gatling: [],
@@ -365,7 +391,7 @@ export const BASE_MOVES = {
   },
   BURST: {
     name: 'DRIVE BURST',
-    note: 'Escape a combo. Costs one bar.',
+    note: 'Escape a combo with a paint burst. Costs two drive bars. A super hit cannot be burst.',
     cmd: 'DRIVE (IN HITSTUN)',
     style: 'burst',
     stance: STAND,
@@ -404,7 +430,6 @@ export const BASE_MOVES = {
     guard: 'mid',
     box: { x: -10, y: 30, w: 84, h: 62 },
     push: 2,
-    invuln: [0, 12],
     cost: 0,
     level: 1,
     multi: [
@@ -476,8 +501,47 @@ export const MOVE_ORDER = [
   '236S', '236S2', '236S3L', '236S3M', '236S3H',
   '623S', '214S', '412S',
   'j236S', 'j623S', 'j214S', 'j412S',
-  'VANISH', 'BURST', 'SP1', 'SP2', 'SP3',
+  'DRIVE_IMPACT', 'VANISH', 'BURST', 'SP1', 'SP2', 'SP3',
 ];
+
+// The engine system moves every pack can use without listing them.
+const SYSTEM_MOVES = ['DRIVE_IMPACT', 'VANISH', 'BURST'];
+
+// Every move a pack really plays, in a stable display order for the move
+// lists and the select-screen tabs. The pack's own move list (`moveIds`) is
+// the source: it keeps pack-specific moves (SNAP, 421S, 214S1-3) and leaves
+// out inherited base placeholders, stance variants (236S@tiger) and helper
+// moves that are only an emptyVariant fallback (2H_EMPTY).
+export function moveReadout(char) {
+  const moves = (char && char.moves) || {};
+  const listed = Array.isArray(char && char.moveIds) && char.moveIds.length ? char.moveIds : null;
+  const ids = listed || Object.keys(moves);
+  const helpers = new Set();
+  for (const id of ids) {
+    const m = moves[id];
+    if (m && m.emptyVariant) helpers.add(m.emptyVariant);
+  }
+  const seen = new Set();
+  const rows = [];
+  let slot = -1;
+  for (const id of ids) {
+    if (!moves[id] || seen.has(id) || id.includes('@') || helpers.has(id)) continue;
+    seen.add(id);
+    const at = MOVE_ORDER.indexOf(id);
+    if (at >= 0) slot = at;
+    else slot += 0.001;
+    rows.push([slot, id]);
+  }
+  if (listed) {
+    for (const id of SYSTEM_MOVES) {
+      if (!moves[id] || seen.has(id)) continue;
+      seen.add(id);
+      rows.push([MOVE_ORDER.indexOf(id) - 0.5, id]);
+    }
+  }
+  rows.sort((a, b) => a[0] - b[0]);
+  return rows.map((r) => r[1]);
+}
 
 function hitFrom(move, extra = {}, id = 0) {
   const start = move.startup + (extra.at || 0);
@@ -509,16 +573,45 @@ function hitFrom(move, extra = {}, id = 0) {
     unblockable: extra.unblockable !== undefined ? extra.unblockable : !!move.unblockable,
     // A command grab holds the foe; the fighter reads hold frames and the throw.
     grab: extra.grab || move.grab || null,
+    // A scripted command throw: { range, startup, techFrames, onConnect }.
+    // Separate from the legacy grab so old packs are untouched.
+    throw: extra.throw || move.throw || null,
+    // Block tuning overrides: chip fraction, guard points, block push and a
+    // damage-scaling floor (used by live supers).
+    chipMul: extra.chipMul !== undefined ? extra.chipMul : move.chipMul,
+    guardDamage: extra.guardDamage !== undefined ? extra.guardDamage : move.guardDamage,
+    blockPush: extra.blockPush !== undefined ? extra.blockPush : move.blockPush,
+    scaleFloor: extra.scaleFloor !== undefined ? extra.scaleFloor : move.scaleFloor,
+    noTierMul: extra.noTierMul !== undefined ? extra.noTierMul : move.noTierMul,
+    superHit: extra.super !== undefined ? extra.super : move.super,
+    cue: extra.cue !== undefined ? extra.cue : move.cue,
     // A grab may need blood. Below the need it does not start.
     grabBlood: extra.grabBlood !== undefined ? extra.grabBlood : move.grabBlood,
     // A connected hit may play a named visual effect: onHitFx: 'gates'.
     onHitFx: extra.onHitFx !== undefined ? extra.onHitFx : move.onHitFx,
+    // A sequence hit only comes out after the previous hit connected (hit or
+    // block). Packs use it for multi-stage supers; a plain hit ignores it.
+    afterHit: !!extra.afterHit,
     // The hit carries its own strength, so both fighters freeze the same.
     stop: extra.stop || move.stop || hitStopStrength(move.style),
+    // A proxy hit spawns away from the fighter (`origin`), and a flower hit
+    // counts toward the pack's flower combo cap. Both are optional.
+    origin: extra.origin !== undefined ? extra.origin : move.origin,
+    flower: extra.flower !== undefined ? extra.flower : !!move.flower,
+    boxData: move.box || null,
     // Feel: a move may weight its own hit. `shake` scales the camera hit
     // shake, and `flash` adds a screen flash on contact. Both are optional.
     shake: extra.shake !== undefined ? extra.shake : move.shake,
     flash: extra.flash !== undefined ? extra.flash : move.flash,
+    // Per-hit gates: a hit may require (onlyIf) or be barred by (unless) a
+    // boolean flag on the attacker (for example a wall rebound).
+    onlyIf: extra.onlyIf !== undefined ? extra.onlyIf : move.onlyIf,
+    unless: extra.unless !== undefined ? extra.unless : move.unless,
+    // A hit that is live only after a wall rebound, for `len` frames.
+    afterRebound: !!extra.afterRebound,
+    len: extra.len !== undefined ? extra.len : move.active,
+    // DETONATE: consume a status from the victim for bonus damage.
+    detonate: extra.detonate !== undefined ? extra.detonate : move.detonate,
   };
 }
 
@@ -527,6 +620,7 @@ export function prepareMove(move) {
   if (move.multi) {
     move.multi.forEach((extra, i) => hits.push(hitFrom(move, extra, i + 1)));
   }
+  for (const h of hits) h.boxData = null;
   move.hits = hits;
   move.total = move.startup + move.active + move.recovery;
   move.cancelStart = move.startup;
@@ -577,8 +671,10 @@ export const GATLING_FALLBACK = {
 // Strength order for the loose gatling rule: L < M < H < launcher.
 export function moveStrength(id) {
   if (!id) return -1;
-  if (id === '2H') return 3;
-  const c = id[id.length - 1];
+  // A stance variant carries its base id before the @, so read that.
+  const base = id.includes('@') ? id.slice(0, id.indexOf('@')) : id;
+  if (base === '2H') return 3;
+  const c = base[base.length - 1];
   if (c === 'L') return 0;
   if (c === 'M') return 1;
   if (c === 'H') return 2;
@@ -599,9 +695,13 @@ export const AUTO_CHAIN = {
 export function canGatling(fromId, toId, moves, tune) {
   const from = moves[fromId];
   if (!from) return false;
-  const list = from.gatling && from.gatling.length ? from.gatling : GATLING_FALLBACK[fromId] || [];
-  if (list.includes(toId)) return true;
-  if (tune && tune.chainLinks !== false && from.chain && from.chain.includes(toId)) return true;
+  const baseFrom = fromId.includes('@') ? fromId.slice(0, fromId.indexOf('@')) : fromId;
+  const baseTo = toId.includes('@') ? toId.slice(0, toId.indexOf('@')) : toId;
+  const list = from.gatling && from.gatling.length ? from.gatling : GATLING_FALLBACK[baseFrom] || [];
+  if (list.includes(toId) || list.includes(baseTo)) return true;
+  if (tune && tune.chainLinks !== false && from.chain && (from.chain.includes(toId) || from.chain.includes(baseTo))) {
+    return true;
+  }
   if (!tune || !tune.gatlingByStrength) return false;
   const a = moveStrength(fromId);
   const b = moveStrength(toId);

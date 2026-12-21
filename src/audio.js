@@ -7,6 +7,7 @@ let master = null;
 let sampleBus = null;
 let voiceBus = null;
 let muted = false;
+let musicOn = true;
 
 function ac() {
   if (ctx) return ctx;
@@ -46,6 +47,12 @@ function applyMute() {
 export function setMuted(on) {
   muted = !!on;
   applyMute();
+}
+
+// Music has its own switch, so the sound effects can stay on without it.
+export function setMusic(on) {
+  musicOn = on !== false;
+  musicVolume();
 }
 
 function tone(freq, dur, type = 'square', gain = 0.5, slide = 0) {
@@ -144,10 +151,9 @@ function oneTake(entry) {
 
 // A pack may put a `sound` map in character.json. Each key is a cue name
 // above; a cue the pack leaves out uses the shared file.
-function cueFile(name, who) {
+function packCue(name, who) {
   const pack = who && who.char && who.char.sound;
-  if (pack && pack[name]) return pack[name];
-  return SAMPLES[name];
+  return (pack && pack[name]) || null;
 }
 
 const buffers = new Map();
@@ -205,10 +211,53 @@ function playUrl(url, { vol = 0.5, rate = 1, bus = null } = {}) {
   src.start();
 }
 
-function play(name, { vol = 0.5, rate = 1 } = {}, who = null) {
-  const take = oneTake(cueFile(name, who));
+function playTake(entry, { vol = 0.5, rate = 1 } = {}) {
+  const take = oneTake(entry);
   if (!take) return;
   playUrl(soundUrl(take), { vol, rate });
+}
+
+// Hit sound mix: `both` plays the pack cue and the shared hit sample together,
+// `pack` plays the pack cue only, `regular` plays the shared sample only. A
+// player setting overrides the pack; empty follows the pack.
+let hitSoundMode = '';
+const HIT_MODES = ['both', 'pack', 'regular'];
+export function setHitSoundMode(mode) {
+  hitSoundMode = HIT_MODES.includes(mode) ? mode : '';
+}
+function hitModeFor(who) {
+  if (hitSoundMode) return hitSoundMode;
+  const mix = who && who.char && who.char.hitSoundMix;
+  return HIT_MODES.includes(mix) ? mix : 'pack';
+}
+
+// A pack may make all of its own cues louder with a soundGain multiplier.
+function packGain(who) {
+  const g = Number(who && who.char && who.char.soundGain);
+  return Number.isFinite(g) && g > 0 ? Math.min(g, 4) : 1;
+}
+
+function play(name, { vol = 0.5, rate = 1 } = {}, who = null) {
+  const own = packCue(name, who);
+  const shared = SAMPLES[name];
+  if (own) {
+    const ownVol = vol * packGain(who);
+    if (shared && HIT_CUES.has(name)) {
+      const mode = hitModeFor(who);
+      if (mode === 'both') {
+        playTake(own, { vol: ownVol, rate });
+        playTake(shared, { vol: vol * 0.85, rate });
+        return;
+      }
+      if (mode === 'regular') {
+        playTake(shared, { vol, rate });
+        return;
+      }
+    }
+    playTake(own, { vol: ownVol, rate });
+    return;
+  }
+  playTake(shared, { vol, rate });
 }
 
 // Load every shared fight sample once the player has pressed a key.
@@ -248,6 +297,9 @@ const HIT_TABLE = {
   super2: ['expL', 'expH', 'expH'],
   super3: ['expH', 'expH', 'expH'],
 };
+
+// Cues that count as hit sounds, so a pack can layer them with the shared ones.
+const HIT_CUES = new Set(Object.values(HIT_TABLE).flat());
 
 // Which whoosh a move style gets, and how loud. The value is [cue, volume].
 // A style that is not here makes no swing noise: a super or a burst brings its
@@ -382,16 +434,16 @@ const MUSIC = {
   title: ['stars-and-stage.mp3', 'radiant-emerald.mp3'],
   menu: ['wabi-sabi.mp3', 'wiping-all-out.mp3'],
   select: ['not-a-little-girl.mp3', 'break-out.mp3'],
-  stageSelect: ['beats-in-my-heart.mp3'],
-  result: ['ice-cream.mp3'],
 
-  // One theme per stage.
-  forest: ['dance.mp3'],
+  // One theme per stage. The stage select and result screens use these
+  // too, so no track is kept for a screen of its own.
+  forest: ['dance.mp3', 'beats-in-my-heart.mp3'],
   sky: ['mass-destruction.mp3'],
   bamboo: ['diosa-del-sol.mp3'],
   shrine: ['precious-heart.mp3'],
-  lake: ['sun.mp3'],
+  lake: ['sun.mp3', 'ice-cream.mp3'],
   library: ['love-tree.mp3'],
+  hub: ['break-out.mp3', 'stars-and-stage.mp3'],
   training: ['dojo-1st.mp3'],
 };
 
@@ -405,7 +457,7 @@ let musicDuck = false;
 
 function musicVolume() {
   if (!musicEl) return;
-  musicEl.volume = muted ? 0 : musicDuck ? MUSIC_DUCK : MUSIC_VOL;
+  musicEl.volume = muted || !musicOn ? 0 : musicDuck ? MUSIC_DUCK : MUSIC_VOL;
 }
 
 // A browser blocks sound until the player touches the page. A rejected play

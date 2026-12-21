@@ -6,11 +6,13 @@
 
 import { REIMU_SP3 } from '../src/cinematics/reimu-sp3.js';
 import { MARISA_SP3 } from '../src/cinematics/marisa-sp3.js';
+import { CIRNO_SP3 } from '../src/cinematics/cirno-sp3.js';
+import { ALICE_SP3 } from '../src/cinematics/alice-sp3.js';
 import { ShotPlayer } from '../src/cinematic/player.js';
 import { validateShot } from '../src/cinematic/schema.js';
 import { STAGE_W, WALL, TUNE } from '../src/config.js';
 
-const DATA = [REIMU_SP3, MARISA_SP3];
+const DATA = [REIMU_SP3, MARISA_SP3, CIRNO_SP3, ALICE_SP3];
 
 let failed = 0;
 function check(name, ok, detail) {
@@ -65,6 +67,7 @@ function fighter(side, x, facing, charId) {
     vy: 0,
     inputEnabled: true,
     animOverride: null,
+    freezeImmune: 0,
     move: null,
     grounded: true,
     char: { id: charId, cinematicScale: 1 },
@@ -131,6 +134,65 @@ function run(data) {
 
   // 4. Final state.
   const end = p.endState();
+  // Voice lines are `subtitle` events with a stable voice id for later audio.
+  const subs = (data.events || []).filter((e) => e && e.type === 'subtitle');
+  if (data.character === 'cirno') {
+    const wanted = [
+      "I'M THE STRONGEST! I'LL PROVE IT!",
+      'PERFECT... PERFECT...',
+      'PERFECT FREEZE!',
+      'SEE? THIS IS WHAT I CALL GENIUS.',
+      'TAKE THAT!',
+      "I'M A GENIUS!",
+    ];
+    check(
+      `${tag}: six subtitle events, each with a voice id`,
+      subs.length === 6 && subs.every((e) => typeof e.voice === 'string' && e.voice.length > 0),
+      'events ' + subs.length
+    );
+    check(
+      `${tag}: every voice line is word for word`,
+      subs.length === wanted.length && wanted.every((t, i) => subs[i].text === t),
+      subs.map((e) => e.text).join(' | ')
+    );
+    check(
+      `${tag}: the foe gets a freeze immunity window`,
+      data.freezeImmune >= 180 && end.defender.freezeImmune === data.freezeImmune,
+      'immune ' + end.defender.freezeImmune
+    );
+  }
+  if (data.character === 'alice') {
+    const wanted = [
+      'THE CURTAIN RISES.',
+      'MY LITTLE ACTORS, TAKE YOUR PLACES.',
+      'NOW. DANCE FOR ME.',
+      'ONE STEP LEFT. ONE STEP RIGHT. AND THE FINAL BOW.',
+      '...AND SO, THE END.',
+      'THANK YOU FOR YOUR ATTENTION.',
+    ];
+    check(
+      `${tag}: six subtitle events, each with a voice id`,
+      subs.length === 6 && subs.every((e) => typeof e.voice === 'string' && e.voice.length > 0),
+      'events ' + subs.length
+    );
+    check(
+      `${tag}: every voice line is word for word`,
+      subs.length === wanted.length && wanted.every((t, i) => subs[i].text === t),
+      subs.map((e) => e.text).join(' | ')
+    );
+    const dance = data.hits.filter((h) => h.at >= 170 && h.at < 250);
+    const finale = data.hits.filter((h) => h.at >= 250 && h.at < 300);
+    check(
+      `${tag}: seven doll strikes in the dance and three firework hits`,
+      dance.length === 7 && finale.length === 3,
+      `dance ${dance.length}, finale ${finale.length}`
+    );
+    check(
+      `${tag}: the knockdown falls on the last firework`,
+      data.hits[data.hits.length - 1].big === true && data.hits[data.hits.length - 1].at >= 250 && data.hits[data.hits.length - 1].at < 300,
+      'at ' + data.hits[data.hits.length - 1].at
+    );
+  }
   check(
     `${tag}: the foe ends in a knockdown`,
     d.state === 'knockdown' && end.defender.state === 'knockdown',

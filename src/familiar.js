@@ -10,6 +10,8 @@ import { GROUND_LINE, TUNE, hitStopFrames } from './config.js';
 import { clamp } from './util.js';
 import { wantsBlock } from './combat.js';
 import { sfx } from './audio.js';
+import { drawPuppet, drawDollArt } from './vfx.js';
+import { profileEvent } from './vfx-profile.js';
 
 // Merge the pack's familiar block over the TUNE defaults. A pack only lists
 // what it wants to change.
@@ -23,6 +25,19 @@ export function familiarDef(fighter) {
   out.max = Math.max(1, Math.round(out.max));
   out.start = clamp(Math.round(out.start === undefined ? base.start : out.start), 0, out.max);
   return out;
+}
+
+// A move may require a live companion. A dispersed spirit or a doll on
+// cooldown makes the move refuse to start.
+export function hasUsableFamiliar(owner) {
+  const def = familiarDef(owner);
+  if (!def) return false;
+  for (const d of owner.familiars || []) {
+    if (d.dead) continue;
+    if (d.kind === 'spirit' && d.state === 'dispersed') continue;
+    return true;
+  }
+  return false;
 }
 
 // Which art a doll shows. A pose set by a command wins; otherwise the walk of
@@ -40,29 +55,27 @@ function minionAnim(fam) {
 
 // A familiar pack may ship GIF art for its dolls. It is drawn from the doll's
 // centre, flipped to face the way the doll faces. No art means the procedural
-// doll below draws instead.
+// doll below draws instead. The frame routine lives in vfx.js so every doll in
+// the game (field, intro, thrown, backdrop, SP3 cast) draws the same art.
+const MINION_ART_OPT = { dir: 1, anim: null, frame: 0, flash: 0, bob: 0, alpha: 1, scale: 1, spin: 0, glow: 0 };
 function drawMinionArt(g, fam) {
   const spr = fam.sprites;
   if (!spr || !spr.anims) return false;
-  const list = spr.anims[minionAnim(fam)] || spr.anims.idle;
+  const anim = minionAnim(fam);
+  const list = spr.anims[anim] || spr.anims.idle;
   if (!list || !list.length) return false;
-  const sc = spr.scale || 1;
   const fps = list[0].fps || 10;
-  const f = list[Math.min(list.length - 1, Math.floor((fam.age * fps) / 60) % list.length)];
-  const px = Math.round(fam.drawX === undefined ? fam.x : fam.drawX);
-  const py = GROUND_LINE - Math.round(fam.drawY === undefined ? fam.y : fam.drawY);
-  const bob = Math.sin((fam.age + fam.bob) * 0.09) * 2;
-  const piv = f.pivot || spr.pivot || [f.sw / 2, f.sh / 2];
-  g.save();
-  g.translate(px, py + bob);
-  if (spr.flip !== false) g.scale(fam.facing || 1, 1);
-  g.imageSmoothingEnabled = true;
-  // A hit lights the art up for a moment. A browser without filter support
-  // simply skips the tint; the hit ring still shows.
-  if (fam.flash > 0.4) g.filter = 'brightness(2.6)';
-  g.drawImage(f.img, f.sx, f.sy, f.sw, f.sh, -piv[0] * sc, -piv[1] * sc, f.sw * sc, f.sh * sc);
-  g.restore();
-  return true;
+  const o = MINION_ART_OPT;
+  o.dir = fam.facing || 1;
+  o.anim = anim;
+  o.frame = Math.floor((fam.age * fps) / 60);
+  o.flash = fam.flash;
+  o.bob = Math.sin((fam.age + fam.bob) * 0.09) * 2;
+  o.alpha = 1;
+  o.scale = 1;
+  o.spin = 0;
+  o.glow = 0;
+  return drawDollArt(g, spr, fam.drawX === undefined ? fam.x : fam.drawX, GROUND_LINE - (fam.drawY === undefined ? fam.y : fam.drawY), o);
 }
 
 // The string from her hand to the doll. A pack may ship a line image; without
@@ -118,9 +131,90 @@ function drawTether(g, fam) {
   g.restore();
 }
 
+// A procedural spirit half: a glowing pink core inside a pale cyan-white halo,
+// with a ghost flame tail and a few cherry petals. No sprite is needed.
+function drawSpirit(g, fam) {
+  const def = fam.def || {};
+  const px = Math.round(fam.drawX === undefined ? fam.x : fam.drawX);
+  const py = Math.round(GROUND_LINE - (fam.drawY === undefined ? fam.y : fam.drawY));
+  const t = fam.age;
+  const dir = fam.facing || 1;
+  const core = def.core || '#ffb6d5';
+  const glow = def.color || '#d8fbff';
+  const trim = def.trim || '#ffffff';
+  g.save();
+  if (fam.state === 'dispersed') {
+    const k = Math.max(0, fam.timer / Math.max(1, def.dispersedFrames || 180));
+    for (let i = 0; i < 7; i++) {
+      const a = i * 1.7 + t * 0.05;
+      const r = 10 + i * 4 + Math.sin(t * 0.08 + i) * 3;
+      const x = px + Math.cos(a) * r;
+      const y = py + Math.sin(a * 1.3) * r * 0.6 - 8;
+      g.globalAlpha = 0.18 + 0.5 * k;
+      g.fillStyle = i % 2 ? glow : core;
+      g.beginPath();
+      g.ellipse(x, y, 2.5, 5, a, 0, Math.PI * 2);
+      g.fill();
+    }
+    g.restore();
+    return;
+  }
+  const bob = Math.sin(t * 0.09) * 2;
+  // Ghost flame tail, behind the body.
+  g.globalAlpha = 0.35;
+  g.fillStyle = glow;
+  for (let i = 1; i <= 4; i++) {
+    const tx = px - dir * i * 4 + Math.sin(t * 0.12 + i) * 2;
+    const ty = py + bob + i * 3;
+    g.beginPath();
+    g.ellipse(tx, ty, 5 - i * 0.7, 8 - i, 0, 0, Math.PI * 2);
+    g.fill();
+  }
+  // Halo.
+  g.globalAlpha = 0.2;
+  g.fillStyle = glow;
+  g.beginPath();
+  g.arc(px, py + bob, 15 + Math.sin(t * 0.1) * 1.5, 0, Math.PI * 2);
+  g.fill();
+  g.globalAlpha = 0.55;
+  g.strokeStyle = glow;
+  g.lineWidth = 1;
+  g.beginPath();
+  g.arc(px, py + bob, 11, 0, Math.PI * 2);
+  g.stroke();
+  // Pink core and white centre.
+  g.globalAlpha = 0.95;
+  g.fillStyle = core;
+  g.beginPath();
+  g.arc(px, py + bob, 7, 0, Math.PI * 2);
+  g.fill();
+  g.fillStyle = trim;
+  g.beginPath();
+  g.arc(px - 1, py + bob - 1, 3, 0, Math.PI * 2);
+  g.fill();
+  // Two tiny eyes, so the spirit reads as a partner, not a projectile.
+  g.fillStyle = '#3b2a3a';
+  g.fillRect(px - 3, py + bob - 1, 1, 2);
+  g.fillRect(px + 2, py + bob - 1, 1, 2);
+  // A petal or two orbiting the core.
+  for (let i = 0; i < 2; i++) {
+    const a = t * 0.05 + i * Math.PI;
+    g.globalAlpha = 0.7;
+    g.fillStyle = i ? '#fff5fa' : '#ff9ec4';
+    g.beginPath();
+    g.ellipse(px + Math.cos(a) * 13, py + bob + Math.sin(a) * 6, 2.5, 1.3, a, 0, Math.PI * 2);
+    g.fill();
+  }
+  g.restore();
+}
+
 // Draw the doll: its own art when the pack ships it, else a small floating
 // figure in the pack's blue and gold, drawn with whole-pixel parts.
 function drawMinion(g, fam) {
+  if (fam.kind === 'spirit') {
+    drawSpirit(g, fam);
+    return;
+  }
   if (drawMinionArt(g, fam)) {
     drawTether(g, fam);
     return;
@@ -138,58 +232,16 @@ function drawMinion(g, fam) {
   const bob = Math.sin((fam.age + fam.bob) * 0.09) * 2;
   const cinch = fam.swing >= 0 ? Math.min(1, fam.swing / Math.max(1, fam.def.attack.startup)) : 0;
   const lean = cinch * 6 * dir;
-  const body = flash ? '#ffffff' : blue;
-  const shade = flash ? '#ffffff' : deep;
-
-  g.save();
-  g.translate(px, py + bob);
-  g.scale(dir, 1);
-  g.translate(lean, 0);
-  // A gold seam down the dress, then the dress itself: narrow shoulders, wide hem.
-  g.fillStyle = dark;
-  g.beginPath();
-  g.moveTo(-7, -22);
-  g.lineTo(7, -22);
-  g.lineTo(12, -2);
-  g.lineTo(-12, -2);
-  g.closePath();
-  g.fill();
-  g.fillStyle = body;
-  g.beginPath();
-  g.moveTo(-5, -21);
-  g.lineTo(5, -21);
-  g.lineTo(9, -4);
-  g.lineTo(-9, -4);
-  g.closePath();
-  g.fill();
-  // Gold hem and sash.
-  g.fillStyle = gold;
-  g.fillRect(-10, -5, 20, 2);
-  g.fillRect(-6, -17, 12, 2);
-  // Legs under the hem.
-  g.fillStyle = dark;
-  g.fillRect(-5, -3, 3, 4);
-  g.fillRect(2, -3, 3, 4);
-  // Arms: they reach forward when the doll winds up a strike.
-  g.fillStyle = shade;
-  g.fillRect(-8, -19, 3, 10);
-  g.fillRect(5 + Math.round(cinch * 6), -20, 3, 9);
-  // Head, with a gold ribbon and two dark eyes.
-  g.fillStyle = dark;
-  g.fillRect(-8, -37, 17, 17);
-  g.fillStyle = flash ? '#ffffff' : '#f5eeea';
-  g.fillRect(-6, -36, 13, 14);
-  g.fillStyle = dark;
-  g.fillRect(-3, -31, 2, 2);
-  g.fillRect(2, -31, 2, 2);
-  g.fillStyle = gold;
-  g.fillRect(-9, -38, 19, 3);
-  g.fillRect(-7, -42, 4, 5);
-  g.fillRect(3, -41, 4, 4);
-  // A collar bone of gold thread.
-  g.fillStyle = gold;
-  g.fillRect(-5, -21, 10, 1);
-  g.restore();
+  // The doll art lives in vfx.js so cinematic casts draw the same figure.
+  drawPuppet(g, px, py + bob, {
+    dir,
+    body: blue,
+    shade: deep,
+    edge: dark,
+    accent: gold,
+    armReach: cinch,
+    flash,
+  });
 
   drawTether(g, fam);
 }
@@ -219,6 +271,26 @@ export class Familiar {
     this.dead = false;
     // Optional art for this doll, loaded with the fighter pack.
     this.sprites = owner.familiarSprites || (owner.char && owner.char.familiarSprites) || null;
+    // A spirit companion uses the same owner, hurtbox and draw hooks as a doll,
+    // but its state machine is the pack's `familiars.kind: "spirit"` block.
+    this.kind = def.kind || 'doll';
+    this.state = 'heel';
+    this.stateFrame = 0;
+    this.timer = 0;
+    this.pips = Math.max(1, Math.round(def.pips || 3));
+    this.maxPips = this.pips;
+    this.heelOffset = def.heelOffset === undefined ? 34 : def.heelOffset;
+    this.heelHeight = def.heelHeight === undefined ? 56 : def.heelHeight;
+    this.postedBy = null;
+    this.anchorX = this.x;
+    this.anchorY = this.y;
+    this.sentKind = null;
+    this.hitDone = false;
+    this.pathDone = false;
+    this.action = null;
+    this.attackCd = 0;
+    this.targetX = this.x;
+    this.targetY = this.y;
     // A command may hold a picture for a moment (the launcher pose, a throw).
     this.pose = null;
     this.poseTimer = 0;
@@ -233,6 +305,8 @@ export class Familiar {
 
   // A small body, so a stray poke can catch a doll that sits in front of her.
   hurtbox() {
+    // A heeled or dispersed spirit has no hurtbox. A doll always has one.
+    if (this.kind === 'spirit' && (this.state === 'heel' || this.state === 'dispersed')) return null;
     const w = this.def.hurtW;
     const h = this.def.hurtH;
     return { x: this.x - w / 2, y: this.y - h / 2, w, h };
@@ -253,6 +327,7 @@ export class Familiar {
   // does not freeze the fight twice in one breath.
   takeHit(game, dmg, attacker) {
     if (this.dead) return false;
+    if (this.kind === 'spirit') return this.takeSpiritHit(game, dmg, attacker);
     this.hp -= Math.max(1, Math.round(dmg));
     this.flash = 1;
     if (attacker) attacker.gainMeter(this.def.hitMeter);
@@ -324,8 +399,366 @@ export class Familiar {
     game.camera.shake(blocked ? 1 : 1.6, 4);
   }
 
+  // ---------------------------------------------------------------- spirit
+
+  takeSpiritHit(game, dmg, attacker) {
+    if (this.state === 'heel' || this.state === 'dispersed' || this.pips <= 0) return false;
+    this.pips--;
+    this.flash = 1;
+    if (attacker) attacker.gainMeter(this.def.hitMeter || 4);
+    if (game.vfx) {
+      game.vfx.burst(this.x, this.y, 6, this.def.color || '#d8fbff');
+      game.vfx.ring(this.x, this.y, this.def.trim || '#ffd6e7', 20);
+      game.vfx.text(this.x, this.y + 26, 'SPIRIT ' + this.pips, 12, this.def.trim || '#ffd6e7');
+    }
+    if (this.pips <= 0) this.disperse(game);
+    else sfx.dollHit();
+    return true;
+  }
+
+  disperse(game) {
+    this.state = 'dispersed';
+    this.stateFrame = 0;
+    this.timer = Math.max(1, Math.round(this.def.dispersedFrames || 180));
+    this.action = null;
+    this.postedBy = null;
+    this.sentKind = null;
+    if (game.vfx) {
+      game.vfx.burst(this.x, this.y, 18, this.def.color || '#d8fbff');
+      game.vfx.ring(this.x, this.y, this.def.trim || '#ffd6e7', 48);
+      game.vfx.text(this.x, this.y + 30, 'SPIRIT DISPERSED', 16, this.def.trim || '#ffd6e7');
+    }
+    profileEvent(game, this.owner, 'phantomDisperse', { fam: this });
+    sfx.dollBreak();
+  }
+
+  snapHeel() {
+    this.state = 'heel';
+    this.stateFrame = 0;
+    this.action = null;
+    this.postedBy = null;
+    this.sentKind = null;
+    this.hitDone = false;
+    this.pathDone = false;
+    const h = this.heelTarget();
+    this.x = h.x;
+    this.y = h.y;
+  }
+
+  heelTarget() {
+    const o = this.owner;
+    return {
+      x: o.x - o.facing * this.heelOffset,
+      y: o.y + this.heelHeight + Math.sin(this.age * 0.08) * 4,
+    };
+  }
+
+  moveToward(tx, ty, speed) {
+    const dx = tx - this.x;
+    const dy = ty - this.y;
+    const d = Math.hypot(dx, dy);
+    if (d > 0.01) {
+      const step = Math.min(speed, d);
+      this.x += (dx / d) * step;
+      this.y += (dy / d) * step;
+    }
+    return d;
+  }
+
+  spiritHit(game, hit, box) {
+    const foe = game.opponentOf(this.owner);
+    if (!foe || foe.state === 'ko' || foe.invulnTimer > 0) return false;
+    const hb = foe.hurtbox();
+    if (!hb) return false;
+    if (!(box.x < hb.x + hb.w && box.x + box.w > hb.x && box.y < hb.y + hb.h && box.y + box.h > hb.y)) return false;
+    const blocked = wantsBlock(foe, hit, this.owner, game);
+    if (!foe.takeHit(hit, this.owner, blocked)) return false;
+    this.owner.hitstop = Math.max(this.owner.hitstop, hitStopFrames(hit));
+    this.owner.connected = true;
+    const cx = this.x;
+    const cy = this.y;
+    if (blocked) {
+      if (game.vfx) {
+        game.vfx.blockSpark(cx, cy, this.owner.facing, 0.8);
+        profileEvent(game, this.owner, 'block', { x: cx, y: cy, dir: this.owner.facing });
+      }
+      foe.gainMeter(3);
+      this.owner.gainMeter(2);
+    } else {
+      game.registerHit(this.owner, foe, foe.lastDamageDealt || hit.dmg);
+      if (game.vfx) {
+        game.vfx.hitSpark(cx, cy, this.owner.facing, hit.dmg >= 40 ? 1.2 : 0.8);
+        game.vfx.damageText(cx, cy + 14, foe.lastDamageDealt || hit.dmg, '#d8fbff');
+        game.vfx.ring(cx, cy, this.def.trim || '#ffd6e7', 26);
+      }
+      profileEvent(game, this.owner, 'hit', { x: cx, y: cy, dir: this.owner.facing });
+      this.owner.gainMeter(5);
+    }
+    game.camera.shake(blocked ? 1 : 2, 5);
+    return true;
+  }
+
+  hitDef(kind) {
+    const h = (this.def.hits && this.def.hits[kind]) || {};
+    const base = {
+      sweep: { dmg: 40, hitstun: 22, blockstun: 14, hitstop: 6, guard: 'mid', push: 2, stop: 'medium' },
+      return: { dmg: 40, hitstun: 24, blockstun: 14, hitstop: 6, guard: 'mid', push: 1.4, launch: { x: 0.4, y: 8.2 }, stop: 'medium' },
+      catch: { dmg: 30, hitstun: 24, blockstun: 12, hitstop: 5, guard: 'mid', push: 0.2, launch: { x: 0.2, y: 6.2 }, stop: 'medium' },
+      post: { dmg: 45, hitstun: 24, blockstun: 14, hitstop: 7, guard: 'mid', push: 1.4, stop: 'medium' },
+    }[kind] || {};
+    return { ...base, ...h };
+  }
+
+  startSweep(game) {
+    const d = this.def;
+    this.state = 'sent';
+    this.sentKind = 'sweep';
+    this.stateFrame = 0;
+    this.hitDone = false;
+    this.pathDone = false;
+    this.postedBy = null;
+    this.action = null;
+    const dir = this.owner.facing;
+    const reach = Math.min(d.tether || 220, d.sweepDistance || 200);
+    this.targetX = clamp(this.owner.x + dir * reach, 60, game.stage.width - 60);
+    this.targetY = this.owner.y + (d.sweepHeight === undefined ? 56 : d.sweepHeight);
+    this.facing = dir;
+    if (game.vfx) {
+      game.vfx.ring(this.x, this.y, d.trim || '#ffd6e7', 24);
+      game.vfx.burst(this.x, this.y, 8, d.color || '#d8fbff');
+    }
+    sfx.dollSend();
+  }
+
+  startCatch(game) {
+    const d = this.def;
+    const foe = game.opponentOf(this.owner);
+    this.state = 'sent';
+    this.sentKind = 'catch';
+    this.stateFrame = 0;
+    this.hitDone = false;
+    this.pathDone = false;
+    this.postedBy = null;
+    this.action = null;
+    this.targetX = foe ? foe.x : this.owner.x + this.owner.facing * 80;
+    this.targetY = foe ? Math.max(20, foe.y + 42) : 60;
+    this.facing = this.owner.facing;
+    if (game.vfx) game.vfx.ring(this.x, this.y, d.trim || '#ffd6e7', 26);
+    sfx.dollSend();
+  }
+
+  startPost(game, auto = true) {
+    const d = this.def;
+    this.autoStrike = auto !== false;
+    const dir = this.owner.facing;
+    const reach = Math.min(d.tether || 220, d.postDistance === undefined ? 70 : d.postDistance);
+    this.state = 'posted';
+    this.postedBy = 'post';
+    this.stateFrame = 0;
+    this.action = null;
+    this.attackCd = 0;
+    this.x = clamp(this.owner.x + dir * reach, 60, game.stage.width - 60);
+    this.y = this.owner.y + (d.postHeight === undefined ? 58 : d.postHeight);
+    this.anchorX = this.x;
+    this.anchorY = this.y;
+    this.facing = dir;
+    if (game.vfx) {
+      game.vfx.ring(this.x, this.y, d.trim || '#ffd6e7', 30);
+      game.vfx.text(this.x, this.y + 28, 'SPIRIT POST', 14, d.trim || '#ffd6e7');
+    }
+    sfx.dollSend();
+  }
+
+  startPostStrike(game) {
+    if (this.action || this.attackCd > 0) return false;
+    this.action = { kind: 'post', frame: 0, hitDone: false };
+    this.attackCd = Math.max(1, Math.round(this.def.postCooldown || 90));
+    if (game.vfx) game.vfx.ring(this.x, this.y, this.def.trim || '#ffd6e7', 24);
+    sfx.dollStrike();
+    return true;
+  }
+
+  startReturnSlash(game) {
+    this.state = 'returning';
+    this.stateFrame = 0;
+    this.action = { kind: 'return', frame: 0, hitDone: false };
+    this.postedBy = null;
+    if (game.vfx) game.vfx.ring(this.x, this.y, this.def.trim || '#ffd6e7', 28);
+    sfx.dollSend();
+  }
+
+  startRecall(game) {
+    this.state = 'returning';
+    this.stateFrame = 0;
+    this.action = null;
+    this.postedBy = null;
+    if (game.vfx) game.vfx.ring(this.x, this.y, this.def.color || '#d8fbff', 20);
+  }
+
+  spiritCommand(cmd, game, spec = null) {
+    if (this.state === 'dispersed') return false;
+    if (cmd === 'sweep') {
+      if (this.state === 'heel') {
+        const foe = game.opponentOf(this.owner);
+        // A launched foe is met in the air: this is Spirit Catch.
+        if (foe && !foe.grounded && foe.y > 16) this.startCatch(game);
+        else this.startSweep(game);
+        return true;
+      }
+      if (this.state === 'posted' && this.postedBy === 'post') return this.startPostStrike(game);
+      if (this.state === 'sent' || this.state === 'posted') {
+        if (this.hitDone || this.pathDone || this.state === 'posted') {
+          this.startReturnSlash(game);
+          return true;
+        }
+      }
+      return false;
+    }
+    if (cmd === 'post') {
+      if (this.state === 'heel') {
+        this.startPost(game, !spec || spec.auto !== false);
+        return true;
+      }
+      this.startRecall(game);
+      return true;
+    }
+    if (cmd === 'recall') {
+      if (this.state === 'heel') return false;
+      this.startRecall(game);
+      return true;
+    }
+    return false;
+  }
+
+  updateSpirit(game) {
+    const d = this.def;
+    if (this.flash > 0) this.flash = Math.max(0, this.flash - 0.12);
+    if (this.attackCd > 0) this.attackCd--;
+    const owner = this.owner;
+    if (owner.state === 'ko' || owner.state === 'knockdown') {
+      if (this.state !== 'heel') this.snapHeel();
+      return;
+    }
+    this.stateFrame++;
+    if (this.age % 3 === 0) profileEvent(game, owner, 'phantomTick', { fam: this });
+    const foe = game.opponentOf(owner);
+
+    if (this.state === 'heel') {
+      const h = this.heelTarget();
+      this.moveToward(h.x, h.y, d.speed || 7);
+      this.facing = owner.facing;
+      return;
+    }
+
+    if (this.state === 'sent') {
+      if (this.sentKind === 'sweep') {
+        if (!this.pathDone) {
+          const dist = this.moveToward(this.targetX, this.targetY, d.sweepSpeed || 9);
+          if (dist < 2) this.pathDone = true;
+        }
+        const start = d.sweepStart === undefined ? 4 : d.sweepStart;
+        const active = d.sweepActive === undefined ? 10 : d.sweepActive;
+        if (!this.hitDone && this.stateFrame >= start && this.stateFrame <= start + active) {
+          const box = { x: this.x - 24, y: this.y - 24, w: 48, h: 48 };
+          if (this.spiritHit(game, this.hitDef('sweep'), box)) this.hitDone = true;
+        }
+        if (this.pathDone) {
+          this.state = 'posted';
+          this.postedBy = 'sweep';
+          this.stateFrame = 0;
+          this.action = null;
+          this.anchorX = this.x;
+          this.anchorY = this.y;
+        }
+      } else if (this.sentKind === 'catch') {
+        if (foe) {
+          this.targetX = foe.x;
+          this.targetY = Math.max(20, foe.y + 42);
+        }
+        const dist = this.moveToward(this.targetX, this.targetY, d.catchSpeed || 15);
+        if (!this.hitDone && (dist < 26 || this.stateFrame >= 18)) {
+          const box = { x: this.x - 26, y: this.y - 26, w: 52, h: 52 };
+          if (this.spiritHit(game, this.hitDef('catch'), box)) this.hitDone = true;
+        }
+        if (this.hitDone || this.stateFrame >= 26) {
+          if (this.hitDone) {
+            this.state = 'posted';
+            this.postedBy = 'catch';
+            this.stateFrame = 0;
+            this.action = null;
+            this.anchorX = this.x;
+            this.anchorY = this.y;
+          } else {
+            this.startRecall(game);
+          }
+        }
+      }
+      return;
+    }
+
+    if (this.state === 'posted') {
+      this.x = this.anchorX + Math.sin(this.age * 0.05) * 1.5;
+      this.y = this.anchorY + Math.sin(this.age * 0.08) * 2;
+      if (this.postedBy === 'post') {
+        if (this.action) {
+          this.action.frame++;
+          const start = d.postStartup === undefined ? 12 : d.postStartup;
+          const active = d.postActive === undefined ? 4 : d.postActive;
+          const recovery = d.postRecovery === undefined ? 18 : d.postRecovery;
+          if (!this.action.hitDone && this.action.frame >= start && this.action.frame < start + active) {
+            const box = { x: this.x - 20, y: 0, w: 40, h: Math.max(60, this.y + 40) };
+            if (this.spiritHit(game, this.hitDef('post'), box)) this.action.hitDone = true;
+          }
+          if (this.action.frame >= start + active + recovery) this.action = null;
+        } else if (this.autoStrike !== false && this.attackCd <= 0 && foe && foe.state !== 'ko') {
+          const range = d.autoRange === undefined ? 60 : d.autoRange;
+          if (Math.abs(foe.x - this.x) <= range) this.startPostStrike(game);
+        }
+      }
+      return;
+    }
+
+    if (this.state === 'returning') {
+      if (this.action && this.action.kind === 'return') {
+        this.action.frame++;
+        const start = d.returnStartup === undefined ? 4 : d.returnStartup;
+        const active = d.returnActive === undefined ? 8 : d.returnActive;
+        if (!this.action.hitDone && this.action.frame >= start && this.action.frame < start + active) {
+          const box = { x: this.x - 28, y: this.y - 30, w: 56, h: 60 };
+          if (this.spiritHit(game, this.hitDef('return'), box)) this.action.hitDone = true;
+        }
+      }
+      const h = this.heelTarget();
+      const dist = this.moveToward(h.x, h.y, d.returnSpeed || 12);
+      this.facing = owner.facing;
+      if (dist < 8) {
+        this.state = 'heel';
+        this.stateFrame = 0;
+        this.action = null;
+        this.postedBy = null;
+      }
+      return;
+    }
+
+    if (this.state === 'dispersed') {
+      this.timer--;
+      if (this.timer <= 0) {
+        this.pips = this.maxPips;
+        this.snapHeel();
+        if (game.vfx) {
+          game.vfx.ring(this.x, this.y, d.trim || '#ffd6e7', 36);
+          game.vfx.text(this.x, this.y + 26, 'SPIRIT BACK', 14, d.trim || '#ffd6e7');
+        }
+      }
+    }
+  }
+
   update(game) {
     this.age++;
+    if (this.kind === 'spirit') {
+      this.updateSpirit(game);
+      return;
+    }
     // A KO ends the show: the dolls go limp instead of hitting a beaten foe.
     if (this.owner.state === 'ko') return;
     const fromX = this.x;
@@ -407,7 +840,7 @@ export function spawnFamiliar(owner, game) {
   owner.familiars.push(fam);
   game.vfx.ring(fam.x, fam.y, def.trim, 28);
   game.vfx.burst(fam.x, fam.y, 10, def.color);
-  game.vfx.text(fam.x, fam.y + 34, 'DOLL OUT', 14, def.trim);
+  game.vfx.text(fam.x, fam.y + 34, def.callText || 'DOLL OUT', 14, def.trim);
   sfx.dollCall();
   return fam;
 }
@@ -465,6 +898,11 @@ export function doDollAction(owner, spec, game) {
   const def = familiarDef(owner);
   if (!def) return false;
   const alive = (owner.familiars || []).filter((d) => !d.dead);
+  if (def.kind === 'spirit') {
+    const d = alive.find((x) => x.kind === 'spirit');
+    if (!d) return false;
+    return d.spiritCommand(spec.act, game, spec);
+  }
   switch (spec.act) {
     case 'summon': {
       if (spawnFamiliar(owner, game)) return true;
@@ -577,6 +1015,10 @@ export function updateFamiliars(game, frozen = false) {
 export function drawFamiliars(game, g) {
   for (const f of [game.p1, game.p2]) {
     if (!f || !f.familiars) continue;
-    for (const d of [...f.familiars]) if (!d.dead) drawMinion(g, d);
+    for (const d of [...f.familiars]) {
+      if (d.dead) continue;
+      if (d.kind === 'spirit' && game.cinematic) continue;
+      drawMinion(g, d);
+    }
   }
 }

@@ -96,17 +96,25 @@ for (const st of statuses || []) {
 // ------------------------------------------------------------------ moves
 
 const moves = buildMoveset(pack.moves || {});
+const OPTIONAL = ['236S2', '236S3L', '236S3M', '236S3H', 'j236S', 'j623S', 'j214S', 'j412S'];
 const slots = [...MOVE_ORDER, ...Object.keys(pack.moves || {}).filter((m) => !MOVE_ORDER.includes(m))];
 
-// Every slot and every state the fighter can enter needs art, and every file
-// must be a GIF whose pivot lies inside it. A missing pivot puts the feet in
-// the wrong place, so it is a hard failure too.
+// Every built slot and every state the fighter can enter needs art, and every
+// file must be a GIF whose pivot lies inside it. A missing pivot puts the feet
+// in the wrong place, so it is a hard failure too.
 if (spr && spr.sources) {
   const need = [
     'idle', 'walk', 'walkback', 'crouch', 'block', 'crouchblock', 'dash', 'dashback',
-    'jump', 'fall', 'hit', 'launch', 'knockdown', 'ko', 'intro', 'win', ...slots,
+    'jump', 'fall', 'hit', 'launch', 'knockdown', 'ko', 'intro', 'win',
   ];
   const missingAnim = need.filter((n) => !spr.sources[n]);
+  // A built move may reuse another slot's art through `anim`.
+  for (const [mid, m] of Object.entries(moves)) {
+    if (m.disabled) continue;
+    if (spr.sources[mid]) continue;
+    if (m.anim && spr.sources[m.anim]) continue;
+    missingAnim.push(mid);
+  }
   if (missingAnim.length) fail(`sprite.sources is missing: ${missingAnim.join(', ')}`);
   const gifSize = (file) => {
     const b = fs.readFileSync(path.join(root, 'characters', id, file));
@@ -141,7 +149,9 @@ if (spr && spr.sources) {
 for (const slot of slots) {
   const m = moves[slot];
   if (!m) {
-    fail(`slot ${slot} was not built`);
+    // Optional slots may be omitted; a slot with data must still build.
+    const hasData = !!(pack.moves && pack.moves[slot]);
+    if (!(OPTIONAL.includes(slot) && !hasData)) fail(`slot ${slot} was not built`);
     continue;
   }
   if (!(m.startup >= 1 && m.active >= 1 && m.recovery >= 0)) fail(`${slot}: bad startup/active/recovery`);

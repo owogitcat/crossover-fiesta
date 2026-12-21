@@ -1,35 +1,50 @@
 // Match flow: title -> intro dialogue -> fight -> KO -> result.
 
-import { VIEW, GROUND_LINE, STAGE_W, HEALTH_MAX, MAX_METER, WALL, TUNE, PIXEL_SCALE } from './config.js';
+import { VIEW, GROUND_LINE, STAGE_W, HEALTH_MAX, MAX_METER, MAX_DRIVE, WALL, TUNE, PIXEL_SCALE } from './config.js';
 import { makeCanvas, clamp, lerp, px } from './util.js';
 import { createInputs, installKeyboard, bindPointer, mergedInput, clearEdges } from './input.js';
 import { installTouch, touch } from './touch.js';
 import { Camera } from './camera.js';
 import { VFX } from './vfx.js';
+import { installFire } from './fire-vfx.js';
+import { Lighting, makeLightsOff } from './lighting.js';
 import { HUD } from './ui.js';
-import { C, SCREEN, panel, label, rgba, charBust, slantBar, slantText } from './theme.js';
+import { C, SCREEN, panel, label, rgba, charBust, slantBar, slantText, cornerMarks, hFadeLine, diamond, vignette, sparkle } from './theme.js';
 import {
   MainMenu,
   SelectScreen,
   StageSelect,
   VsScreen,
   OptionsScreen,
+  ColorScreen,
   PauseMenu,
   MoveListScene,
   TrainingMenu,
+  AboutScreen,
+  ChangelogScreen,
 } from './menus.js';
-import { installAudio, preloadPack, setMuted, sfx, playMusic, duckMusic } from './audio.js';
+import { installAudio, preloadPack, setMuted, setMusic, setHitSoundMode, sfx, playMusic, duckMusic } from './audio.js';
 import { AIInput, DummyInput, DUMMY_MODES } from './ai.js';
 import { Tutorial } from './tutorial.js';
 import { createStage } from './stage.js';
-import { bootRoster } from './character.js';
+import { bootRoster, paletteCountOf } from './character.js';
 import { Fighter } from './fighter.js';
 import { resolveCombat, Projectile } from './combat.js';
 import { seedFamiliars, updateFamiliars, drawFamiliars } from './familiar.js';
+import { updateEntities, drawEntities, clearEntities } from './entities.js';
+import { updateMirageSystem, drawMiragesWorld, clearMirages } from './mirage.js';
+import { updateDecoys, drawDecoysWorld, clearDecoys } from './decoy.js';
+import { snapshotRoundAmmo, roundStartAmmo } from './ammo.js';
+import { clearMirror, clearStatuses } from './status.js';
+import { clearStatesRound, resetStatesPractice } from './charstate.js';
+import { updateProfileVfx } from './vfx-profile.js';
 import { Intro } from './intro.js';
 import { Cinematic } from './cinematic.js';
 import { drawText, wrapText, setTextStyle } from './font.js';
+import { lineParts, registerColor, winLineFor } from './dialogue.js';
 import { DebugView } from './debug.js';
+import { LiveSupers } from './live-super.js';
+import { Decals } from './decals.js';
 
 const NULL_INPUT = {
   frame: 0,
@@ -65,19 +80,37 @@ export class Game {
 
     this.camera = new Camera();
     this.vfx = new VFX();
+    // Procedural fire layer: pooled feather licks, wings, scorch and burn. It
+    // draws nothing for a pack without `vfxProfile.fire`.
+    this.vfx.game = this;
+    installFire(this.vfx);
     this.hud = new HUD();
     this.dbg = new DebugView(this);
 
     this.stageIndex = 0;
     this.stage = createStage('forest');
-    this.stages = ['forest', 'sky', 'bamboo', 'shrine', 'lake', 'library', 'training'];
+    this.stages = ['forest', 'sky', 'bamboo', 'shrine', 'lake', 'library', 'hub', 'training'];
+    // If the light buffers cannot be created, the game keeps the old renderer.
+    try {
+      this.lighting = new Lighting(this);
+    } catch (err) {
+      this.lighting = makeLightsOff();
+    }
     this.char = null;
     this.roster = [];
     this.p1 = null;
     this.p2 = null;
     this.projectiles = [];
     this.traps = [];
-    this.combo = { hits: 0, damage: 0, side: 'p1', timer: 0, chain: 0 };
+    clearDecoys(this);
+    this.liveSupers = new LiveSupers();
+    this.decals = new Decals();
+    this.timeUpPending = false;
+    this.timeUpWait = 0;
+    this.doubleKO = false;
+    this.entities = [];
+    this.finalBlow = null;
+    this.combo = { hits: 0, damage: 0, side: 'p1', timer: 0, chain: 0, flowerHits: 0 };
     this.banner = null;
     this.mode = 'boot';
     this.frame = 0;
@@ -107,6 +140,8 @@ export class Game {
       stage: 'forest',
       dummy: 0,
       p1Color: 0,
+      // Both players start on the base palette. Each side can pick any palette
+      // with Q / E on the select screen or in Options.
       p2Color: 0,
       p1Char: 'reimu',
       p2Char: 'marisa',
@@ -120,6 +155,22 @@ export class Game {
       inputHistory: false,
       shake: true,
       sound: true,
+      music: true,
+      // Hit sounds: '' follows the character pack, 'both' layers the regular
+      // hit sample with the pack cue, 'pack' keeps only the pack cue and
+      // 'regular' keeps only the shared hit sample.
+      hitSounds: '',
+      // Versus CPU skill (1 normal, 2 hard, 3 expert) and round clock seconds.
+      cpuLevel: 1,
+      roundTime: 99,
+      // Combo counter card on the HUD.
+      combo: true,
+      // Lighting quality: off, low, high or ultra. Reduce flashing dims and
+      // rate limits every full-screen flash.
+      lighting: 'high',
+      reduceFlash: false,
+      // A pack with a magazine keeps its rounds between rounds only when on.
+      ammoPersist: false,
     };
     this.history = [];
     this.showTrials = true;
@@ -170,6 +221,8 @@ export class Game {
   }
 
   resetMatch() {
+    // Round-to-round magazine carry, when the match setting asks for it.
+    const ammoCarry = snapshotRoundAmmo(this);
     const c1 = this.charById(this.settings.p1Char);
     const c2 = this.charById(this.settings.p2Char) || c1;
     this.p1 = new Fighter({
@@ -189,15 +242,26 @@ export class Game {
       facing: -1,
     });
     seedFamiliars(this.p2);
+    roundStartAmmo(this.p1, ammoCarry);
+    roundStartAmmo(this.p2, ammoCarry);
     // Each side plays its own fight sounds when its pack names them.
     preloadPack(c1);
     preloadPack(c2);
     this.applyColors();
     this.projectiles = [];
     this.traps = [];
-    this.combo = { hits: 0, damage: 0, side: 'p1', timer: 0, chain: 0 };
+    clearDecoys(this);
+    this.liveSupers = new LiveSupers();
+    this.decals = new Decals();
+    this.timeUpPending = false;
+    this.timeUpWait = 0;
+    this.doubleKO = false;
+    // Plants are cleared at the end of every round.
+    clearEntities(this);
+    this.finalBlow = null;
+    this.combo = { hits: 0, damage: 0, side: 'p1', timer: 0, chain: 0, flowerHits: 0 };
     this.frozen = false;
-    this.timer = 99;
+    this.timer = Math.max(1, Number(this.settings.roundTime) || 99);
     this.koFrame = 0;
     this.winner = null;
     this.banner = null;
@@ -207,12 +271,22 @@ export class Game {
     this.stats = { maxCombo: 0, damage: 0, hits: 0 };
     if (this.arcade) this.arcade.scored = false;
     this.vfx.clear();
+    // Round start: wall-run burn lines and scorch from the last round go out.
+    if (this.vfx.fireSys) this.vfx.fireSys.resetRound();
     this.hud.t1 = this.p1.maxHealth;
     this.hud.t2 = this.p2.maxHealth;
     this.hud.clearSubtitle();
     this.camera.reset(STAGE_W / 2);
     this.p1.meter = 0;
     this.p2.meter = 0;
+    for (const f of [this.p1, this.p2]) {
+      f.drive = MAX_DRIVE;
+      f.burnout = 0;
+      f.driveRegenWait = 0;
+      f.driveFlash = 0;
+      f.driveGainFlash = 0;
+      f.driveMsgCd = 0;
+    }
     // Practice health bookkeeping. wait counts down to the refill.
     this.practiceHp = { p1: this.p1.maxHealth, p2: this.p2.maxHealth };
     this.practiceWait = { p1: 0, p2: 0 };
@@ -221,7 +295,7 @@ export class Game {
       this,
       this.p2,
       this.p1,
-      this.matchMode === 'arcade' ? this.arcadeLevel : 1
+      this.matchMode === 'arcade' ? this.arcadeLevel : this.settings.cpuLevel || 1
     );
   }
 
@@ -353,6 +427,28 @@ export class Game {
     this.ui.clear();
   }
 
+  // The custom palette editor opens from the P1 / P2 COLOR rows in Options.
+  showColorEditor(side = 'p1', from = 'menu') {
+    this.optionsFrom = from;
+    this.screen = new ColorScreen(this, side, from);
+    this.mode = 'options';
+    this.ui.clear();
+  }
+
+  showAbout() {
+    this.screen = new AboutScreen(this);
+    this.mode = 'about';
+    this.pause = null;
+    this.ui.clear();
+  }
+
+  showChangelog() {
+    this.screen = new ChangelogScreen(this);
+    this.mode = 'changelog';
+    this.pause = null;
+    this.ui.clear();
+  }
+
   showMoveList() {
     this.pause = null;
     this.screen = new MoveListScene(this);
@@ -422,9 +518,7 @@ export class Game {
   applyColors() {
     const set = (f, want) => {
       if (!f) return;
-      const list = (f.char && f.char.palettes) || [];
-      const sheets = (f.char && f.char.sprites && f.char.sprites.sheets) || [];
-      const n = Math.max(1, list.length || sheets.length || 1);
+      const n = paletteCountOf(f.char);
       f.palette = (((want | 0) % n) + n) % n;
     };
     set(this.p1, this.settings.p1Color);
@@ -445,6 +539,14 @@ export class Game {
     this.flags.frames = !!s.frames;
     this.flags.moveList = !!s.moveList;
     setMuted(s.sound === false);
+    setMusic(s.music !== false);
+    setHitSoundMode(s.hitSounds || '');
+    if (this.lighting) {
+      this.lighting.setQuality(s.lighting || 'high');
+      this.lighting.reduceFlash = !!s.reduceFlash;
+    }
+    this.vfx.reduceFlash = !!s.reduceFlash;
+    this.vfx.setQuality(s.lighting || 'high');
     this.camera.shakeDisabled = s.shake === false;
     if (s.shake === false) {
       this.camera.shakeAmp = 0;
@@ -488,6 +590,10 @@ export class Game {
       this.camera.reset((this.p1.x + this.p2.x) / 2);
       this.p1.meter = TUNE.trainingMeter;
       this.p2.meter = TUNE.trainingMeter;
+      this.p1.drive = MAX_DRIVE;
+      this.p2.drive = MAX_DRIVE;
+      this.p1.burnout = 0;
+      this.p2.burnout = 0;
       this.hud.t1 = this.p1.health;
       this.hud.t2 = this.p2.health;
       const teacher = mode === 'tutorial' && this.tutChar ? this.charById(this.tutChar) : null;
@@ -510,18 +616,19 @@ export class Game {
     this.camera.snapshot();
   }
 
-  // Music follows the screen: a theme for the title, the menus and the result
-  // card, and one track for each stage. A pause and a round intro lower it.
+  // Music follows the screen: a theme for the title, the menus and the fighter
+  // select, and one track for each stage. The stage select, the versus screen,
+  // the fight and the result card all play the stage theme. A pause and a
+  // round intro lower it.
   syncMusic() {
     const m = this.mode;
     if (m === 'boot') return;
     if (m === 'title') playMusic('title');
-    else if (m === 'menu' || m === 'options' || m === 'moveList') playMusic('menu');
+    else if (m === 'menu' || m === 'options' || m === 'about' || m === 'changelog')
+      playMusic('menu');
     else if (m === 'select') playMusic('select');
-    else if (m === 'stage' || m === 'vs') playMusic('stageSelect');
-    else if (m === 'result') playMusic('result');
     else if (this.stage && this.stage.name) playMusic(this.stage.name);
-    duckMusic(m === 'pause' || m === 'intro');
+    duckMusic(m === 'pause' || m === 'intro' || m === 'moveList');
   }
 
   // ------------------------------------------------------------------ loop
@@ -544,7 +651,11 @@ export class Game {
     if (this.mode === 'title') {
       // A tap starts too, so a phone needs no key to leave the title.
       const tapped = !!(this.ui.pointer && this.ui.pointer.clicked);
-      if (tapped) this.ui.pointer.clicked = false;
+      if (this.ui.pointer) {
+        this.ui.pointer.clicked = false;
+        this.ui.pointer.moved = false;
+        this.ui.pointer.wheel = 0;
+      }
       if (this.ui.pressed('start') || this.ui.pressed('L') || tapped) this.showMenu();
       return;
     }
@@ -555,14 +666,28 @@ export class Game {
       this.mode === 'stage' ||
       this.mode === 'vs' ||
       this.mode === 'options' ||
-      this.mode === 'moveList'
+      this.mode === 'moveList' ||
+      this.mode === 'about' ||
+      this.mode === 'changelog'
     ) {
       if (this.screen) this.screen.update(this, this.ui);
+      // One pointer event is consumed once. A resting cursor must not pull
+      // the menu back to its old row on the next keyboard press.
+      if (this.ui.pointer) {
+        this.ui.pointer.moved = false;
+        this.ui.pointer.clicked = false;
+        this.ui.pointer.wheel = 0;
+      }
       return;
     }
 
     if (this.mode === 'pause') {
       if (this.pause) this.pause.update(this, this.ui);
+      if (this.ui.pointer) {
+        this.ui.pointer.moved = false;
+        this.ui.pointer.clicked = false;
+        this.ui.pointer.wheel = 0;
+      }
       return;
     }
 
@@ -611,9 +736,12 @@ export class Game {
   hotkeys() {
     if (this.input.pressed('debug')) this.dbg.toggle();
     if (this.input.pressed('gallery')) this.dbg.toggleGallery();
+    if (this.input.pressed('spiritLab')) this.dbg.toggleLab(this);
+    if (this.dbg.lab && this.dbg.lab.open && this.input.pressed('step')) this.dbg.lab.stepOnce();
     if (this.dbg.visible && this.input.pressed('replay')) this.dbg.replay(this);
     if (this.dbg.visible) this.dbg.update(this);
     if (this.input.pressed('perf')) this.dbg.perfVisible = !this.dbg.perfVisible;
+    if (this.input.pressed('lightView')) this.dbg.lightView = !this.dbg.lightView;
     if (this.input.pressed('hitbox')) this.flags.hitbox = !this.flags.hitbox;
     if (this.input.pressed('frames')) this.flags.frames = !this.flags.frames;
     if (this.input.pressed('moves')) this.flags.moveList = !this.flags.moveList;
@@ -667,7 +795,30 @@ export class Game {
       this.showMenu();
       return;
     }
+    // The live-super lab in STEP mode holds the fight until Z asks for a frame.
+    if (this.dbg && this.dbg.lab && this.dbg.lab.holds()) return;
     if (this.focus) this.updateFocus();
+    // A live super's opening flash freezes both fighters, the clock and the
+    // timer for its beat. Only the live-super system ticks.
+    if (this.liveSupers.anyFlash()) {
+      this.frozen = true;
+      this.p1.hitstop = 0;
+      this.p2.hitstop = 0;
+      this.liveSupers.update(this, false);
+      this.decals.update();
+      this.vfx.update();
+      this.hud.update(this);
+      this.updateBanner();
+      return;
+    }
+    // The round clock waits up to 120 frames for an orb in the air to resolve.
+    if (this.timeUpPending) {
+      this.timeUpWait++;
+      if (!this.liveSupers.pendingRound() || this.timeUpWait >= 240) {
+        this.finishTimeUp();
+        return;
+      }
+    }
     // Hit-stop is read before the fighters tick, so the round clock holds still
     // for exactly the frozen frames.
     const frozen = this.p1.hitstop > 0 || this.p2.hitstop > 0;
@@ -675,11 +826,11 @@ export class Game {
     // Practice modes have no clock: TRAINING and HOW TO PLAY never time out.
     const timed =
       this.matchMode === 'versus' || this.matchMode === 'twop' || this.matchMode === 'arcade';
-    if (timed && !frozen) {
+    if (timed && !frozen && !this.timeUpPending) {
       this.timer -= 1 / 60;
       if (this.timer <= 0) {
         this.timeUp();
-        return;
+        if (this.mode !== 'fight' || this.timeUpPending) return;
       }
     }
 
@@ -687,6 +838,10 @@ export class Game {
     if (this.settings.infiniteMeter && this.practice) {
       this.p1.meter = MAX_METER;
       this.p2.meter = MAX_METER;
+      this.p1.drive = MAX_DRIVE;
+      this.p2.drive = MAX_DRIVE;
+      this.p1.burnout = 0;
+      this.p2.burnout = 0;
     }
 
     this.p1.autoBlock = false;
@@ -714,12 +869,19 @@ export class Game {
     // Dolls move and strike before the hit check, so their hit-stop lands on
     // the same frame as a normal attack.
     updateFamiliars(this, frozen);
+    updateMirageSystem(this, frozen);
+    updateDecoys(this, frozen);
+    updateProfileVfx(this, frozen);
+    updateEntities(this, frozen);
     resolveCombat(this, frozen);
+    this.liveSupers.update(this, frozen);
+    if (!frozen) this.decals.update();
     this.practiceUpkeep();
     // Hit-stop freezes the world with the fighters: sparks, shake and camera
     // all hold still for the same frames.
     if (!frozen) {
       this.vfx.update();
+      if (this.vfx.fireUpdate) this.vfx.fireUpdate(this);
       this.camera.update(this);
     }
     this.hud.update(this);
@@ -753,6 +915,10 @@ export class Game {
       if (this.practiceWait[side] <= 0) {
         f.health = f.maxHealth;
         this.practiceHp[side] = f.maxHealth;
+        // A refilled fighter gets the round-start state back: statuses end
+        // and a once-per-round character state can be tried again.
+        if (f.statusBook && clearStatuses) clearStatuses(f);
+        if (f.stateDefs && f.stateDefs.length) resetStatesPractice(f);
       }
     }
   }
@@ -779,6 +945,8 @@ export class Game {
     const p1 = this.p1;
     if (p1.state === 'walk') t.walk = true;
     if (!p1.grounded && p1.vy > 0) t.jump = true;
+    if (p1.gliding) t.glide = true;
+    if (p1.state === 'dash') t.dash = true;
     if (this.combo.hits >= 3) t.combo3 = true;
     if (p1.chainUsed) t.chain = true;
     if (p1.chaseUsed) t.chase = true;
@@ -800,7 +968,12 @@ export class Game {
     if (this.ui.pressed('start') || this.ui.pressed('escape')) this.koFrame = 151;
     this.p1.update(this.p2, NULL_INPUT, this);
     this.p2.update(this.p1, NULL_INPUT, this);
+    // A live-super orb already in the air still lands during the KO beat; it
+    // can take the winner down with it for a double KO.
+    this.liveSupers.update(this, false);
+    this.decals.update();
     this.vfx.update();
+    if (this.vfx.fireUpdate) this.vfx.fireUpdate(this);
     this.hud.update(this);
     this.camera.update(this);
     this.updateBanner();
@@ -857,11 +1030,36 @@ export class Game {
 
   separate() {
     if (!this.p1.grounded || !this.p2.grounded) return;
+    // A pass-through step ignores the body push, so she can cross the foe.
+    // `passThrough` is true, or a frame window { from, to }.
+    const thru = (f) => {
+      const pt = f.state === 'attack' && f.move && f.move.passThrough;
+      if (!pt) return false;
+      if (pt === true) return true;
+      return f.moveFrame >= (pt.from || 0) && f.moveFrame <= (pt.to === undefined ? 99999 : pt.to);
+    };
+    if (thru(this.p1) || thru(this.p2)) return;
     const d = this.p2.x - this.p1.x;
     const min = 42;
     if (Math.abs(d) < min) {
       const dir = d >= 0 ? 1 : -1;
-      const push = ((min - Math.abs(d)) / 2) * dir;
+      const need = min - Math.abs(d);
+      // A fighter clinging to the wall is pinned: the other one moves instead,
+      // so the foe can never be trapped inside her pushbox at the corner.
+      const c1 = this.p1.state === 'cling';
+      const c2 = this.p2.state === 'cling';
+      if (c1 && c2) return;
+      if (c1) {
+        this.p2.x += dir * need;
+        this.p2.clampX();
+        return;
+      }
+      if (c2) {
+        this.p1.x -= dir * need;
+        this.p1.clampX();
+        return;
+      }
+      const push = (need / 2) * dir;
       this.p1.x -= push;
       this.p2.x += push;
       this.p1.clampX();
@@ -876,11 +1074,12 @@ export class Game {
         this.combo.hits = 0;
         this.combo.damage = 0;
         this.combo.chain = 0;
+        this.combo.flowerHits = 0;
       }
     }
   }
 
-  registerHit(attacker, defender, dmg) {
+  registerHit(attacker, defender, dmg, flower = false) {
     // A combo continues only while the victim was still in stun. The timer is
     // for the card on screen; it no longer decides scaling.
     const chained = !!(defender && defender.comboChained);
@@ -889,12 +1088,16 @@ export class Game {
       this.combo.hits = 0;
       this.combo.damage = 0;
       this.combo.chain = 0;
+      this.combo.flowerHits = 0;
     }
     this.combo.chain = (this.combo.chain || 0) + 1;
     this.combo.hits++;
+    // Flower hits are counted for the pack's flower combo cap. After three
+    // flower hits in one combo, each extra one scales the flower damage more.
+    if (flower) this.combo.flowerHits = (this.combo.flowerHits || 0) + 1;
     this.combo.damage += Math.round(dmg);
     this.combo.lastMove = attacker.move ? attacker.move.name : this.combo.lastMove;
-    this.combo.timer = TUNE.comboDisplay || 52;
+    this.combo.timer = (attacker.char && attacker.char.comboWindow) || TUNE.comboDisplay || 52;
     attacker.comboHits = this.combo.hits;
     this.stats.maxCombo = Math.max(this.stats.maxCombo, this.combo.hits);
     this.stats.damage += Math.round(dmg);
@@ -903,10 +1106,34 @@ export class Game {
 
   scaledDamage(attacker, hit) {
     const hits = this.combo.side === attacker.side ? this.combo.chain || 0 : 0;
-    const scale = clamp(1 - hits * TUNE.damageScaleStep, TUNE.damageScaleMin, 1);
+    // Every parkour action used in this combo adds to the scaling step, so a
+    // parkour route is not strictly better than staying on the ground.
+    let pkStep = 0;
+    if (attacker.parkourUsed && attacker.parkourUsed.length && hits > 0) {
+      const step = attacker.char.parkour && attacker.char.parkour.comboScaleStep !== undefined ? attacker.char.parkour.comboScaleStep : 0.04;
+      pkStep = attacker.parkourUsed.length * step;
+    }
+    let scale = clamp(1 - hits * TUNE.damageScaleStep - pkStep, TUNE.damageScaleMin, 1);
+    // A move may floor its scaling (the live super never drops below 70%).
+    if (hit.scaleFloor !== undefined) scale = Math.max(scale, hit.scaleFloor);
     let dmg = hit.dmg * scale;
+    // Active character state damage bonus (data: mods.damageMul). Identity for
+    // every fighter without states.
+    if (attacker.stateDamageMul) dmg *= attacker.stateDamageMul();
+    // Tiered resource damage bonus. Data: tier.dmgMul. Moves that opt out
+    // (the charge-scaled spirit bomb) keep their exact numbers.
+    if (!hit.noTierMul && attacker.tierDmgMul) dmg *= attacker.tierDmgMul();
     // A special cast without enough THIRST still comes out, but it hits soft.
     if (attacker.move && attacker.move.bloodCost && attacker.bloodSpent === false) dmg *= 0.7;
+    // Flower combo cap: the first three flower hits in a combo are unscaled by
+    // the cap; every extra one costs a further 12 percent (pack-tunable).
+    if (hit.flower && this.combo.side === attacker.side) {
+      const fd = (attacker.char && attacker.char.entities) || {};
+      const cap = fd.flowerComboCap === undefined ? 3 : fd.flowerComboCap;
+      const pen = fd.flowerComboPenalty === undefined ? 0.12 : fd.flowerComboPenalty;
+      const prior = this.combo.flowerHits || 0;
+      if (prior >= cap) dmg *= Math.pow(1 - pen, prior - cap + 1);
+    }
     return Math.max(1, Math.round(dmg));
   }
 
@@ -936,6 +1163,7 @@ export class Game {
         d.spawnY = (def.spawnY || 60) + k * (def.spreadY || 0);
         d.vy = (def.vy || 0) + k * (def.spreadV || 0);
       }
+      if (Array.isArray(def.colors) && def.colors.length) d.color = def.colors[i % def.colors.length];
       this.projectiles.push(new Projectile(owner, d));
     }
     this.vfx.ring(owner.x + owner.facing * 30, owner.y + 66, glow, count > 1 ? 30 : 20);
@@ -957,6 +1185,8 @@ export class Game {
       zoom: level >= 2 ? 2.15 : 1.85,
     };
     f.hitstop = Math.max(f.hitstop || 0, dur);
+    const opp = this.opponentOf ? this.opponentOf(f) : null;
+    if (opp) opp.hitstop = Math.max(opp.hitstop || 0, dur);
     this.vfx.impactFrame(level >= 2 ? '#ffffff' : color, level >= 2 ? 0.3 : 0.16);
     this.camera.shake(level >= 2 ? 9 : 6, level >= 2 ? 18 : 12);
     this.vfx.ring(f.x, 50, color, 70);
@@ -994,6 +1224,11 @@ export class Game {
   }
 
   startCinematic(attacker, defender, level = 3, shotId = null) {
+    // The level 3 finisher is always the last blow for the win-line choice.
+    this.finalBlow = { kind: 'super', moveId: attacker && attacker.char && attacker.char.moves && attacker.char.moves.SP3 ? 'SP3' : null };
+    // Decoys and the spirit half never act inside a cinematic.
+    clearMirages(this);
+    clearDecoys(this);
     this.cinematic = new Cinematic(this, attacker, defender, level, shotId);
     this.hud.clearSubtitle();
   }
@@ -1018,9 +1253,34 @@ export class Game {
   }
 
   onKO(loser, winner) {
-    if (this.mode === 'ko' || this.mode === 'result') return;
+    if (this.mode === 'result') return;
+    // A second KO in the same beat (a live-super orb landing after its owner
+    // fell) makes it a double KO instead of being ignored.
+    if (this.mode === 'ko') {
+      if (this.winner === loser) {
+        this.doubleKO = true;
+        this.winner = null;
+        this.koFrame = 0;
+        this.resultReason = 'DOUBLE KO';
+        this.setBanner('DOUBLE K.O.', '', 100, '#e5452e', 5);
+        this.camera.shake(10, 24);
+        this.vfx.impactFrame('#ffffff', 0.9);
+        this.hud.clearSubtitle();
+        for (const f of [this.p1, this.p2]) {
+          if (!f) continue;
+          clearMirror(f);
+          clearStatuses(f);
+          clearStatesRound(f);
+        }
+        sfx.voice('draw', this.p1);
+        sfx.voice('draw', this.p2);
+      }
+      return;
+    }
     this.mode = 'ko';
     this.koFrame = 0;
+    this.doubleKO = false;
+    this.timeUpPending = false;
     this.winner = winner;
     this.resultReason = 'KO';
     if (this.matchMode === 'arcade' && winner === this.p1) this.addArcadeScore();
@@ -1029,6 +1289,12 @@ export class Game {
     this.vfx.speedLines(winner ? winner.facing : 1, 16, 72);
     this.setBanner('K.O.', '', 100, '#e5452e', 5);
     this.hud.clearSubtitle();
+    // Statuses end at KO and character states end with the round.
+    for (const f of [this.p1, this.p2]) {
+      if (!f) continue;
+      clearStatuses(f);
+      clearStatesRound(f);
+    }
     // The winner and the loser each get their last recorded word.
     if (winner) sfx.voice('win', winner);
     if (loser) sfx.voice('lose', loser);
@@ -1038,6 +1304,31 @@ export class Game {
 
   timeUp() {
     this.timer = 0;
+    // A live super already in the air gets up to 120 frames to resolve before
+    // the time-up result is final. Practice modes never time out.
+    if (this.liveSupers.pendingRound() && !this.practice && !this.timeUpPending) {
+      this.timeUpPending = true;
+      this.timeUpWait = 0;
+      this.setBanner('TIME UP', '', 100, '#e5452e', 4);
+      if (this.hud) this.hud.clearSubtitle();
+      return;
+    }
+    this.finishTimeUp();
+  }
+
+  finishTimeUp() {
+    if (this.mode === 'result' || this.mode === 'ko') return;
+    this.timeUpPending = false;
+    this.timer = 0;
+    // A round end clears the input-mirror status, statuses and states at once.
+    for (const f of [this.p1, this.p2]) {
+      if (!f) continue;
+      clearMirror(f);
+      clearStatuses(f);
+      clearStatesRound(f);
+    }
+    // Any orb still pending when the wait runs out is dropped.
+    this.liveSupers.clear();
     const p1 = this.p1.health;
     const p2 = this.p2.health;
     this.winner = p1 === p2 ? null : p1 > p2 ? this.p1 : this.p2;
@@ -1080,52 +1371,124 @@ export class Game {
     wg.globalCompositeOperation = 'source-over';
     wg.fillStyle = this.stage.name === 'training' ? '#fbfcfd' : '#0a171d';
     wg.fillRect(0, 0, VIEW.w, VIEW.h);
-    this.stage.draw(wg, this.camera, this.frame);
+    this.stage.draw(wg, this.camera, this.frame, this);
 
     if (this.p1 && this.p2) {
-      wg.save();
-      // Whole device pixels: the camera never lands between two pixels.
-      wg.translate(
-        Math.round((VIEW.w / 2 - this.camera.viewX + this.camera.shakeX) * S) / S,
-        Math.round(this.camera.shakeY * S) / S
-      );
-
-      // A level 3 super replaces the stage with its own backdrop.
-      if (this.cinematic) this.cinematic.drawBackdrop(wg);
-
-      // Soft contact shadows: they shrink and fade as a fighter rises.
-      for (const f of [this.p1, this.p2]) {
-        const fx = f.drawX === undefined ? f.x : f.drawX;
-        const k = clamp(1 - f.y / 260, 0.22, 1);
-        const rx = Math.round(22 * (0.5 + 0.5 * k));
-        const ry = Math.max(2, Math.round(5 * k));
-        wg.globalAlpha = 0.34 * k;
-        for (let dy = -ry; dy <= ry; dy++) {
-          const t = dy / (ry + 0.5);
-          const hw = Math.round(Math.sqrt(Math.max(0, 1 - t * t)) * rx);
-          px(wg, fx - hw, GROUND_LINE + dy - 1, hw * 2, 1, '#04080b');
+      let lit = !!(this.lighting && this.lighting.on);
+      if (lit) {
+        try {
+          this.lighting.beginFrame(this);
+        } catch (err) {
+          this.lighting.failed = true;
+          this.lighting.on = false;
+          lit = false;
         }
+      } else if (this.lighting) this.lighting.ms = 0;
+      // Whole device pixels: the camera never lands between two pixels.
+      const camTX = Math.round((VIEW.w / 2 - this.camera.viewX + this.camera.shakeX) * S) / S;
+      const camTY = Math.round(this.camera.shakeY * S) / S;
+
+      if (!lit) {
+        // Lighting off (or failed): the original draw order, unchanged.
+        wg.save();
+        wg.translate(camTX, camTY);
+
+        // A level 3 super replaces the stage with its own backdrop.
+        if (this.cinematic) {
+          this.cinematic.drawBackdrop(wg);
+          this.cinematic.drawBehind(wg);
+        }
+
+        // Soft contact shadows: they shrink and fade as a fighter rises.
+        for (const f of [this.p1, this.p2]) {
+          const fx = f.drawX === undefined ? f.x : f.drawX;
+          const k = clamp(1 - f.y / 260, 0.22, 1);
+          const rx = Math.round(22 * (0.5 + 0.5 * k));
+          const ry = Math.max(2, Math.round(5 * k));
+          wg.globalAlpha = 0.34 * k;
+          for (let dy = -ry; dy <= ry; dy++) {
+            const t = dy / (ry + 0.5);
+            const hw = Math.round(Math.sqrt(Math.max(0, 1 - t * t)) * rx);
+            px(wg, fx - hw, GROUND_LINE + dy - 1, hw * 2, 1, '#04080b');
+          }
+        }
+        wg.globalAlpha = 1;
+
+        if (this.flags.hitbox) this.hud.hitboxes(wg, this);
+
+        this.vfx.drawBack(wg);
+        this.decals.draw(wg);
+        this.liveSupers.drawFloor(wg);
+
+        for (const trap of this.traps) trap.draw(wg);
+
+        // Dolls and decoys float behind the fighters. Planted entities sit on
+        // the stage in front of the backdrop and behind the fighters.
+        drawFamiliars(this, wg);
+        drawMiragesWorld(wg, this);
+        drawDecoysWorld(wg, this);
+        drawEntities(this, wg);
+
+        const order = [this.p1, this.p2].sort((a, b) => a.y - b.y);
+        for (const f of order) f.render(wg);
+
+        for (const p of this.projectiles) p.draw(wg);
+        if (this.cinematic) this.cinematic.drawWorld(wg);
+        this.liveSupers.draw(wg);
+        this.vfx.draw(wg);
+        if (this.vfx.fireDraw) this.vfx.fireDraw(wg, this);
+        if (this.dbg.visible) this.dbg.drawBoxes(wg, this);
+
+        wg.restore();
+      } else {
+        // Lit path. Stage, shadows and background effects sit under the light
+        // buffer; fighters, shots and the effects layer sit on top of it, so
+        // nothing that matters for readability is ever darkened.
+        wg.save();
+        wg.translate(camTX, camTY);
+        if (this.cinematic) {
+          this.cinematic.drawBackdrop(wg);
+          this.cinematic.drawBehind(wg);
+        }
+        this.vfx.drawBack(wg);
+        this.decals.draw(wg);
+        this.liveSupers.drawFloor(wg);
+        for (const trap of this.traps) trap.draw(wg);
+        drawFamiliars(this, wg);
+        drawMiragesWorld(wg, this);
+        drawDecoysWorld(wg, this);
+        drawEntities(this, wg);
+        wg.restore();
+
+        try {
+          this.lighting.drawShadows(wg, this);
+          this.lighting.apply(wg);
+          this.lighting.drawVolumetrics(wg, this);
+        } catch (err) {
+          // A broken light pass turns itself off; the next frame uses the old path.
+          this.lighting.failed = true;
+          this.lighting.on = false;
+        }
+
+        wg.save();
+        wg.translate(camTX, camTY);
+        if (this.flags.hitbox) this.hud.hitboxes(wg, this);
+        const order = [this.p1, this.p2].sort((a, b) => a.y - b.y);
+        for (const f of order) f.render(wg);
+        for (const p of this.projectiles) p.draw(wg);
+        if (this.cinematic) this.cinematic.drawWorld(wg);
+        this.liveSupers.draw(wg);
+        this.vfx.draw(wg);
+        if (this.vfx.fireDraw) this.vfx.fireDraw(wg, this);
+        if (this.dbg.visible) this.dbg.drawBoxes(wg, this);
+        wg.restore();
+        this.lighting.ms =
+          this.lighting.tBuf +
+          this.lighting.tApply +
+          this.lighting.tChar +
+          this.lighting.tVol +
+          this.lighting.tShadow;
       }
-      wg.globalAlpha = 1;
-
-      if (this.flags.hitbox) this.hud.hitboxes(wg, this);
-
-      this.vfx.drawBack(wg);
-
-      for (const trap of this.traps) trap.draw(wg);
-
-      // Dolls float behind the fighters, strings and all.
-      drawFamiliars(this, wg);
-
-      const order = [this.p1, this.p2].sort((a, b) => a.y - b.y);
-      for (const f of order) f.render(wg);
-
-      for (const p of this.projectiles) p.draw(wg);
-      if (this.cinematic) this.cinematic.drawWorld(wg);
-      this.vfx.draw(wg);
-      if (this.dbg.visible) this.dbg.drawBoxes(wg, this);
-
-      wg.restore();
 
       if (this.mode === 'intro' && this.intro) this.intro.draw(wg, this);
     }
@@ -1154,18 +1517,46 @@ export class Game {
     const top = this.cinematic ? 0 : 100;
     // Snap the crop to whole device pixels, so the picture never resamples
     // onto half pixels while the camera moves.
-    g.drawImage(
-      this.world.canvas,
-      Math.round(sx * S),
-      Math.round(sy * S),
-      Math.round(sw * S),
-      Math.round(sh * S),
-      0,
-      top,
-      SCREEN.w,
-      SCREEN.h
-    );
+    if (this.dbg.lightView && this.lighting && this.lighting.on) {
+      // Debug view: the light buffer alone, cropped like the world.
+      const bw = this.lighting.bw;
+      const bh = this.lighting.bh;
+      g.save();
+      g.imageSmoothingEnabled = true;
+      g.drawImage(
+        this.lighting.lb,
+        Math.round((sx / VIEW.w) * bw),
+        Math.round((sy / VIEW.h) * bh),
+        Math.max(1, Math.round((sw / VIEW.w) * bw)),
+        Math.max(1, Math.round((sh / VIEW.h) * bh)),
+        0,
+        top,
+        SCREEN.w,
+        SCREEN.h
+      );
+      g.restore();
+      if (this.flags.hitbox || this.dbg.visible) {
+        drawText(g, `LIGHT BUFFER  ${this.lighting.label}  ${this.lighting.drawn} LIGHTS`, 20, top + 10, {
+          scale: 2,
+          color: '#eef2f5',
+          shadow: '#000000',
+        });
+      }
+    } else {
+      g.drawImage(
+        this.world.canvas,
+        Math.round(sx * S),
+        Math.round(sy * S),
+        Math.round(sw * S),
+        Math.round(sh * S),
+        0,
+        top,
+        SCREEN.w,
+        SCREEN.h
+      );
+    }
 
+    this.liveSupers.drawScreen(g);
     this.vfx.drawFlash(g);
 
     // Cinematic overlays draw on the full screen, not the zoomed world crop,
@@ -1192,7 +1583,9 @@ export class Game {
       this.mode === 'stage' ||
       this.mode === 'vs' ||
       this.mode === 'options' ||
-      this.mode === 'moveList'
+      this.mode === 'moveList' ||
+      this.mode === 'about' ||
+      this.mode === 'changelog'
     ) {
       setTextStyle('smooth');
       if (this.screen) this.screen.draw(g, this);
@@ -1239,6 +1632,7 @@ export class Game {
     scrim.addColorStop(1, 'rgba(3,6,9,0.95)');
     g.fillStyle = scrim;
     g.fillRect(0, 0, W, H);
+    vignette(g, 0.4);
 
     // A slow pulse of light behind the logo.
     const beat = 0.17 + 0.05 * Math.sin(t * 0.03);
@@ -1285,23 +1679,64 @@ export class Game {
       const h = 238;
       const y = 92;
       const x = chars.length === 1 ? W / 2 - w / 2 : i === 0 ? 52 : W - 52 - w;
+      const cardCol = side > 0 ? C.accent2 : C.hot;
+      // Card with a soft shadow, gradient fill and light sheen.
       g.save();
+      g.shadowColor = 'rgba(0,0,0,0.65)';
+      g.shadowBlur = 16;
+      g.shadowOffsetY = 6;
       slantBar(g, x, y, w, h, side * 20);
-      g.fillStyle = 'rgba(6,10,14,0.82)';
+      const cg = g.createLinearGradient(0, y, 0, y + h);
+      cg.addColorStop(0, 'rgba(16,24,32,0.92)');
+      cg.addColorStop(0.5, 'rgba(6,10,14,0.88)');
+      cg.addColorStop(1, 'rgba(4,7,10,0.94)');
+      g.fillStyle = cg;
       g.fill();
-      g.strokeStyle = rgba(C.accent2, 0.35);
-      g.lineWidth = 1;
-      g.stroke();
       g.restore();
-      g.fillStyle = rgba(C.accent2, 0.85);
-      slantBar(g, x + 2, y, 4, h, side * 20);
-      g.fill();
       // Clip the portrait, so art that spills out of the crop stays in the card.
       g.save();
       slantBar(g, x, y, w, h, side * 20);
       g.clip();
-      charBust(g, ch, x + w / 2, y + 80, 130);
+      const sg = g.createLinearGradient(x, 0, x + w, 0);
+      sg.addColorStop(0, rgba(cardCol, 0.24));
+      sg.addColorStop(0.7, 'rgba(0,0,0,0)');
+      g.fillStyle = sg;
+      g.fillRect(x, y, w, h);
+      g.globalAlpha = 0.05;
+      g.fillStyle = C.text;
+      for (let k = -h; k < w; k += 18) {
+        g.beginPath();
+        g.moveTo(x + k, y + h);
+        g.lineTo(x + k + 7, y + h);
+        g.lineTo(x + k + 7 + h, y);
+        g.lineTo(x + k + h, y);
+        g.closePath();
+        g.fill();
+      }
+      g.globalAlpha = 1;
+      // Floor shadow behind the bust.
+      const fg = g.createRadialGradient(x + w / 2, y + 150, 4, x + w / 2, y + 150, 70);
+      fg.addColorStop(0, 'rgba(0,0,0,0.5)');
+      fg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = fg;
+      g.fillRect(x, y + 80, w, 140);
+      charBust(g, ch, x + w / 2, y + 80, 130, 0);
+      // Bottom fade for the name plate.
+      const bf = g.createLinearGradient(0, y + 140, 0, y + h);
+      bf.addColorStop(0, 'rgba(0,0,0,0)');
+      bf.addColorStop(1, 'rgba(0,0,0,0.6)');
+      g.fillStyle = bf;
+      g.fillRect(x, y + 140, w, h - 140);
       g.restore();
+      g.save();
+      slantBar(g, x, y, w, h, side * 20);
+      g.strokeStyle = rgba(cardCol, 0.6);
+      g.lineWidth = 1.5;
+      g.stroke();
+      g.restore();
+      g.fillStyle = rgba(cardCol, 0.9);
+      slantBar(g, x + 2, y, 4, h, side * 20);
+      g.fill();
       slantText(g, ch.name || 'FIGHTER', x + w / 2, y + 152, {
         scale: 3,
         align: 'center',
@@ -1333,17 +1768,20 @@ export class Game {
       color: C.accent2,
       shadow: 'rgba(10,30,36,0.9)',
     });
-    g.fillStyle = rgba(C.accent2, 0.7);
-    g.fillRect(W / 2 - 170, 226, 136, 2);
-    g.fillRect(W / 2 + 34, 226, 136, 2);
-    g.fillStyle = C.accent;
-    g.beginPath();
-    g.moveTo(W / 2, 220);
-    g.lineTo(W / 2 + 7, 227);
-    g.lineTo(W / 2, 234);
-    g.lineTo(W / 2 - 7, 227);
-    g.closePath();
-    g.fill();
+    hFadeLine(g, W / 2 - 190, 226, 150, C.accent2, 0.8);
+    hFadeLine(g, W / 2 + 40, 226, 150, C.accent2, 0.8);
+    g.save();
+    g.shadowColor = C.accent;
+    g.shadowBlur = 12;
+    diamond(g, W / 2, 227, 7, C.accent, 1);
+    g.restore();
+    // Small glints around the logo.
+    for (let i = 0; i < 6; i++) {
+      const sx = W / 2 + (i - 2.5) * 116 + Math.sin(t * 0.02 + i * 2) * 14;
+      const sy = 100 + Math.cos(t * 0.025 + i * 1.5) * 16;
+      const sa = 0.22 + 0.5 * Math.abs(Math.sin(t * 0.035 + i * 1.3));
+      sparkle(g, sx, sy, 3 + (i % 2), i % 2 ? C.accent : C.accent2, sa);
+    }
 
     // Prompt bar: solid gold, dark type, soft breathing.
     const beat2 = 0.6 + 0.4 * Math.sin(t * 0.08);
@@ -1359,6 +1797,24 @@ export class Game {
     g.fillStyle = bar;
     g.fill();
     g.restore();
+    // Glass gloss and a moving shine on the prompt bar.
+    g.save();
+    slantBar(g, W / 2 - 158, 292, 316, 50, 16);
+    g.clip();
+    const gloss2 = g.createLinearGradient(0, 292, 0, 342);
+    gloss2.addColorStop(0, 'rgba(255,255,255,0.55)');
+    gloss2.addColorStop(0.45, 'rgba(255,255,255,0)');
+    gloss2.addColorStop(1, 'rgba(120,60,0,0.25)');
+    g.fillStyle = gloss2;
+    g.fillRect(W / 2 - 158, 292, 316, 50);
+    const swx = W / 2 - 220 + ((t * 3) % 440);
+    const sh3 = g.createLinearGradient(swx, 0, swx + 60, 0);
+    sh3.addColorStop(0, 'rgba(255,255,255,0)');
+    sh3.addColorStop(0.5, 'rgba(255,255,255,0.55)');
+    sh3.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = sh3;
+    g.fillRect(W / 2 - 158, 292, 316, 50);
+    g.restore();
     if (Math.sin(t * 0.08) > -0.55) {
       drawText(g, 'PRESS ENTER', W / 2, 302, {
         scale: 3,
@@ -1367,12 +1823,20 @@ export class Game {
       });
     }
 
+    // Footer strip grounds the control hints.
+    const foot = g.createLinearGradient(0, 382, 0, H);
+    foot.addColorStop(0, 'rgba(3,6,9,0)');
+    foot.addColorStop(1, 'rgba(3,6,9,0.85)');
+    g.fillStyle = foot;
+    g.fillRect(0, 382, W, H - 382);
+    hFadeLine(g, 0, 382, W, C.accent2, 0.25);
+    cornerMarks(g, 12, 12, W - 24, H - 24, rgba(C.accent2, 0.5), 22, 2, 0.7);
     drawText(g, 'WASD MOVE / J K L ATTACK / U SPECIAL / I SUPER / O DRIVE', W / 2, 398, {
       scale: 1.5,
       align: 'center',
       color: C.dim,
     });
-    drawText(g, 'UP JUMPS  ·  BACK + SPECIAL SPINS  ·  BLOCK WITH BACK', W / 2, 424, {
+    drawText(g, 'DOWN + DRIVE IMPACT  ·  DRIVE ON HIT RUSHES  ·  BLOCK WITH BACK', W / 2, 424, {
       scale: 1.5,
       align: 'center',
       color: C.dim2,
@@ -1386,8 +1850,13 @@ export class Game {
 
   drawResult(g) {
     const W = SCREEN.w;
-    g.fillStyle = rgba(C.bg, 0.7);
+    const rbg = g.createLinearGradient(0, 0, 0, SCREEN.h);
+    rbg.addColorStop(0, 'rgba(3,5,8,0.86)');
+    rbg.addColorStop(0.5, 'rgba(3,5,8,0.62)');
+    rbg.addColorStop(1, 'rgba(3,5,8,0.9)');
+    g.fillStyle = rbg;
     g.fillRect(0, 0, W, SCREEN.h);
+    vignette(g, 0.5);
     const arcade = this.matchMode === 'arcade';
     const run = this.arcade || { score: 0, over: false, clear: false, timer: 0, gain: 0 };
     const cleared = arcade && run.clear;
@@ -1397,15 +1866,29 @@ export class Game {
       ? 'ALL CLEAR'
       : gameOver
         ? 'GAME OVER'
-        : this.resultReason === 'TIME'
-          ? 'TIME UP'
-          : 'K.O.';
+        : this.resultReason === 'DOUBLE KO'
+          ? 'DOUBLE K.O.'
+          : this.resultReason === 'TIME'
+            ? 'TIME UP'
+            : 'K.O.';
+    // A soft glow and ornament lines frame the result title.
+    const tg = g.createRadialGradient(W / 2, 92, 10, W / 2, 92, 340);
+    tg.addColorStop(0, rgba(cleared ? C.accent : C.accent2, 0.22));
+    tg.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = tg;
+    g.fillRect(0, 0, W, 220);
+    const tcol = cleared ? C.accent : C.accent2;
+    hFadeLine(g, W / 2 - 300, 54, 160, tcol, 0.6);
+    hFadeLine(g, W / 2 + 140, 54, 160, tcol, 0.6);
+    diamond(g, W / 2 - 310, 54, 4, tcol, 0.85);
+    diamond(g, W / 2 + 310, 54, 4, tcol, 0.85);
     drawText(g, title, W / 2, 62, {
       color: cleared ? C.accent : C.text,
       align: 'center',
       scale: over ? 6 : 7,
       shadow: '#000000',
     });
+    cornerMarks(g, 12, 12, W - 24, SCREEN.h - 24, rgba(tcol, 0.45), 20, 2, 0.7);
     let winnerText = 'DRAW';
     if (this.winner === this.p1) winnerText = 'P1 WINS';
     else if (this.winner === this.p2) winnerText = 'P2 WINS';
@@ -1438,18 +1921,39 @@ export class Game {
         });
       }
     } else {
-      const lines = this.winner && this.winner.char.intro && this.winner.char.intro.win;
-      if (lines && lines.length) {
-        const quote = wrapText(lines[0], 54)[0];
+      // A winner speaks her win line. A draw or a time-up has no winner, so
+      // the pack's `intro.draw` line is used instead (P1 first, then P2).
+      const it1 = this.p1.char.intro || {};
+      const it2 = this.p2.char.intro || {};
+      // A winner's line is picked by how the last hit happened (super, flower
+      // or body). A pack without `intro.winBy` keeps its plain win lines.
+      let picked = null;
+      if (this.winner) {
+        const kind = this.finalBlow && this.finalBlow.kind;
+        const w = winLineFor(this.winner.char, kind);
+        if (w) picked = w;
+      } else {
+        const d = it1.draw || it2.draw;
+        if (d) {
+          const line = Array.isArray(d) ? d[0] : d;
+          const p = lineParts(line);
+          picked = { text: p.text, register: p.register };
+        }
+      }
+      if (picked && picked.text) {
+        const quote = wrapText(picked.text, 54)[0];
+        const tagged = picked.register && this.winner && this.winner.char.intro && this.winner.char.intro.winBy;
         drawText(g, quote, W / 2, 198, {
-          color: C.dim,
+          color: tagged ? registerColor(picked.register) : C.dim,
           align: 'center',
           scale: 2,
         });
       }
     }
 
-    panel(g, 270, 226, 420, 128, { fill: 'rgba(10,14,18,0.9)', border: C.edge, r: 8 });
+    panel(g, 270, 226, 420, 128, { fill: 'rgba(10,14,18,0.92)', border: rgba(C.accent, 0.5), r: 8, glow: 12, glowColor: C.accent });
+    hFadeLine(g, 292, 228, 376, C.accent, 0.7);
+    cornerMarks(g, 276, 232, 408, 116, rgba(C.accent, 0.4), 10, 1.5, 0.8);
     const rows = [
       ['MAX COMBO', String(this.stats.maxCombo)],
       ['TOTAL HITS', String(this.stats.hits)],
@@ -1459,6 +1963,10 @@ export class Game {
       const y = 240 + i * 30;
       label(g, k, 300, y, { scale: 2, color: C.dim });
       label(g, v, 660, y, { scale: 2, align: 'right', color: C.text });
+      if (i < rows.length - 1) {
+        g.fillStyle = 'rgba(255,255,255,0.06)';
+        g.fillRect(292, y + 22, 376, 1);
+      }
     });
 
     // A loss still has a countdown, so the card offers a continue.
@@ -1478,6 +1986,8 @@ export class Game {
         if (over) hint = 'PRESS ENTER FOR THE MENU';
         else if (this.winner === this.p1) hint = 'PRESS ENTER FOR THE NEXT RIVAL';
         else hint = 'PRESS ENTER TO CONTINUE';
+      } else if (this.matchMode === 'tutorial') {
+        hint = 'PRESS ENTER FOR THE MENU';
       }
       drawText(g, hint, W / 2, 402, {
         color: C.text,

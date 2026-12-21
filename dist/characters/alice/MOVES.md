@@ -46,7 +46,7 @@ first-hit frame advantage, using the engine's `hitstunBonus` (7).
 | FWD+S | STRING LIFT | 5/4/28 | 82 | +1 | -16 | special, super, jump | Invulnerable anti-air; a doll rises too |
 | DOWN+S | PUPPET SWAP | 10/1/18 | 0 | - | - | special, super | Trade places with a doll: the cross-up |
 | BACK+S | NEEDLE VOLLEY | 14/1/22 | 0 | - | - | special, super | Each doll fires a 26-damage needle |
-| SUPER+L | THOUSAND DOLLS (L1) | 8/1/30 | 5x22 + dolls | - | - | none | Five thrown dolls plus a doll volley |
+| SUPER+L | THOUSAND DOLLS (L1) | 8/1/30 | 5x22 + dolls | - | - | none | Five thrown dolls in a quick burst, then a doll volley |
 | SUPER+M | TANDEM PLAY (L2) | 6/3/30 | 30x4 + doll | launch | -22 | none | A doll pincers from behind while Alice hits |
 | SUPER+H | GIGADOLL (L3) | 14/4/26 | 70 + cinematic | - | - | none | Cinematic summon of the gigadoll |
 | DRIVE (in stun) | THREAD BURST | 8/4/26 | 36 | +1 | -16 | none | Combo escape |

@@ -1,0 +1,2007 @@
+{
+  "id": "yuuka",
+  "name": "YUUKA",
+  "tag": "MISTRESS OF THE FLOWER GARDEN",
+  "series": "TOUHOU PROJECT",
+  "style": "ZONER / FLOWER GARDEN",
+  "cinematicVariant": "yuuka-sp3",
+  "signature": "SHE SITS BACK, POURS TEA, AND LETS THE GARDEN DO THE KILLING.",
+  "easeOfUse": { "level": 1, "label": "EXPERT" },
+  "disclaimer": "Her sprites come from the Touhou Hisoutensoku mod SOKU2.",
+  "lore": "Yuuka Kazami keeps the flower garden at the edge of Gensokyo. She is radiantly polite to every guest and quietly delighted when the flowers misbehave. She was invited to FIESTA as a guest of honour. She accepted, and brought her own tea set.",
+  "mechanics": [
+    {
+      "name": "THE GARDEN",
+      "text": "SOW (DOWN-FORWARD + SPECIAL) plants the chosen seed. Seeds grow to sprouts and then blooms. Four plants fit, two of each type."
+    },
+    {
+      "name": "CHOOSE",
+      "text": "BACK + SPECIAL cycles the seed type: Sunflower, Rose, Morning Glory, Spider Lily. It cancels any recovery."
+    },
+    {
+      "name": "TEA BELL",
+      "text": "Neutral SPECIAL rings the bell. Every flower answers: blooms attack, sprouts attack at half damage, seeds sleep. 90-frame cooldown."
+    },
+    {
+      "name": "BOUQUET",
+      "text": "Three blossoms orbit her. Every air normal spends one; it regrows in 40 frames. With none left, an air normal is a weak petal puff."
+    },
+    {
+      "name": "PARASOL GLIDE",
+      "text": "Hold UP at or after the apex of a jump, or after her air jump, to open the parasol. 72 frames per air time. DOWN closes it in a fast fall."
+    },
+    {
+      "name": "PICNIC",
+      "text": "DOWN + SPECIAL seats her when the foe is at least 140 px away. Plants grow twice as fast, she gains meter, and the parasol stops shots from above. A clean hit on her is a counter."
+    }
+  ],
+  "healthScale": 0.8,
+  "cinematicScale": 1,
+  "meterGain": 1,
+  "comboWindow": 46,
+  "supers": "moves",
+  "airSpecial": "jS",
+  "stats": {
+    "walk": 1.1,
+    "walkBack": 1.06,
+    "dash": 1.1,
+    "dashFrames": 13,
+    "dashRecover": 2,
+    "jump": 1.05,
+    "airJumps": 1,
+    "airDash": 1.15,
+    "airDashFrames": 10,
+    "guardMax": 0.75,
+    "guardRegen": 0.9,
+    "hurtboxScale": 1
+  },
+  "glide": {
+    "frames": 72,
+    "fallSpeed": 0.9,
+    "drift": 1.9,
+    "afterApex": true,
+    "closeOnRelease": true,
+    "fastFallClose": true,
+    "ceiling": 150,
+    "cancelAirRecovery": true,
+    "parasol": true,
+    "ring": true,
+    "trail": true,
+    "openVfx": true
+  },
+  "driveCosts": {
+    "vanish": 100,
+    "burst": 100
+  },
+  "bouquet": {
+    "slots": 3,
+    "regrow": 40,
+    "emptyMove": "jS_PUFF"
+  },
+  "specialInput": {
+    "downForward": "236S",
+    "neutral": "TEA_BELL",
+    "back": "412S",
+    "down": "214S",
+    "forward": "623S"
+  },
+  "entities": {
+    "slotLimit": 4,
+    "sameTypeLimit": 2,
+    "hitProtect": 6,
+    "wiltFrames": 600,
+    "pulseEvery": 40,
+    "tellFrames": 12,
+    "hitMeter": 4,
+    "destroyMeter": 6,
+    "flowerHitMeter": 8,
+    "flowerBlockMeter": 5,
+    "flowerHitGap": 20,
+    "flowerComboCap": 3,
+    "flowerComboPenalty": 0.12,
+    "tempLife": 240,
+    "overgrowth": {
+      "type": "morningGlory",
+      "life": 300
+    },
+    "order": [
+      "sunflower",
+      "rose",
+      "morningGlory",
+      "spiderLily"
+    ],
+    "types": {
+      "sunflower": {
+        "name": "SUNFLOWER",
+        "grow": {
+          "seed": 50,
+          "sprout": 30
+        },
+        "health": {
+          "sprout": 1,
+          "bloom": 2
+        },
+        "hurt": {
+          "sprout": [
+            18,
+            34
+          ],
+          "bloom": [
+            32,
+            92
+          ]
+        },
+        "attack": {
+          "trigger": "range",
+          "range": 330,
+          "turnFrames": 18,
+          "beam": true,
+          "box": {
+            "w": 340,
+            "h": 28,
+            "y": 44
+          },
+          "dmg": 46,
+          "hitstun": 26,
+          "blockstun": 24,
+          "hitstop": 8,
+          "guard": "mid",
+          "push": 6.5,
+          "stop": "heavy",
+          "active": 16,
+          "cooldown": 54,
+          "tell": 12
+        }
+      },
+      "rose": {
+        "name": "ROSE",
+        "grow": {
+          "seed": 20,
+          "sprout": 30
+        },
+        "health": {
+          "sprout": 1,
+          "bloom": 2
+        },
+        "hurt": {
+          "sprout": [
+            18,
+            18
+          ],
+          "bloom": [
+            30,
+            32
+          ]
+        },
+        "attack": {
+          "trigger": "range",
+          "range": 190,
+          "box": {
+            "w": 150,
+            "h": 66,
+            "y": 0,
+            "dx": 70
+          },
+          "hits": [
+            {
+              "guard": "mid",
+              "dmg": 18,
+              "hitstun": 15,
+              "blockstun": 9,
+              "hitstop": 4,
+              "push": 1.2,
+              "stop": "light"
+            },
+            {
+              "guard": "mid",
+              "dmg": 18,
+              "hitstun": 15,
+              "blockstun": 9,
+              "hitstop": 4,
+              "push": 1.2,
+              "stop": "light"
+            },
+            {
+              "guard": "low",
+              "dmg": 18,
+              "hitstun": 15,
+              "blockstun": 9,
+              "hitstop": 4,
+              "push": 1.2,
+              "stop": "light"
+            }
+          ],
+          "dmg": 18,
+          "hitstun": 15,
+          "blockstun": 9,
+          "hitstop": 4,
+          "guard": "mid",
+          "push": 1.2,
+          "stop": "light",
+          "chip": 0.12,
+          "active": 2,
+          "cooldown": 26,
+          "tell": 12
+        }
+      },
+      "morningGlory": {
+        "name": "MORNING GLORY",
+        "grow": {
+          "seed": 30,
+          "sprout": 30
+        },
+        "health": {
+          "sprout": 1,
+          "bloom": 2
+        },
+        "hurt": {
+          "sprout": [
+            18,
+            26
+          ],
+          "bloom": [
+            30,
+            54
+          ]
+        },
+        "attack": {
+          "trigger": "proximity",
+          "range": 50,
+          "box": {
+            "w": 72,
+            "h": 76,
+            "y": 0,
+            "dx": 0
+          },
+          "dmg": 30,
+          "pull": 46,
+          "hitstun": 22,
+          "blockstun": 12,
+          "hitstop": 6,
+          "guard": "mid",
+          "push": 0,
+          "stop": "medium",
+          "active": 2,
+          "cooldown": 90,
+          "tell": 12
+        }
+      },
+      "spiderLily": {
+        "name": "SPIDER LILY",
+        "grow": {
+          "seed": 30,
+          "sprout": 30
+        },
+        "health": {
+          "sprout": 1,
+          "bloom": 2
+        },
+        "hurt": {
+          "sprout": [
+            18,
+            22
+          ],
+          "bloom": [
+            28,
+            36
+          ]
+        },
+        "attack": {
+          "trigger": "proximity",
+          "range": 60,
+          "commandAnywhere": true,
+          "box": {
+            "w": 84,
+            "h": 72,
+            "y": 0,
+            "dx": 0
+          },
+          "dmg": 85,
+          "hitstun": 26,
+          "blockstun": 16,
+          "hitstop": 9,
+          "guard": "mid",
+          "push": 2.4,
+          "knockdown": true,
+          "launch": {
+            "x": 1.4,
+            "y": 8.6
+          },
+          "stop": "heavy",
+          "consumed": true,
+          "active": 2,
+          "cooldown": 0,
+          "tell": 12
+        }
+      }
+    }
+  },
+  "palettes": [
+    { "name": "CLASSIC" },
+    {
+      "name": "PANSY", "note": "LAVENDER PALETTE",
+      "bands": [
+        { "from": 60, "to": 130, "rot": 320, "sat": 0.5, "val": 1.15 },
+        { "from": 280, "to": 325, "rot": 335, "sat": 0.75, "val": 1.08 },
+        { "from": 326, "to": 20, "rot": 270, "sat": 0.75, "val": 1.05 }
+      ]
+    },
+    {
+      "name": "GRASSY", "note": "LUSH GREEN PALETTE",
+      "bands": [
+        { "from": 326, "to": 25, "rot": 120, "sat": 0.95, "val": 1.02 },
+        { "from": 280, "to": 325, "rot": 183, "sat": 1, "val": 0.98 }
+      ]
+    },
+    {
+      "name": "BUTTERSCOTCH", "note": "PALE YELLOW AND BURNT ORANGE",
+      "bands": [
+        { "from": 60, "to": 130, "rot": 312, "sat": 0.5, "val": 1.18 },
+        { "from": 326, "to": 345, "rot": 45, "sat": 1.1, "val": 1.02 },
+        { "from": 346, "to": 25, "rot": 22, "sat": 0.9, "val": 0.92 },
+        { "from": 280, "to": 325, "rot": 82, "sat": 0.9, "val": 0.95 }
+      ]
+    },
+    { "name": "DWARF MAIDEN", "ref": "SNOW WHITE", "sat": 0.12, "val": 1.2, "minSat": 0.05 },
+    {
+      "name": "GODDESS OF LIFE", "ref": "CETRION / MORTAL KOMBAT",
+      "bands": [
+        { "from": 60, "to": 130, "rot": 265, "sat": 0.9, "val": 0.9 },
+        { "from": 326, "to": 25, "rot": 100, "sat": 0.85, "val": 1 },
+        { "from": 280, "to": 325, "rot": 165, "sat": 0.8, "val": 1.02 }
+      ]
+    },
+    {
+      "name": "HOWDY!", "ref": "FLOWEY / UNDERTALE",
+      "bands": [
+        { "from": 280, "to": 325, "rot": 110, "sat": 1, "val": 1.05 },
+        { "from": 326, "to": 25, "rot": 48, "sat": 1.25, "val": 1.05 }
+      ]
+    },
+    { "name": "ROSE TEA", "note": "ROSE AND LAVENDER", "rot": 345, "sat": 0.9, "val": 0.96, "keep": [60,130] },
+    { "name": "NIGHT GARDEN", "note": "DEEP WINE AND MOSS", "sat": 1.1, "val": 0.62 },
+    {
+      "name": "ICE FAIRY", "ref": "CIRNO / TOUHOU PROJECT",
+      "bands": [
+        { "from": 60, "to": 130, "rot": 112, "sat": 0.85, "val": 1.1 },
+        { "from": 326, "to": 25, "rot": 185, "sat": 0.8, "val": 1.08 },
+        { "from": 280, "to": 325, "rot": 250, "sat": 0.75, "val": 1.1 }
+      ]
+    },
+    {
+      "name": "FROSTBLOOM", "note": "ICE BLUE PALETTE",
+      "bands": [
+        { "from": 60, "to": 130, "rot": 150, "sat": 0.3, "val": 1.2 },
+        { "from": 326, "to": 25, "rot": 180, "sat": 0.35, "val": 1.15 },
+        { "from": 280, "to": 325, "rot": 230, "sat": 0.3, "val": 1.18 }
+      ]
+    },
+    {
+      "name": "SUNFLOWER", "note": "SUN GOLD AND LEAF",
+      "bands": [
+        { "from": 280, "to": 325, "rot": 120, "sat": 0.9, "val": 1 },
+        { "from": 326, "to": 25, "rot": 35, "sat": 1, "val": 1.05 }
+      ]
+    },
+    { "name": "TEA TIME", "note": "RED, AMBER AND JADE", "rot": 50, "sat": 1.05, "val": 0.98 }
+  ],
+  "sprite": {
+    "type": "gif",
+    "scale": 0.28,
+    "flip": true,
+    "portrait": [
+      136,
+      16,
+      240,
+      240
+    ],
+    "portraitStates": {
+      "sweet": {
+        "anim": "idle",
+        "rect": [
+          136,
+          16,
+          240,
+          240
+        ]
+      },
+      "wicked": {
+        "anim": "SP3",
+        "rect": [
+          132,
+          16,
+          240,
+          240
+        ]
+      }
+    },
+    "sources": {
+      "idle": {
+        "src": "yuukastand.gif",
+        "pivot": [
+          256,
+          500
+        ],
+        "fps": 10
+      },
+      "sit": {
+        "src": "yuukasit.gif",
+        "pivot": [
+          256,
+          492
+        ],
+        "fps": 8
+      },
+      "walk": {
+        "src": "yuukawalk.gif",
+        "pivot": [
+          256,
+          500
+        ],
+        "fps": 12
+      },
+      "walkback": {
+        "src": "yuukawalk.gif",
+        "pivot": [
+          256,
+          500
+        ],
+        "fps": 12
+      },
+      "crouch": {
+        "src": "yuukasit.gif",
+        "pivot": [
+          256,
+          492
+        ],
+        "fps": 10
+      },
+      "block": {
+        "src": "yuukaguard.gif",
+        "pivot": [
+          256,
+          500
+        ],
+        "fps": 12
+      },
+      "crouchblock": {
+        "src": "yuukaguard.gif",
+        "pivot": [
+          256,
+          500
+        ],
+        "fps": 12
+      },
+      "dash": {
+        "src": "yukadash.gif",
+        "pivot": [
+          229,
+          507
+        ],
+        "fps": 16,
+        "count": 3
+      },
+      "dashback": {
+        "src": "yukadash.gif",
+        "pivot": [
+          229,
+          507
+        ],
+        "fps": 16,
+        "count": 3
+      },
+      "jump": {
+        "src": "yuukajumpandfall.gif",
+        "pivot": [
+          256,
+          528
+        ],
+        "fps": 10
+      },
+      "fall": {
+        "src": "yuukajumpandfall.gif",
+        "pivot": [
+          256,
+          528
+        ],
+        "fps": 10
+      },
+      "hit": {
+        "src": "yuukapain.gif",
+        "pivot": [
+          256,
+          500
+        ],
+        "fps": 14,
+        "once": true
+      },
+      "launch": {
+        "src": "yuukaknockedback.gif",
+        "pivot": [
+          256,
+          496
+        ],
+        "fps": 18,
+        "once": true
+      },
+      "knockdown": {
+        "src": "yuukaknockedback.gif",
+        "pivot": [
+          256,
+          496
+        ],
+        "fps": 20
+      },
+      "getup": {
+        "src": "yuukastand.gif",
+        "pivot": [
+          256,
+          500
+        ],
+        "fps": 14,
+        "once": true
+      },
+      "ko": {
+        "src": "yuukadead.gif",
+        "pivot": [
+          256,
+          460
+        ],
+        "fps": 20
+      },
+      "intro": {
+        "src": "yuukaintro.gif",
+        "pivot": [
+          256,
+          500
+        ],
+        "fps": 12,
+        "once": true
+      },
+      "win": {
+        "src": "yuukawin.gif",
+        "pivot": [
+          256,
+          500
+        ],
+        "fps": 12,
+        "once": true
+      },
+      "5L": {
+        "src": "yuukalight.gif",
+        "pivot": [
+          256,
+          500
+        ],
+        "fps": 22
+      },
+      "2L": {
+        "src": "yuukalight.gif",
+        "pivot": [
+          256,
+          500
+        ],
+        "fps": 22
+      },
+      "5M": {
+        "src": "yuukamedium.gif",
+        "pivot": [
+          284,
+          500
+        ],
+        "fps": 20
+      },
+      "2M": {
+        "src": "yuukamedium.gif",
+        "pivot": [
+          284,
+          500
+        ],
+        "fps": 20
+      },
+      "5H": {
+        "src": "yuukaheavy.gif",
+        "pivot": [
+          256,
+          500
+        ],
+        "fps": 18
+      },
+      "2H": {
+        "src": "yuukaheavy.gif",
+        "pivot": [
+          256,
+          500
+        ],
+        "fps": 18
+      },
+      "jL": {
+        "src": "yuukalight.gif",
+        "pivot": [
+          256,
+          500
+        ],
+        "fps": 22
+      },
+      "jM": {
+        "src": "yuukamedium.gif",
+        "pivot": [
+          284,
+          500
+        ],
+        "fps": 20
+      },
+      "jH": {
+        "src": "yuukaheavy.gif",
+        "pivot": [
+          256,
+          500
+        ],
+        "fps": 18
+      },
+      "jS": {
+        "src": "yuukamedium.gif",
+        "pivot": [
+          284,
+          500
+        ],
+        "fps": 18
+      },
+      "236S": {
+        "src": "yuukasummon1.gif",
+        "pivot": [
+          268,
+          500
+        ],
+        "fps": 18
+      },
+      "412S": {
+        "src": "yuukasummon3.gif",
+        "pivot": [
+          256,
+          500
+        ],
+        "fps": 20
+      },
+      "214S": {
+        "src": "yuukasit.gif",
+        "pivot": [
+          256,
+          492
+        ],
+        "fps": 16
+      },
+      "623S": {
+        "src": "yuukaspinswing.gif",
+        "pivot": [
+          260,
+          500
+        ],
+        "fps": 20
+      },
+      "SP1": {
+        "src": "yuukasummon2.gif",
+        "pivot": [
+          256,
+          500
+        ],
+        "fps": 18
+      },
+      "SP2": {
+        "src": "yuukasummon1.gif",
+        "pivot": [
+          268,
+          500
+        ],
+        "fps": 18
+      },
+      "SP3": {
+        "src": "yuukaspinny.gif",
+        "pivot": [
+          280,
+          500
+        ],
+        "fps": 16
+      },
+      "TEA_BELL": {
+        "src": "yuukasummon3.gif",
+        "pivot": [
+          256,
+          500
+        ],
+        "fps": 20
+      },
+      "VANISH": {
+        "src": "yukadash.gif",
+        "pivot": [
+          229,
+          507
+        ],
+        "fps": 16,
+        "count": 3
+      },
+      "BURST": {
+        "src": "yuukaspinny.gif",
+        "pivot": [
+          280,
+          500
+        ],
+        "fps": 18
+      }
+    }
+  },
+  "palette": {
+    "body": "#fff5f8",
+    "shade": "#ffd6e7",
+    "edge": "#5a3a48",
+    "joint": "#f7e8ee",
+    "dark": "#4a2a3a",
+    "accent": "#9dffbf",
+    "ghost": "#ffd6e7"
+  },
+  "theme": {
+    "backdrop": "sunflowerMeadow",
+    "motif": "flower",
+    "glow": "#ffd6e7",
+    "driveRush": {
+      "main": "#ff8fc2",
+      "hot": "#ffe066",
+      "deep": "#6e1238",
+      "light": "#fff0f6",
+      "accent": "#9dffbf",
+      "dark": "#2e0714"
+    },
+    "accent": "#c4122a",
+    "superTag": "GARDEN PARTY",
+    "l3": {
+      "lines": [],
+      "beats": []
+    }
+  },
+  "intro": {
+    "entrance": "bloom",
+    "p1": [
+      {
+        "register": "SWEET",
+        "voice": "intro",
+        "text": "WELCOME TO MY GARDEN! PLEASE MIND THE FLOWERS. > ...THEY BITE. THEY'RE VERY PROUD OF IT."
+      },
+      {
+        "register": "SWEET",
+        "voice": "intro",
+        "text": "DO MAKE YOURSELF COMFORTABLE. THE TEA IS ALMOST READY."
+      }
+    ],
+    "p2": [
+      {
+        "register": "SWEET",
+        "voice": "intro",
+        "text": "A VISITOR! ISN'T THAT WONDERFUL?"
+      },
+      {
+        "register": "SWEET",
+        "voice": "intro",
+        "text": "I DO SO RARELY GET TO SHOW OFF THE GARDEN."
+      }
+    ],
+    "win": [
+      {
+        "register": "SWEET",
+        "voice": "win",
+        "text": "OH, DID I DO THAT MYSELF? HOW UNLADYLIKE."
+      },
+      {
+        "register": "SWEET",
+        "voice": "win",
+        "text": "WHAT A LOVELY AFTERNOON."
+      }
+    ],
+    "winBy": {
+      "flower": [
+        {
+          "register": "SWEET",
+          "voice": "win",
+          "text": "WASN'T THAT FUN? > ...OH, DO LIE DOWN. THE FLOWERS LIKE THE COMPANY."
+        }
+      ],
+      "super": [
+        {
+          "register": "WICKED",
+          "voice": "yell",
+          "text": "HOW DISAPPOINTING. I WAS JUST WARMING UP."
+        }
+      ],
+      "body": [
+        {
+          "register": "SWEET",
+          "voice": "win",
+          "text": "OH, DID I DO THAT MYSELF? HOW UNLADYLIKE."
+        }
+      ]
+    },
+    "draw": [
+      {
+        "register": "SWEET",
+        "voice": "ohmy",
+        "text": "OH, LOOK AT THE TIME. TEA IS GETTING COLD."
+      },
+      {
+        "register": "SWEET",
+        "voice": "ohmy",
+        "text": "OH, LOOK AT THE TIME. TEA IS GETTING COLD."
+      }
+    ],
+    "taunt": [
+      {
+        "register": "SWEET",
+        "voice": "giggle",
+        "text": "WON'T YOU STAY FOR A LITTLE WHILE? > ...OH, DO STAY."
+      }
+    ]
+  },
+  "idleVoice": {
+    "after": 300,
+    "chance": 0.5
+  },
+  "voice": {
+    "intro": "yukaintro.mp3",
+    "win": "yukagiggletease.mp3",
+    "yell": "yukayell.mp3",
+    "giggle": "yukagiggletease.mp3",
+    "ohmy": "yukaohmy.mp3",
+    "hurt": [
+      "yukapain.mp3",
+      "yukapain2.mp3",
+      "yukapain3.mp3",
+      "yukapain4.mp3"
+    ],
+    "lose": "yukadeath.mp3",
+    "idle": "yukaidlehum.mp3",
+    "jS": "yukaletitgrow.mp3",
+    "jS_PUFF": "yukaohmy.mp3",
+    "236S": "yukaletitgrow.mp3",
+    "412S": "yukaflowernotice.mp3",
+    "j412S": "yukaflowernotice.mp3",
+    "TEA_BELL": "yukamaketheflowersdance.mp3",
+    "214S": "yukahungry.mp3",
+    "623S": "yukajumpeffort.mp3",
+    "SP1": "yukamaketheflowersdance.mp3",
+    "SP2": "yukavine.mp3",
+    "SP3": "yukacinematicsuper.mp3",
+    "VANISH": "yukamessatsu.mp3",
+    "BURST": "yukaangry.mp3",
+    "flowernotice": "yukaflowernotice.mp3",
+    "vine": "yukavine.mp3",
+    "angry": "yukaangry.mp3",
+    "cinematicsuper": "yukacinematicsuper.mp3",
+    "sunflower": "yukasunflower.mp3",
+    "morningglory": "yukamorningglory.mp3",
+    "spiderlily": "yukaspiderlily.mp3",
+    "tulip": "yukatulip.mp3"
+  },
+  "vfxProfile": {
+    "petals": {
+      "colors": [
+        "#ffd6e7",
+        "#fff5fa",
+        "#9dffbf",
+        "#ffd23a",
+        "#c4122a"
+      ]
+    },
+    "qiGlow": {
+      "colors": [
+        "#ffd6e7",
+        "#9dffbf",
+        "#ffd23a",
+        "#fff5fa"
+      ]
+    },
+    "heavyHit": {
+      "dust": 10,
+      "burst": 12,
+      "color": "#ffd6e7",
+      "dustColor": "#e8f3d8",
+      "crack": false
+    },
+    "blockRipple": {
+      "colors": [
+        "#ffd6e7",
+        "#ffffff"
+      ]
+    },
+    "bloom": true,
+    "garden": {
+      "soil": "#6a4a32",
+      "seed": [
+        "#e6f7d8",
+        "#ffd6e7"
+      ],
+      "spark": "#fff6c8",
+      "spark2": "#ffd6e7",
+      "petals": [
+        "#ffd6e7",
+        "#fff5fa",
+        "#ff9ec4"
+      ],
+      "sunflower": {
+        "stem": "#4f9a3c",
+        "leaf": "#6fc24a",
+        "petal": "#ffd23a",
+        "center": "#7a4a1e",
+        "centerLight": "#a86a2c",
+        "petals": [
+          "#ffd23a",
+          "#ffc626",
+          "#fff3c0"
+        ]
+      },
+      "rose": {
+        "stem": "#4b8a3a",
+        "leaf": "#6fc24a",
+        "outer": "#f06a8a",
+        "inner": "#c22a48",
+        "thorn": "#8a2436",
+        "petals": [
+          "#f06a8a",
+          "#ff9ec4",
+          "#c22a48"
+        ]
+      },
+      "morningGlory": {
+        "stem": "#5aa05e",
+        "leaf": "#7ec46a",
+        "bell": "#8a7cf0",
+        "bellLight": "#d6ccff",
+        "petals": [
+          "#8a7cf0",
+          "#d6ccff",
+          "#ffd6e7"
+        ]
+      },
+      "spiderLily": {
+        "stem": "#3e7a3a",
+        "petal": "#c4122a",
+        "glow": "#ff2a3a",
+        "ember": "#ff9660",
+        "edge": "#ff5a6a",
+        "petals": [
+          "#c4122a",
+          "#e5384f",
+          "#ffd6e7"
+        ]
+      },
+      "bouquet": [
+        "#ffd6e7",
+        "#fff5fa",
+        "#9dffbf",
+        "#c4122a"
+      ],
+      "parasol": [
+        "#ffd6e7",
+        "#fff5fa",
+        "#c4122a"
+      ],
+      "picnic": {
+        "blanket": [
+          "#ffd6e7",
+          "#fff5fa",
+          "#9dffbf"
+        ],
+        "tea": "#c98a5a",
+        "note": "#ffd6e7"
+      }
+    }
+  },
+  "moves": {
+    "5L": {
+      "name": "PARASOL TAP",
+      "cmd": "L",
+      "note": "Very short jab. Her panic button. Gatlings into 5M or 2L.",
+      "style": "punch",
+      "stance": "stand",
+      "cancelWin": 11,
+      "startup": 5,
+      "active": 2,
+      "recovery": 8,
+      "dmg": 18,
+      "hitstun": 15,
+      "blockstun": 9,
+      "hitstop": 5,
+      "guard": "mid",
+      "box": {
+        "x": 12,
+        "y": 62,
+        "w": 32,
+        "h": 18
+      },
+      "push": 1.2,
+      "step": null,
+      "launch": null,
+      "knockdown": false,
+      "status": null,
+      "gatling": [
+        "5M",
+        "2L"
+      ],
+      "chain": [
+        "2L"
+      ],
+      "specialCancel": true,
+      "superCancel": true,
+      "jumpCancel": false,
+      "meter": {
+        "hit": 4,
+        "block": 2,
+        "whiff": 1
+      }
+    },
+    "5M": {
+      "name": "NEAR SPROUT",
+      "cmd": "M",
+      "note": "A vine bursts up 70 px ahead. Proxy hit at the sprout. High-hitting close range check.",
+      "style": "punchHeavy",
+      "stance": "stand",
+      "cancelWin": 12,
+      "startup": 10,
+      "active": 3,
+      "recovery": 14,
+      "dmg": 36,
+      "hitstun": 18,
+      "blockstun": 12,
+      "hitstop": 6,
+      "guard": "high",
+      "box": {
+        "x": 0,
+        "y": 0,
+        "w": 56,
+        "h": 82
+      },
+      "origin": {
+        "type": "ground",
+        "dx": 70
+      },
+      "push": 2.6,
+      "flower": true,
+      "proxyInterrupt": true,
+      "step": null,
+      "launch": null,
+      "knockdown": false,
+      "status": null,
+      "projectile": null,
+      "gatling": [
+        "5H",
+        "2H"
+      ],
+      "chain": [
+        "2H"
+      ],
+      "specialCancel": true,
+      "superCancel": true,
+      "jumpCancel": false,
+      "meter": {
+        "hit": 4,
+        "block": 2,
+        "whiff": 1
+      }
+    },
+    "5H": {
+      "name": "MID SPROUT",
+      "cmd": "H",
+      "note": "A thick flower pillar 140 px ahead. Wide, heavy push. Safe on block at max range.",
+      "style": "kick",
+      "stance": "stand",
+      "cancelWin": 10,
+      "startup": 14,
+      "active": 4,
+      "recovery": 22,
+      "dmg": 60,
+      "hitstun": 22,
+      "blockstun": 22,
+      "hitstop": 8,
+      "guard": "mid",
+      "box": {
+        "x": 0,
+        "y": 0,
+        "w": 180,
+        "h": 120
+      },
+      "origin": {
+        "type": "ground",
+        "dx": 140
+      },
+      "push": 5,
+      "flower": true,
+      "proxyInterrupt": true,
+      "step": null,
+      "launch": null,
+      "knockdown": false,
+      "status": null,
+      "gatling": [],
+      "chain": [],
+      "specialCancel": true,
+      "superCancel": true,
+      "jumpCancel": false,
+      "meter": {
+        "hit": 5,
+        "block": 3,
+        "whiff": 2
+      }
+    },
+    "2L": {
+      "name": "LOW TAP",
+      "cmd": "2 + L",
+      "note": "Low jab. Opens the light chain and can go straight into 5L.",
+      "style": "low",
+      "stance": "crouch",
+      "cancelWin": 11,
+      "startup": 5,
+      "active": 2,
+      "recovery": 8,
+      "dmg": 16,
+      "hitstun": 14,
+      "blockstun": 9,
+      "hitstop": 5,
+      "guard": "low",
+      "box": {
+        "x": 10,
+        "y": 0,
+        "w": 34,
+        "h": 18
+      },
+      "push": 1,
+      "step": null,
+      "launch": null,
+      "knockdown": false,
+      "status": null,
+      "gatling": [
+        "5L",
+        "5M",
+        "2M"
+      ],
+      "chain": [
+        "5L"
+      ],
+      "specialCancel": true,
+      "superCancel": true,
+      "jumpCancel": false,
+      "meter": {
+        "hit": 4,
+        "block": 2,
+        "whiff": 1
+      }
+    },
+    "2M": {
+      "name": "FAR THORN",
+      "cmd": "2 + M",
+      "note": "Thorns skitter low across the floor to 220 px. Hits at the far end first.",
+      "style": "low",
+      "stance": "crouch",
+      "cancelWin": 12,
+      "startup": 12,
+      "active": 5,
+      "recovery": 18,
+      "dmg": 32,
+      "hitstun": 18,
+      "blockstun": 12,
+      "hitstop": 6,
+      "guard": "low",
+      "box": {
+        "x": 0,
+        "y": 0,
+        "w": 110,
+        "h": 26
+      },
+      "origin": {
+        "type": "ground",
+        "dx": 175
+      },
+      "push": 2,
+      "flower": true,
+      "proxyInterrupt": true,
+      "step": null,
+      "launch": null,
+      "knockdown": false,
+      "status": null,
+      "projectile": null,
+      "gatling": [
+        "5H",
+        "2H"
+      ],
+      "chain": [
+        "2H"
+      ],
+      "specialCancel": true,
+      "superCancel": true,
+      "jumpCancel": false,
+      "meter": {
+        "hit": 4,
+        "block": 2,
+        "whiff": 1
+      }
+    },
+    "2H": {
+      "name": "BLOOMING LAUNCHER",
+      "cmd": "2 + H",
+      "note": "A flower uppercut 90 px ahead. Launches; hold UP to chase with the bouquet.",
+      "style": "launcher",
+      "stance": "crouch",
+      "cancelWin": 10,
+      "startup": 14,
+      "active": 4,
+      "recovery": 24,
+      "dmg": 52,
+      "hitstun": 22,
+      "blockstun": 14,
+      "hitstop": 9,
+      "guard": "mid",
+      "box": {
+        "x": 0,
+        "y": 0,
+        "w": 66,
+        "h": 104
+      },
+      "origin": {
+        "type": "ground",
+        "dx": 90
+      },
+      "push": 1.2,
+      "flower": true,
+      "proxyInterrupt": true,
+      "step": null,
+      "launch": {
+        "x": 0.6,
+        "y": 12.2
+      },
+      "knockdown": false,
+      "status": null,
+      "gatling": [],
+      "chain": [],
+      "specialCancel": true,
+      "superCancel": true,
+      "jumpCancel": true,
+      "meter": {
+        "hit": 5,
+        "block": 2,
+        "whiff": 2
+      }
+    },
+    "jL": {
+      "name": "PETAL FAN",
+      "cmd": "AIR L",
+      "note": "A short cone of petals from a blossom. Spends one blossom.",
+      "style": "airPunch",
+      "stance": "air",
+      "cancelWin": 14,
+      "startup": 5,
+      "active": 4,
+      "recovery": 10,
+      "dmg": 16,
+      "hitstun": 16,
+      "blockstun": 10,
+      "hitstop": 5,
+      "guard": "high",
+      "box": {
+        "x": 0,
+        "y": -92,
+        "w": 58,
+        "h": 122
+      },
+      "origin": {
+        "type": "bouquet",
+        "slot": "used",
+        "dx": 44
+      },
+      "push": 0.8,
+      "flower": true,
+      "proxyInterrupt": true,
+      "spendsBlossom": true,
+      "step": null,
+      "launch": null,
+      "knockdown": false,
+      "status": null,
+      "projectile": null,
+      "gatling": [
+        "jM",
+        "jH"
+      ],
+      "chain": [
+        "jM"
+      ],
+      "specialCancel": true,
+      "superCancel": true,
+      "jumpCancel": false,
+      "meter": {
+        "hit": 4,
+        "block": 2,
+        "whiff": 1
+      }
+    },
+    "jM": {
+      "name": "VINE WHIP",
+      "cmd": "AIR M",
+      "note": "A vine from a blossom arcs down and forward. Spends one blossom.",
+      "style": "airKick",
+      "stance": "air",
+      "cancelWin": 13,
+      "startup": 7,
+      "active": 4,
+      "recovery": 14,
+      "dmg": 28,
+      "hitstun": 19,
+      "blockstun": 13,
+      "hitstop": 6,
+      "guard": "high",
+      "box": {
+        "x": 0,
+        "y": -100,
+        "w": 70,
+        "h": 116
+      },
+      "origin": {
+        "type": "bouquet",
+        "slot": "used",
+        "dx": 50
+      },
+      "push": 1.2,
+      "flower": true,
+      "proxyInterrupt": true,
+      "spendsBlossom": true,
+      "step": null,
+      "launch": null,
+      "knockdown": false,
+      "status": null,
+      "projectile": null,
+      "gatling": [
+        "jH"
+      ],
+      "chain": [
+        "jH"
+      ],
+      "specialCancel": true,
+      "superCancel": true,
+      "jumpCancel": false,
+      "meter": {
+        "hit": 4,
+        "block": 2,
+        "whiff": 1
+      }
+    },
+    "jH": {
+      "name": "SUNFLOWER DROP",
+      "cmd": "AIR H",
+      "note": "A big sunflower head drops onto a spot 100 px ahead. Slow and obvious. Spends one blossom.",
+      "style": "airKick",
+      "stance": "air",
+      "cancelWin": 12,
+      "startup": 14,
+      "active": 5,
+      "recovery": 22,
+      "dmg": 50,
+      "hitstun": 22,
+      "blockstun": 15,
+      "hitstop": 8,
+      "guard": "high",
+      "box": {
+        "x": 0,
+        "y": 0,
+        "w": 140,
+        "h": 150
+      },
+      "origin": {
+        "type": "ground",
+        "dx": 100
+      },
+      "push": 2.4,
+      "flower": true,
+      "proxyInterrupt": true,
+      "spendsBlossom": true,
+      "step": null,
+      "launch": null,
+      "knockdown": false,
+      "status": null,
+      "projectile": null,
+      "gatling": [],
+      "chain": [],
+      "specialCancel": true,
+      "superCancel": true,
+      "jumpCancel": false,
+      "meter": {
+        "hit": 5,
+        "block": 2,
+        "whiff": 2
+      }
+    },
+    "jS": {
+      "name": "AIR SEED",
+      "cmd": "AIR SPECIAL",
+      "note": "Throws the selected seed down and forward. It plants where it lands, up to 200 px away. Uses a plant slot.",
+      "style": "cast",
+      "stance": "air",
+      "anim": "jS",
+      "cancelWin": 10,
+      "startup": 10,
+      "active": 1,
+      "recovery": 16,
+      "dmg": 0,
+      "hitstun": 14,
+      "blockstun": 9,
+      "hitstop": 4,
+      "guard": "mid",
+      "box": {
+        "x": -9999,
+        "y": -9999,
+        "w": 1,
+        "h": 1
+      },
+      "push": 0.6,
+      "step": null,
+      "launch": null,
+      "knockdown": false,
+      "dive": false,
+      "projectile": null,
+      "invuln": null,
+      "spawnEntity": {
+        "dist": 120,
+        "farDist": 200,
+        "maxDist": 200,
+        "type": "selected"
+      },
+      "gatling": [],
+      "specialCancel": false,
+      "superCancel": true,
+      "jumpCancel": false,
+      "meter": {
+        "hit": 0,
+        "block": 0,
+        "whiff": 2
+      }
+    },
+    "jS_PUFF": {
+      "name": "PETAL PUFF",
+      "cmd": "AIR SPECIAL (EMPTY BOUQUET)",
+      "note": "With no blossoms left, an air normal is a tiny weak puff of petals. Never a dead button.",
+      "style": "airPunch",
+      "anim": "jL",
+      "stance": "air",
+      "cancelWin": 12,
+      "startup": 14,
+      "active": 2,
+      "recovery": 12,
+      "dmg": 8,
+      "hitstun": 12,
+      "blockstun": 8,
+      "hitstop": 4,
+      "guard": "high",
+      "box": {
+        "x": 12,
+        "y": 46,
+        "w": 34,
+        "h": 30
+      },
+      "push": 0.8,
+      "step": null,
+      "launch": null,
+      "knockdown": false,
+      "status": null,
+      "projectile": null,
+      "gatling": [],
+      "chain": [],
+      "specialCancel": false,
+      "superCancel": false,
+      "jumpCancel": false,
+      "meter": {
+        "hit": 1,
+        "block": 1,
+        "whiff": 1
+      }
+    },
+    "236S": {
+      "name": "SOW",
+      "cmd": "DOWN-FORWARD + SPECIAL",
+      "note": "Throws the selected seed in an arc. Hold SPECIAL to land it farther. It is pushed clear of the foe and never plants out of bounds.",
+      "style": "cast",
+      "stance": "stand",
+      "cancelWin": 8,
+      "startup": 16,
+      "active": 1,
+      "recovery": 22,
+      "dmg": 0,
+      "hitstun": 16,
+      "blockstun": 10,
+      "hitstop": 5,
+      "guard": "mid",
+      "box": {
+        "x": -9999,
+        "y": -9999,
+        "w": 1,
+        "h": 1
+      },
+      "push": 0.6,
+      "step": null,
+      "launch": null,
+      "knockdown": false,
+      "projectile": null,
+      "status": null,
+      "sow": {
+        "dist": 150,
+        "holdDist": 250,
+        "holdFrames": 8,
+        "button": "S",
+        "type": "selected"
+      },
+      "gatling": [],
+      "specialCancel": false,
+      "superCancel": false,
+      "jumpCancel": false,
+      "meter": {
+        "hit": 0,
+        "block": 0,
+        "whiff": 3
+      }
+    },
+    "412S": {
+      "name": "CHOOSE",
+      "cmd": "BACK + SPECIAL",
+      "note": "Cycles the seed type: Sunflower, Rose, Morning Glory, Spider Lily. 4 frames. Cancels from any recovery and works while gliding. 14-frame cooldown.",
+      "style": "cast",
+      "stance": "stand",
+      "cancelWin": 4,
+      "startup": 3,
+      "active": 1,
+      "recovery": 0,
+      "dmg": 0,
+      "hitstun": 0,
+      "blockstun": 0,
+      "hitstop": 0,
+      "guard": "mid",
+      "box": {
+        "x": -9999,
+        "y": -9999,
+        "w": 1,
+        "h": 1
+      },
+      "push": 0,
+      "step": null,
+      "launch": null,
+      "knockdown": false,
+      "projectile": null,
+      "status": null,
+      "chooseSeed": 1,
+      "cancelAnyRecovery": true,
+      "cooldown": 14,
+      "gatling": [],
+      "chain": [],
+      "specialCancel": true,
+      "superCancel": false,
+      "jumpCancel": false,
+      "meter": {
+        "hit": 0,
+        "block": 0,
+        "whiff": 0
+      }
+    },
+    "j412S": {
+      "name": "CHOOSE",
+      "cmd": "AIR BACK + SPECIAL",
+      "note": "Cycles the seed type while airborne or gliding. Not a hit. 14-frame cooldown.",
+      "style": "cast",
+      "stance": "air",
+      "anim": "412S",
+      "cancelWin": 4,
+      "startup": 3,
+      "active": 1,
+      "recovery": 0,
+      "dmg": 0,
+      "hitstun": 0,
+      "blockstun": 0,
+      "hitstop": 0,
+      "guard": "mid",
+      "box": {
+        "x": -9999,
+        "y": -9999,
+        "w": 1,
+        "h": 1
+      },
+      "push": 0,
+      "step": null,
+      "launch": null,
+      "knockdown": false,
+      "projectile": null,
+      "status": null,
+      "chooseSeed": 1,
+      "cooldown": 14,
+      "gatling": [],
+      "chain": [],
+      "specialCancel": false,
+      "superCancel": false,
+      "jumpCancel": false,
+      "meter": {
+        "hit": 0,
+        "block": 0,
+        "whiff": 0
+      }
+    },
+    "TEA_BELL": {
+      "name": "TEA BELL",
+      "cmd": "SPECIAL (NEUTRAL)",
+      "note": "Rings the bell. Every bloomed flower fires at the foe if it can reach; sprouts fire at half damage; seeds sleep. 90-frame cooldown. Long recovery.",
+      "style": "cast",
+      "anim": "TEA_BELL",
+      "stance": "stand",
+      "cancelWin": 8,
+      "startup": 12,
+      "active": 1,
+      "recovery": 20,
+      "dmg": 0,
+      "hitstun": 0,
+      "blockstun": 0,
+      "hitstop": 0,
+      "guard": "mid",
+      "box": {
+        "x": -9999,
+        "y": -9999,
+        "w": 1,
+        "h": 1
+      },
+      "push": 0,
+      "step": null,
+      "launch": null,
+      "knockdown": false,
+      "projectile": null,
+      "status": null,
+      "cooldown": 90,
+      "commandAll": true,
+      "text": "TEA BELL",
+      "gatling": [],
+      "chain": [],
+      "specialCancel": false,
+      "superCancel": false,
+      "jumpCancel": false,
+      "meter": {
+        "hit": 0,
+        "block": 0,
+        "whiff": 0
+      }
+    },
+    "214S": {
+      "name": "PICNIC",
+      "cmd": "DOWN + SPECIAL",
+      "note": "Sits on her blanket when the foe is at least 140 px away. Plants grow twice as fast, she gains meter, and the parasol stops shots from above. A clean hit on her is a counter.",
+      "style": "cast",
+      "anim": "214S",
+      "stance": "stand",
+      "cancelWin": 8,
+      "startup": 20,
+      "active": 1,
+      "recovery": 14,
+      "dmg": 0,
+      "hitstun": 0,
+      "blockstun": 0,
+      "hitstop": 0,
+      "guard": "mid",
+      "box": {
+        "x": -9999,
+        "y": -9999,
+        "w": 1,
+        "h": 1
+      },
+      "push": 0,
+      "step": null,
+      "launch": null,
+      "knockdown": false,
+      "projectile": null,
+      "status": null,
+      "moveSelf": null,
+      "minFoeDist": 140,
+      "tooClose": "TOO CLOSE",
+      "seat": {
+        "minFrames": 10,
+        "growMul": 2,
+        "meterPerFrame": 0.2,
+        "shieldTopOf": 0.5,
+        "counterHit": true
+      },
+      "gatling": [],
+      "chain": [],
+      "specialCancel": false,
+      "superCancel": false,
+      "jumpCancel": false,
+      "meter": {
+        "hit": 0,
+        "block": 0,
+        "whiff": 2
+      }
+    },
+    "623S": {
+      "name": "PARASOL RISE",
+      "cmd": "FORWARD + SPECIAL",
+      "note": "A spinning parasol uppercut. Invulnerable on frames 0 to 7, short launch. Punishable on whiff.",
+      "style": "dp",
+      "stance": "stand",
+      "cancelWin": 8,
+      "startup": 6,
+      "active": 4,
+      "recovery": 28,
+      "dmg": 30,
+      "hitstun": 20,
+      "blockstun": 14,
+      "hitstop": 8,
+      "guard": "mid",
+      "box": {
+        "x": 8,
+        "y": 30,
+        "w": 44,
+        "h": 70
+      },
+      "push": 1,
+      "step": null,
+      "launch": {
+        "x": 0.8,
+        "y": 10.8
+      },
+      "knockdown": false,
+      "status": null,
+      "projectile": null,
+      "invuln": [
+        0,
+        7
+      ],
+      "riseSelf": 3.4,
+      "gatling": [],
+      "chain": [],
+      "specialCancel": false,
+      "superCancel": false,
+      "jumpCancel": false,
+      "meter": {
+        "hit": 4,
+        "block": 2,
+        "whiff": 2
+      }
+    },
+    "SP1": {
+      "name": "FLOWER SEASON",
+      "cmd": "SUPER + L",
+      "note": "Level 1. Every planted flower blooms instantly and fires in a staggered volley over 30 frames. With no flowers, three temporary roses sprout. Invulnerable startup.",
+      "style": "super1",
+      "stance": "stand",
+      "cancelWin": 0,
+      "startup": 10,
+      "active": 4,
+      "recovery": 26,
+      "dmg": 0,
+      "hitstun": 0,
+      "blockstun": 0,
+      "hitstop": 0,
+      "guard": "mid",
+      "box": {
+        "x": -9999,
+        "y": -9999,
+        "w": 1,
+        "h": 1
+      },
+      "push": 0,
+      "step": null,
+      "launch": null,
+      "knockdown": false,
+      "projectile": null,
+      "multi": null,
+      "moveSelf": null,
+      "invuln": [
+        0,
+        12
+      ],
+      "superFreeze": 12,
+      "cost": 0,
+      "level": 1,
+      "superCommand": "flowerSeason",
+      "superOpts": {
+        "fillType": "rose"
+      },
+      "gatling": [],
+      "chain": [],
+      "specialCancel": false,
+      "superCancel": false,
+      "jumpCancel": false,
+      "meter": {
+        "hit": 0,
+        "block": 0,
+        "whiff": 0
+      }
+    },
+    "SP2": {
+      "name": "GARDEN OVERGROWTH",
+      "cmd": "SUPER + M",
+      "note": "Level 2. Vines sweep the stage floor from her feet to the far wall, planting up to three temporary Morning Glories. Slow enough to jump or glide. Leaves gaps.",
+      "style": "super2",
+      "stance": "stand",
+      "cancelWin": 0,
+      "startup": 16,
+      "active": 4,
+      "recovery": 30,
+      "dmg": 0,
+      "hitstun": 0,
+      "blockstun": 0,
+      "hitstop": 0,
+      "guard": "mid",
+      "box": {
+        "x": -9999,
+        "y": -9999,
+        "w": 1,
+        "h": 1
+      },
+      "push": 0,
+      "step": null,
+      "launch": null,
+      "knockdown": false,
+      "projectile": null,
+      "multi": null,
+      "moveSelf": null,
+      "invuln": [
+        0,
+        14
+      ],
+      "superFreeze": 14,
+      "cost": 0,
+      "level": 2,
+      "superCommand": "overgrowth",
+      "superOpts": {
+        "type": "morningGlory",
+        "segW": 60,
+        "gap": 90,
+        "speed": 5.2,
+        "range": 1200
+      },
+      "gatling": [],
+      "chain": [],
+      "specialCancel": false,
+      "superCancel": false,
+      "jumpCancel": false,
+      "meter": {
+        "hit": 0,
+        "block": 0,
+        "whiff": 0
+      }
+    },
+    "SP3": {
+      "name": "GARDEN PARTY",
+      "cmd": "SUPER + H",
+      "note": "Level 3. A cinematic finisher. Garden, tea, and a lesson in manners. 300 damage and a knockdown.",
+      "style": "super3",
+      "stance": "stand",
+      "cancelWin": 0,
+      "startup": 8,
+      "active": 4,
+      "recovery": 20,
+      "dmg": 40,
+      "hitstun": 26,
+      "blockstun": 16,
+      "hitstop": 10,
+      "guard": "mid",
+      "box": {
+        "x": 10,
+        "y": 20,
+        "w": 80,
+        "h": 78
+      },
+      "push": 0,
+      "step": null,
+      "launch": null,
+      "knockdown": false,
+      "projectile": null,
+      "multi": null,
+      "invuln": [
+        0,
+        12
+      ],
+      "cost": 0,
+      "level": 3,
+      "cinematic": false,
+      "cinematicOnHit": true,
+      "cinematicNoDamage": true,
+      "gatling": [],
+      "chain": [],
+      "specialCancel": false,
+      "superCancel": false,
+      "jumpCancel": false,
+      "meter": {
+        "hit": 0,
+        "block": 0,
+        "whiff": 0
+      }
+    },
+    "VANISH": {
+      "name": "PETAL STEP",
+      "cmd": "BACK + DRIVE",
+      "note": "A short petal teleport 160 px away from the foe, leaving two planted sprouts. One bar.",
+      "style": "rush",
+      "anim": "VANISH",
+      "stance": "stand",
+      "startup": 1,
+      "active": 1,
+      "recovery": 6,
+      "dmg": 0,
+      "hitstun": 0,
+      "blockstun": 0,
+      "hitstop": 0,
+      "guard": "mid",
+      "box": {
+        "x": 0,
+        "y": 0,
+        "w": 1,
+        "h": 1
+      },
+      "push": 0,
+      "step": null,
+      "launch": null,
+      "knockdown": false,
+      "warp": {
+        "away": 160,
+        "text": "PETAL STEP"
+      },
+      "leaveSprouts": {
+        "count": 2,
+        "type": "selected",
+        "stage": "sprout"
+      },
+      "invuln": [
+        0,
+        8
+      ],
+      "gatling": [],
+      "chain": [],
+      "specialCancel": false,
+      "superCancel": false,
+      "jumpCancel": false,
+      "meter": {
+        "hit": 0,
+        "block": 0,
+        "whiff": 0
+      }
+    },
+    "BURST": {
+      "name": "PETAL BLOOM",
+      "cmd": "DRIVE (IN HITSTUN)",
+      "note": "Escape a combo in a bloom of petals that pushes the foe away. One bar.",
+      "style": "burst",
+      "anim": "BURST",
+      "stance": "stand",
+      "startup": 8,
+      "active": 4,
+      "recovery": 26,
+      "dmg": 40,
+      "hitstun": 28,
+      "blockstun": 18,
+      "hitstop": 12,
+      "stop": "heavy",
+      "guard": "mid",
+      "box": {
+        "x": -26,
+        "y": 12,
+        "w": 100,
+        "h": 76
+      },
+      "push": 8,
+      "step": null,
+      "launch": {
+        "x": 3.6,
+        "y": 6.4
+      },
+      "knockdown": false,
+      "invuln": [
+        0,
+        16
+      ],
+      "gatling": [],
+      "chain": [],
+      "specialCancel": false,
+      "superCancel": false,
+      "jumpCancel": false,
+      "meter": {
+        "hit": 0,
+        "block": 0,
+        "whiff": 0
+      }
+    }
+  }
+}

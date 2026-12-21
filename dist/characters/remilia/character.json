@@ -2,12 +2,22 @@
   "id": "remilia",
   "name": "REMILIA",
   "tag": "SCARLET MOON VAMPIRE",
+  "series": "TOUHOU PROJECT",
   "arcade": {
     "rank": 4,
     "stage": "sky"
   },
   "style": "FLIGHT / REKKA / THIRST",
   "signature": "NO FIREBALL. SHE FLIES, SWARMS AND BITES. HER SPECIAL IS A THREE-HIT CLAW SERIES; HITS FILL THIRST.",
+  "easeOfUse": { "level": 2, "label": "HARD" },
+  "lore": "Remilia Scarlet is the vampire mistress of the Scarlet Devil Mansion and an old, proud, childish noble. She can glimpse and nudge fate, and she carries the curse of the Scarlet Moon with her. She fell into FIESTA looking for something new to entertain her, and she has decided that the world between fictions may be worth staying in for now.",
+  "mechanics": [
+    { "name": "THIRST", "text": "Clean hits fill the red gauge. Each special spends THIRST. A dry cast still comes out, but weak." },
+    { "name": "FLIGHT", "text": "Hold UP while falling to glide. Her forward dash ends in the air, so dash in and fly." },
+    { "name": "REKKA", "text": "SPECIAL starts a three-claw series. Press SPECIAL again in the gap, then SPECIAL plus L, M or H to finish." },
+    { "name": "AIR SPECIALS", "text": "In the air, SPECIAL, FORWARD, DOWN and BACK plus SPECIAL each do a different move." },
+    { "name": "CHARM BITE", "text": "DOWN + SPECIAL cannot be blocked. It drinks health and leaves the foe drowsy." }
+  ],
   "healthScale": 0.96,
   "stats": {
     "walk": 1.08,
@@ -50,11 +60,20 @@
     ]
   },
   "palettes": [
-    {
-      "name": "SCARLET",
-      "hue": null,
-      "hair": null
-    }
+    { "name": "CLASSIC" },
+    { "name": "TIME MAID", "ref": "SAKUYA IZAYOI / TOUHOU PROJECT", "rot": 270, "sat": 0.55, "val": 1.12 },
+    { "name": "SUCCUBUS", "ref": "MORRIGAN AENSLAND / DARKSTALKERS", "rot": 180, "sat": 1, "val": 1 },
+    { "name": "NIGHT ORCHID", "ref": "HOMURA AKEMI / MADOKA MAGICA", "rot": 300, "sat": 1, "val": 0.9 },
+    { "name": "GILDED BAT", "note": "GOLD AND GARNET", "rot": 60, "sat": 1.02, "val": 1.04 },
+    { "name": "SUNSET ROSE", "note": "ROSE AND VERMILION", "rot": 30, "sat": 1.05, "val": 1.02 },
+    { "name": "LAVENDER BAT", "note": "LAVENDER AND SCARLET", "rot": 330, "sat": 0.95, "val": 1.05 },
+    { "name": "NIGHT BAT", "note": "TEAL AND MIDNIGHT", "rot": 240, "sat": 0.9, "val": 0.85 },
+    { "name": "SAGE BAT", "note": "SAGE AND GOLD", "rot": 120, "sat": 0.95, "val": 1.02 },
+    { "name": "WINTER ROSE", "note": "SILVER AND PALE MINT", "rot": 180, "sat": 0.2, "val": 1.15, "minSat": 0.1 },
+    { "name": "CRIMSON QUEEN", "note": "DEEP SCARLET AND PLUM", "sat": 1.12, "val": 0.72 },
+    { "name": "AMBER BAT", "note": "AMBER AND OLIVE", "rot": 90, "sat": 1, "val": 1.02 },
+    { "name": "ASHEN", "note": "ASH GREY AND WHITE", "sat": 0.1, "val": 1.2, "minSat": 0.1 },
+    { "name": "SEA BAT", "note": "SEA GREEN AND CYAN", "rot": 210, "sat": 1, "val": 1 }
   ],
   "sprite": {
     "type": "gif",
@@ -433,6 +452,14 @@
     "backdrop": "violet",
     "motif": "bat",
     "glow": "#e5384f",
+    "driveRush": {
+      "main": "#e62a5a",
+      "hot": "#ff9ab8",
+      "deep": "#5a0a20",
+      "light": "#ffe6ee",
+      "accent": "#9a6bff",
+      "dark": "#26040e"
+    },
     "bats": true,
     "superTag": "SCARLET MOON",
     "l3": {
@@ -478,28 +505,51 @@
       ]
     }
   },
-  "tutorial": [
-    {
-      "title": "FLIGHT",
-      "text": "HOLD UP WHILE SHE FALLS TO GLIDE. HER AIR GAME IS THE WHOLE POINT."
-    },
-    {
-      "title": "DASH",
-      "text": "HER FORWARD DASH ENDS IN THE AIR. DASH IN, THEN FLY OR ATTACK."
-    },
-    {
-      "title": "REKKA",
-      "text": "SPECIAL STARTS A CLAW SERIES. PRESS SPECIAL AGAIN, THEN A BUTTON FOR THE FINISHER."
-    },
-    {
-      "title": "THIRST",
-      "text": "CLEAN HITS FILL THE RED BAR. SPECIALS SPEND IT."
-    },
-    {
-      "title": "AIR SPECIALS",
-      "text": "IN THE AIR: SPECIAL, FORWARD, DOWN AND BACK PLUS SPECIAL ALL DIFFER."
-    }
-  ],
+  "tutorial": {
+    "lessons": [
+      {
+        "title": "FLIGHT",
+        "say": "HOLD UP WHILE SHE FALLS TO GLIDE. HER AIR GAME IS THE WHOLE POINT.",
+        "prompt": "JUMP, THEN HOLD W TO GLIDE.",
+        "goals": [
+          ["glide", "GLIDE ONCE"]
+        ]
+      },
+      {
+        "title": "DASH",
+        "say": "HER FORWARD DASH ENDS IN THE AIR. DASH IN, THEN FLY OR ATTACK.",
+        "prompt": "DOUBLE TAP D TO DASH.",
+        "goals": [
+          ["dash", "DASH FORWARD"]
+        ]
+      },
+      {
+        "title": "REKKA",
+        "say": "SPECIAL STARTS A CLAW SERIES. PRESS SPECIAL AGAIN, THEN A BUTTON FOR THE FINISHER.",
+        "prompt": "HIT WITH DOWN, FORWARD, SPECIAL (236S).",
+        "goals": [
+          ["use:236S", "START 236S"]
+        ]
+      },
+      {
+        "title": "THIRST",
+        "say": "CLEAN HITS FILL THE RED BAR. SPECIALS SPEND IT.",
+        "prompt": "PRESS U FOR A SPECIAL.",
+        "goals": [
+          ["special", "USE ONE SPECIAL"]
+        ]
+      },
+      {
+        "title": "AIR SPECIALS",
+        "say": "IN THE AIR: SPECIAL, FORWARD, DOWN AND BACK PLUS SPECIAL ALL DIFFER.",
+        "prompt": "JUMP, THEN PRESS U (J236S).",
+        "goals": [
+          ["use:j236S", "AIR SPECIAL J236S"]
+        ]
+      }
+    ],
+    "outro": "YOUR THIRST IS QUENCHED. PRESS K FOR THE MENU."
+  },
   "voice": {
     "intro": "remilia-intro.mp3",
     "win": [
@@ -875,6 +925,7 @@
         "w": 46,
         "h": 30
       },
+      "projectile": null,
       "fx": "blood",
       "gatling": [],
       "specialCancel": true,

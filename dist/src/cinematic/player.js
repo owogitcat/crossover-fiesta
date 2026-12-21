@@ -15,7 +15,8 @@
 import { GROUND_LINE, STAGE_W, WALL, VIEW, TUNE } from '../config.js';
 import { clamp, lerp } from '../util.js';
 import { drawText, textWidth, wrapText } from '../font.js';
-import { drawTalisman, drawStar } from '../vfx.js';
+import { drawTalisman, drawStar, drawPuppet, drawDollArt, drawInkStampShape, drawRainbowDragon, RAINBOW } from '../vfx.js';
+import { drawMirageChar } from '../mirage.js';
 import { get as getBackdrop, NO_PARAMS } from './backdrops.js';
 
 const TAU = Math.PI * 2;
@@ -106,13 +107,14 @@ const PRESETS = {
   },
 
   // The eight cuts: a new angle per orb, with a short whip pan on arrival.
-  cuts(p, s, t) {
+  // applyCamera passes (player, shot, k, t): k is shot progress, t is the frame.
+  cuts(p, s, k, t) {
     const hit = p.lastHit(t);
     const i = hit < 0 ? 0 : hit;
     const c = CUTS[i % CUTS.length];
     const since = hit < 0 ? 9 : t - p.hitAt(i);
-    const k = clamp(since / 4, 0, 1);
-    const whip = (1 - k) * 22 * (i % 2 ? 1 : -1);
+    const settle = clamp(since / 4, 0, 1);
+    const whip = (1 - settle) * 22 * (i % 2 ? 1 : -1);
     return p.setTarget(p.d.x + c.dx + whip, c.y, c.zoom);
   },
 
@@ -145,6 +147,7 @@ export class ShotPlayer {
     this.lineStart = 0;
     this.knocked = false;
     this.blastT = -1;
+    this.blastShot = null;
     this.cutIndex = -1;
     this.flashColor = null;
     this.flashUntil = 0;
@@ -157,6 +160,17 @@ export class ShotPlayer {
     };
     this.range = { x: [0, 0], y: [0, 0], zoom: [0, 0] };
     this.dmgScale = clamp((attacker.char && attacker.char.cinematicScale) || 1, 0.5, 1.5);
+    // Subtitle lines come from `lines` and from `subtitle` events in `events`.
+    this.lines = [];
+    if (Array.isArray(data.lines)) {
+      for (let i = 0; i < data.lines.length; i++) this.lines.push(data.lines[i]);
+    }
+    if (Array.isArray(data.events)) {
+      for (let i = 0; i < data.events.length; i++) {
+        const e = data.events[i];
+        if (e && e.type === 'subtitle' && e.text) this.lines.push(e);
+      }
+    }
 
     const colors = (data.orbs && data.orbs.colors) || ORB_COLORS;
     this.orbColors = colors;
@@ -191,6 +205,50 @@ export class ShotPlayer {
     for (let i = 0; i < 18; i++) {
       this.dust.push({ x: ((i * 113) % 760) - 380, y: (i * 61) % 280, sp: 0.28 + (i % 4) * 0.12, ph: i * 0.9 });
     }
+    // Drifting snow for a shot that asks for it (draw.snow). Fixed table.
+    this.snowFlakes = [];
+    for (let i = 0; i < 64; i++) {
+      this.snowFlakes.push({
+        x: ((i * 131) % 760) - 380,
+        y: (i * 67) % 290,
+        sp: 0.45 + (i % 5) * 0.14,
+        ph: i * 0.8,
+        s: i % 6 === 0 ? 2 : 1,
+      });
+    }
+    // Tumbling paper scraps and thread ends for a curtain-call (draw.scraps).
+    this.scraps = [];
+    for (let i = 0; i < 34; i++) {
+      this.scraps.push({
+        x: ((i * 149) % 760) - 380,
+        y: (i * 73) % 300,
+        sp: 0.25 + (i % 4) * 0.09,
+        ph: i * 1.1,
+        w: i % 3 === 0 ? 4 : 3,
+        h: i % 4 === 0 ? 2 : 3,
+        thread: i % 5 === 0,
+      });
+    }
+    // Reused slots for animated backdrop params and the doll draw options.
+    this.bparams = {};
+    this.dollOpt = {
+      dir: 1,
+      weapon: null,
+      palette: null,
+      glow: 0,
+      glint: 0,
+      scale: 1,
+      bob: 0,
+      body: null,
+      shade: null,
+      edge: null,
+      accent: null,
+      anim: null,
+      frame: 0,
+      flash: 0,
+      alpha: 1,
+      spin: 0,
+    };
     this.takeOver();
   }
 
@@ -223,6 +281,11 @@ export class ShotPlayer {
     d.flash = 0;
     d.invulnTimer = 0;
     d.inputEnabled = false;
+    // Optional staging flags: mannequin art and the frozen block tint.
+    const mannequin = !!this.data.mannequin;
+    a.cinematicMannequin = mannequin;
+    d.cinematicMannequin = mannequin;
+    d.freezeTint = this.data.freezeTint || null;
     const cam = this.game.camera;
     cam.free = true;
     cam.shakeAmp = 0;
@@ -287,6 +350,15 @@ export class ShotPlayer {
     this.applyHits(t);
     this.applyLines(t);
     this.applyFx(shot, t);
+    // A hit flash decays as it does in a fight, so the mannequin does not
+    // stay white after the first hit.
+    if (this.a.flash > 0) this.a.flash = Math.max(0, this.a.flash - 0.08);
+    if (this.d.flash > 0) this.d.flash = Math.max(0, this.d.flash - 0.08);
+    // Mannequin actors rebuild their pose from the shot's anim name and frame.
+    if (this.data.mannequin) {
+      if (typeof this.a.updatePose === 'function') this.a.updatePose(this.game);
+      if (typeof this.d.updatePose === 'function') this.d.updatePose(this.game);
+    }
   }
 
   // Writes the pose into a reused slot: no object per frame.
@@ -300,6 +372,8 @@ export class ShotPlayer {
     out.anim = pose && pose.anim;
     out.rate = pose && pose.rate;
     out.hold = pose && pose.hold;
+    out.free = pose && pose.free;
+    out.state = pose && pose.state;
     const keys = (pose && pose.keys) || NO_LIST;
     for (let i = keys.length - 1; i >= 0; i--) {
       if (keys[i].at > t) continue;
@@ -327,9 +401,17 @@ export class ShotPlayer {
     d.x = pd.x;
     d.y = Math.max(0, pd.y);
     if (pd.facing) d.facing = pd.facing;
+    if (pa.state) a.state = pa.state;
+    // A knocked down foe keeps the knockdown state; a shot may ask for
+    // 'frozen' (the ice block) and clear it again by leaving the state out.
+    if (!this.knocked) {
+      if (pd.state) d.state = pd.state;
+      else if (d.state === 'frozen') d.state = 'cinematic';
+    }
     this.setAnim(a, pa, shot, t);
-    // A knocked down foe holds the knockdown pose; the shot poses stop.
-    if (!this.knocked) this.setAnim(d, pd, shot, t);
+    // A knocked down foe holds the knockdown pose; the shot poses stop unless
+    // the shot opts in with `free` (for a laid-out knockdown pose).
+    if (!this.knocked || pd.free) this.setAnim(d, pd, shot, t);
   }
 
   setAnim(f, pose, shot, t) {
@@ -494,13 +576,16 @@ export class ShotPlayer {
     this.hits++;
     g.registerHit(a, d, dmg);
     d.flash = 1;
-    const color = hit.orb === undefined ? this.data.theme.glow : this.orbColors[hit.orb];
+    const glow = (this.data.theme && this.data.theme.glow) || '#ffffff';
+    const color = hit.orb === undefined ? glow : this.orbColors[hit.orb];
 
     if (hit.big) {
       g.vfx.impactFrame('#ffffff', 1);
       g.camera.shake(15, 32);
       // The ring and the shards need the canvas, so they draw in drawWorld.
+      // The blast belongs to the shot it lands in and stops on the next cut.
       this.blastT = this.t;
+      this.blastShot = this.shot;
       g.vfx.ring(d.x, 46, '#ffffff', 150);
       g.vfx.starBurst(d.x, 48, 40, color);
       g.vfx.speedLines(a.facing, 26, 80);
@@ -527,7 +612,7 @@ export class ShotPlayer {
   }
 
   applyLines(t) {
-    const lines = this.data.lines || NO_LIST;
+    const lines = this.lines || NO_LIST;
     let live = null;
     for (let i = 0; i < lines.length; i++) {
       const l = lines[i];
@@ -536,6 +621,11 @@ export class ShotPlayer {
     if (live !== this.line) {
       this.line = live;
       this.lineStart = t;
+      // A pack that opts in (`voiceLines: true`) hears the recorded line that
+      // matches the subtitle's `voice` id.
+      if (live && live.voice && this.data.voiceLines && this.fx.sfx) {
+        this.fx.sfx.voice(live.voice, this.a);
+      }
     }
   }
 
@@ -560,6 +650,9 @@ export class ShotPlayer {
           break;
         case 'burst':
           g.vfx.burst(x, y, e.n || 20, e.color || this.data.theme.glow);
+          break;
+        case 'petals':
+          g.vfx.petalBurst(x, y, e.n || 18, e.colors || [e.color || this.data.theme.glow], { up: 1.4, spread: 2.6 });
           break;
         case 'text':
           g.vfx.text(x, y, e.text || '', e.size || 40, e.color || '#ffffff');
@@ -590,7 +683,7 @@ export class ShotPlayer {
     if (past) return;
     if (b.id) {
       const fn = getBackdrop(b.id);
-      if (fn) fn(g, this.game, this.t - shot.from, b.params || NO_PARAMS);
+      if (fn) fn(g, this.game, this.t - shot.from, this.backdropParams(b));
     }
     const x0 = Math.round(cam.x - 380);
     // A sky wash that steps through colours, one per span of frames.
@@ -629,6 +722,42 @@ export class ShotPlayer {
     }
   }
 
+  // Backdrop params for this frame. `backdrop.keys` animates numbers from one
+  // key to the next (curtain opening, freeze level); anything else is fixed.
+  backdropParams(b) {
+    const base = b.params || NO_PARAMS;
+    if (!b.keys || !b.keys.length) return base;
+    const bp = this.bparams;
+    for (const k in bp) delete bp[k];
+    for (const k in base) bp[k] = base[k];
+    const ks = b.keys;
+    let i0 = -1;
+    for (let i = 0; i < ks.length; i++) if (ks[i].at <= this.t) i0 = i;
+    if (i0 >= 0) {
+      const k0 = ks[i0];
+      const k1 = ks[i0 + 1];
+      const raw = k1 ? clamp((this.t - k0.at) / Math.max(1, k1.at - k0.at), 0, 1) : 1;
+      const e = raw * raw * (3 - 2 * raw);
+      const p0 = k0.params || NO_PARAMS;
+      const p1 = (k1 && k1.params) || NO_PARAMS;
+      for (const k in p0) {
+        const a = p0[k];
+        const b2 = p1[k] === undefined ? a : p1[k];
+        bp[k] = typeof a === 'number' && typeof b2 === 'number' ? lerp(a, b2, e) : a;
+      }
+    }
+    return bp;
+  }
+
+  // World space, drawn after the backdrop and before the fighters.
+  drawBehind(g) {
+    const shot = this.shot;
+    if (!shot) return;
+    const d = shot.draw || {};
+    if (d.ink) this.drawInkStamps(g, d.ink);
+    if (d.qiRings) this.drawQiRings(g, d.qiRings);
+  }
+
   drawWorld(g) {
     const shot = this.shot;
     if (!shot) return;
@@ -640,7 +769,7 @@ export class ShotPlayer {
     if (d.charge) this.drawCharge(g, d.charge);
     if (d.smoke) this.drawSmoke(g, d.smoke);
     // The blast: an expanding shockwave and a spray of shards.
-    if (this.blastT >= 0) {
+    if (this.blastT >= 0 && this.shot === this.blastShot) {
       const age = this.t - this.blastT;
       if (age >= 0 && age < 56) {
         const vfx = this.game.vfx;
@@ -649,6 +778,9 @@ export class ShotPlayer {
         if (age < 34) vfx.shatter(g, this.d.x, 48, 22, 90 + age * 2, age, '#ffffff');
       }
     }
+    // Generic shot props (behind the actors): data lists of small procedural
+    // drawings with a frame window, e.g. vines or a ring of lilies.
+    if (d.props) this.drawProps(g, d.props, false);
     if (d.floorSeal) this.drawFloorSeal(g);
     if (d.chains) this.drawChains(g);
     if (d.sealBack) this.drawBackSeal(g);
@@ -658,9 +790,723 @@ export class ShotPlayer {
       drawTalisman(g, a.x + a.facing * 12, GROUND_LINE - 64, 8, 0.18, 1);
     }
     if (d.talismanRain) this.drawRain(g);
+    if (d.dolls) this.drawDolls(g, d.dolls);
+    if (d.strings) this.drawStrings(g, d.strings);
     if (d.dust) this.drawDust(g);
+    if (d.snow) this.drawSnow(g);
+    if (d.scraps) this.drawScraps(g);
+    if (d.phantom) this.drawPhantom(g, d.phantom);
+    if (d.dragon) this.drawDragon(g, d.dragon);
+    if (d.mirages) this.drawMirages(g, d.mirages);
+    // A monochrome wash, then the petals that stay coloured on top of it.
+    if (d.desaturate) this.drawDesaturate(g, d.desaturate);
+    if (d.petals) this.drawPetals(g, d.petals);
+    if (d.zzz) this.drawZzz(g, d.zzz);
+    if (d.cut) this.drawCut(g, d.cut);
+    if (d.propsFront) this.drawProps(g, d.propsFront, true);
     // The beam draws last: it covers the fighters, as a huge beam must.
     if (d.beam) this.drawBeam(g, d.beam);
+  }
+
+  // Data-driven shot props. Each entry is { kind, x, y, from, to, ... } where
+  // `x` may be 'attacker', 'defender' or a world x. Kinds are procedural and
+  // shared by any cinematic: birds, turnWave, vines, lilyRing, beamFan.
+  drawProps(g, list, front) {
+    const t = this.t;
+    const a = this.a;
+    const d = this.d;
+    const ground = GROUND_LINE;
+    const resolve = (v, fallback) => (v === 'attacker' ? a.x : v === 'defender' ? d.x : typeof v === 'number' ? v : fallback);
+    for (let i = 0; i < list.length; i++) {
+      const p = list[i];
+      const from = p.from === undefined ? 0 : p.from;
+      const to = p.to === undefined ? this.data.frames : p.to;
+      if (t < from || t > to) continue;
+      const age = t - from;
+      const left = to - t;
+      const fade = Math.min(1, age / 10, left / 10);
+      const px = resolve(p.x, d.x);
+      const py = p.y === undefined ? 0 : p.y;
+      const col = p.color || '#9dffbf';
+      g.save();
+      g.globalAlpha = Math.max(0, fade) * (p.alpha === undefined ? 1 : p.alpha);
+      if (p.kind === 'birds') {
+        // Small birds crossing the sky; they stop when `stopAt` passes.
+        const n = p.n || 7;
+        const moving = p.stopAt === undefined || t < p.stopAt;
+        for (let k = 0; k < n; k++) {
+          const bx = px - 260 + ((k * 67 + (moving ? age * 1.6 : (p.stopAt - from) * 1.6) + 40) % 560);
+          const by = -140 + py + (k % 3) * 22 + Math.sin(t * 0.05 + k) * 5;
+          const flap = Math.sin(t * 0.35 + k * 1.7) * 4;
+          g.strokeStyle = p.color || '#3c4a55';
+          g.lineWidth = 1.6;
+          g.beginPath();
+          g.moveTo(bx - 5, by - flap);
+          g.quadraticCurveTo(bx - 2, by - 1, bx, by);
+          g.quadraticCurveTo(bx + 2, by - 1, bx + 5, by - flap);
+          g.stroke();
+        }
+      } else if (p.kind === 'turnWave') {
+        // A soft ring rolling across the field as the flowers turn.
+        const k = Math.min(1, age / Math.max(1, to - from));
+        const rx = px - 120 + k * 240;
+        g.strokeStyle = col;
+        g.lineWidth = 2;
+        g.globalAlpha *= 0.55 * (1 - k);
+        g.beginPath();
+        g.ellipse(rx, ground - 58, 60 + k * 100, 16 + k * 10, 0, 0, Math.PI * 2);
+        g.stroke();
+      } else if (p.kind === 'vines') {
+        // Vines and thorns bursting from the ground and winding up the foe.
+        const rise = Math.min(1, age / 16);
+        const squeeze = Math.sin(t * 0.3) * 2;
+        const n = p.n || 6;
+        for (let k = 0; k < n; k++) {
+          const dir = k % 2 ? 1 : -1;
+          const baseX = px + dir * (10 + (k >> 1) * 14);
+          const topY = ground - py - (72 + (k >> 1) * 10) * rise;
+          g.strokeStyle = k % 3 === 0 ? (p.thorn || '#2f7a3a') : col;
+          g.lineWidth = 4 - (k >> 1) * 0.6;
+          g.beginPath();
+          g.moveTo(baseX + dir * 26 * rise, ground - py);
+          g.bezierCurveTo(
+            baseX - dir * 18,
+            ground - py - 30 * rise,
+            px + dir * (24 - squeeze) + Math.sin(t * 0.2 + k) * 5,
+            ground - py - 44 * rise,
+            px + dir * 4,
+            topY
+          );
+          g.stroke();
+          // Leaf and thorn nubs.
+          for (let m = 1; m <= 3; m++) {
+            const my = ground - py - (18 + m * 16) * rise;
+            if (my < topY) break;
+            g.fillStyle = k % 3 === 0 ? '#c4122a' : '#6fd47a';
+            g.beginPath();
+            g.moveTo(px + dir * (10 - m), my);
+            g.lineTo(px + dir * (22 - m), my - 4);
+            g.lineTo(px + dir * (11 - m), my + 4);
+            g.closePath();
+            g.fill();
+          }
+        }
+      } else if (p.kind === 'lilyRing') {
+        // A ring of spider lilies around the foe; they burst at `burstAt`.
+        const n = p.n || 7;
+        const burstAt = p.burstAt === undefined ? 1e9 : p.burstAt;
+        const open = Math.min(1, age / 18);
+        const burst = t >= burstAt ? Math.min(1, (t - burstAt) / 14) : 0;
+        for (let k = 0; k < n; k++) {
+          const ang = (k / n) * Math.PI * 2 + 0.35;
+          const rx = px + Math.cos(ang) * (52 + (p.r || 40)) * (0.5 + open * 0.5) * (1 + burst * 0.5);
+          const ry = ground - py + 8 + Math.sin(ang) * 16;
+          const sc = (0.8 + Math.sin(ang) * 0.25) * (1 + burst * 1.6);
+          const flick = 0.7 + 0.3 * Math.sin(t * 0.25 + k);
+          if (t >= burstAt) {
+            g.fillStyle = `rgba(255,236,236,${0.8 * (1 - burst)})`;
+            g.beginPath();
+            g.arc(rx, ry - 14 * sc, 30 * sc, 0, Math.PI * 2);
+            g.fill();
+          }
+          // Red petals and long stamens.
+          g.strokeStyle = col;
+          g.lineWidth = 2;
+          for (let m = -2; m <= 2; m++) {
+            const a2 = -Math.PI / 2 + m * 0.42;
+            g.beginPath();
+            g.moveTo(rx, ry);
+            g.quadraticCurveTo(rx + Math.cos(a2) * 14 * sc, ry - 16 * sc, rx + Math.cos(a2) * 22 * sc, ry + Math.sin(a2) * 22 * sc);
+            g.stroke();
+          }
+          g.fillStyle = `rgba(229,56,79,${flick})`;
+          g.beginPath();
+          g.arc(rx, ry - 6 * sc, 5 * sc, 0, Math.PI * 2);
+          g.fill();
+          g.strokeStyle = '#2f7a3a';
+          g.lineWidth = 2;
+          g.beginPath();
+          g.moveTo(rx, ry + 6);
+          g.lineTo(rx, ry - 4 * sc);
+          g.stroke();
+        }
+        // Rising embers.
+        if (t >= burstAt) {
+          for (let k = 0; k < 12; k++) {
+            const ex = px + Math.cos(k * 1.7) * (30 + (t - burstAt) * 3.4);
+            const ey = ground - py - 10 - (t - burstAt) * (2.2 + (k % 3)) * 0.6;
+            g.fillStyle = `rgba(255,150,120,${0.85 * (1 - burst)})`;
+            g.beginPath();
+            g.arc(ex, ey, 2.2, 0, Math.PI * 2);
+            g.fill();
+          }
+        }
+      } else if (p.kind === 'beamFan') {
+        // Sunflowers all around the meadow converging on the target point.
+        const n = p.n || 9;
+        const grow = Math.min(1, age / 10);
+        const col2 = p.color || '#ffd83a';
+        for (let k = 0; k < n; k++) {
+          const sx = px + (k - (n - 1) / 2) * 92;
+          const sy = ground - 96 - (k % 3) * 22;
+          const tx = px;
+          const ty = ground - py;
+          g.strokeStyle = col2;
+          g.globalAlpha = Math.max(0, fade) * (0.5 + 0.3 * Math.sin(t * 0.4 + k));
+          g.lineWidth = 3 + (k % 3) * 1.6;
+          g.beginPath();
+          g.moveTo(sx, sy);
+          g.lineTo(lerp(sx, tx, grow), lerp(sy, ty, grow));
+          g.stroke();
+          g.globalAlpha = Math.max(0, fade);
+          g.fillStyle = `rgba(255,246,190,${0.55 * grow})`;
+          g.beginPath();
+          g.arc(sx, sy, 13, 0, Math.PI * 2);
+          g.fill();
+          g.fillStyle = col2;
+          g.beginPath();
+          g.arc(sx, sy, 7, 0, Math.PI * 2);
+          g.fill();
+        }
+        // The convergence flare.
+        const r = 16 + grow * 26 + Math.sin(t * 0.5) * 3;
+        g.fillStyle = radial(g, `beamFanFlare|${col2}`, 0, r * 2.2, [0, 'rgba(255,255,255,0.95)', 0.35, 'rgba(255,232,150,0.6)', 1, 'rgba(255,216,58,0)']);
+        g.save();
+        g.translate(px, ground - py);
+        g.fillRect(-r * 2.2, -r * 2.2, r * 4.4, r * 4.4);
+        g.restore();
+      } else if (p.kind === 'firePillar') {
+        // A feather-flame column: three nested tongues over a base glow.
+        const grow = Math.min(1, age / 8) * Math.min(1, left / 12 + 0.15);
+        const hh = (p.h || 150) * grow;
+        const ww = (p.w || 46);
+        const outer = p.color || '#ff8a3c';
+        const hot = p.core || '#fff3cc';
+        g.save();
+        g.globalCompositeOperation = 'lighter';
+        g.translate(px, ground - py);
+        g.globalAlpha = 0.55 * grow;
+        g.fillStyle = radial(g, 'propPillarGlow|' + outer, 4, ww * 2.6, [0, 'rgba(255,180,90,0.55)', 0.5, 'rgba(255,90,40,0.18)', 1, 'rgba(0,0,0,0)']);
+        g.fillRect(-ww * 2.6, -ww * 2.6, ww * 5.2, ww * 5.2);
+        const layers = [outer, '#ffb347', '#ffe08a', hot];
+        for (let i = 0; i < 4; i++) {
+          const k = 1 - i * 0.22;
+          const bend = Math.sin(t * 0.3 + i * 1.7) * ww * 0.16;
+          g.fillStyle = layers[i];
+          g.globalAlpha = (0.55 + 0.35 * Math.sin(t * 0.24 + i)) * Math.min(1, age / 5);
+          g.beginPath();
+          g.moveTo(-ww * k * 0.5, 0);
+          g.bezierCurveTo(-ww * k * 0.62, -hh * k * 0.4, bend - ww * k * 0.16, -hh * k * 0.72, bend * 1.6, -hh * k);
+          g.bezierCurveTo(bend + ww * k * 0.26, -hh * k * 0.7, ww * k * 0.62, -hh * k * 0.38, ww * k * 0.52, 0);
+          g.closePath();
+          g.fill();
+        }
+        g.restore();
+        g.globalAlpha = Math.max(0, fade);
+      } else if (p.kind === 'featherFall') {
+        // Ash feathers drifting down: tapered barbs with a quill line.
+        const n = p.n || 18;
+        const cols = p.colors || ['#ff9a3c', '#ffd25e', '#fff1dc', '#3a2a28'];
+        const sp = p.speed || 0.5;
+        for (let k = 0; k < n; k++) {
+          const fx = px + Math.sin(k * 2.4 + t * 0.03) * (p.spread || 90);
+          const fy = ground - py - 150 + ((k * 37 + age * sp * (0.7 + (k % 4) * 0.2)) % 190);
+          const ang = Math.sin(t * 0.06 + k * 1.7) * 0.9 + 0.4;
+          const len = 7 + (k % 3) * 3;
+          g.save();
+          g.translate(fx, fy);
+          g.rotate(ang);
+          g.globalAlpha = Math.max(0, fade) * (0.55 + 0.35 * Math.sin(t * 0.08 + k));
+          g.fillStyle = cols[k % cols.length];
+          g.beginPath();
+          g.moveTo(-len, 0);
+          g.quadraticCurveTo(0, -len * 0.42, len, 0);
+          g.quadraticCurveTo(0, len * 0.42, -len, 0);
+          g.fill();
+          g.strokeStyle = 'rgba(20,10,8,0.55)';
+          g.lineWidth = 0.7;
+          g.beginPath();
+          g.moveTo(-len, 0);
+          g.lineTo(len, 0);
+          g.stroke();
+          g.restore();
+        }
+        g.globalAlpha = Math.max(0, fade);
+      } else if (p.kind === 'burnLine') {
+        // A glowing line on the floor or a wall: scorch marks, burning trails.
+        const x2 = resolve(p.x2 === undefined ? p.x : p.x2, px);
+        const y2 = ground - (p.y2 === undefined ? py : p.y2);
+        const y1 = ground - py;
+        const grow = Math.min(1, age / (p.grow || 10));
+        const ex = lerp(px, x2, grow);
+        const ey = lerp(y1, y2, grow);
+        g.save();
+        g.globalCompositeOperation = 'lighter';
+        g.lineCap = 'round';
+        const flick = 0.65 + 0.35 * Math.sin(t * 0.4 + px * 0.05);
+        g.strokeStyle = p.color || '#ff8a3c';
+        g.globalAlpha = 0.35 * flick;
+        g.lineWidth = (p.w || 14);
+        g.beginPath();
+        g.moveTo(px, y1);
+        g.lineTo(ex, ey);
+        g.stroke();
+        g.globalAlpha = 0.85 * flick;
+        g.lineWidth = (p.w || 14) * 0.4;
+        g.beginPath();
+        g.moveTo(px, y1);
+        g.lineTo(ex, ey);
+        g.stroke();
+        g.strokeStyle = '#fff3cc';
+        g.globalAlpha = 0.8 * flick;
+        g.lineWidth = 2;
+        g.beginPath();
+        g.moveTo(px, y1);
+        g.lineTo(ex, ey);
+        g.stroke();
+        g.restore();
+        g.globalAlpha = Math.max(0, fade);
+      } else if (p.kind === 'sealCircle') {
+        // A ring of fire lines closing on the floor around the foe.
+        const r = (p.r || 110) * Math.min(1, age / 22);
+        const n = p.n || 8;
+        const col2 = p.color || '#ffd25e';
+        g.save();
+        g.globalCompositeOperation = 'lighter';
+        g.lineCap = 'round';
+        g.strokeStyle = col2;
+        g.lineWidth = 2;
+        g.globalAlpha = Math.max(0, fade) * (0.55 + 0.35 * Math.sin(t * 0.3));
+        g.beginPath();
+        g.ellipse(px, ground - py, r, r * 0.26, 0, 0, Math.PI * 2);
+        g.stroke();
+        for (let k = 0; k < n; k++) {
+          const a = (k / n) * Math.PI * 2 + 0.3;
+          const sx = px + Math.cos(a) * r;
+          const sy = ground - py + Math.sin(a) * r * 0.26;
+          g.beginPath();
+          g.moveTo(sx, sy);
+          g.lineTo(sx, sy - 12 - 6 * Math.sin(t * 0.4 + k));
+          g.stroke();
+          g.fillStyle = '#fff3cc';
+          g.beginPath();
+          g.arc(sx, sy, 2.4, 0, Math.PI * 2);
+          g.fill();
+        }
+        g.restore();
+        g.globalAlpha = Math.max(0, fade);
+      } else if (p.kind === 'fireWings') {
+        // A fan of fire feathers behind the attacker, opening with `spread`.
+        const spread = p.spread === undefined ? 1 : clamp(p.spread, 0, 1);
+        const open = Math.min(1, age / 14) * spread;
+        const len = (p.len || 60) * (0.5 + 0.5 * open);
+        const col2 = p.color || '#ff9a3c';
+        const hot = p.hot || '#fff3cc';
+        g.save();
+        g.globalCompositeOperation = 'lighter';
+        for (let side = -1; side <= 1; side += 2) {
+          for (let k = 0; k < 8; k++) {
+            const ang = -1.05 - k * 0.3 * open + Math.sin(t * 0.2 + k) * 0.05;
+            const fl = len * (1 - k * 0.06) * (0.75 + 0.25 * Math.sin(t * 0.3 + k * 1.4));
+            const tipX = px + side * Math.cos(ang + 1.3) * fl;
+            const tipY = ground - py - Math.sin(ang + 1.3) * fl - 6;
+            g.strokeStyle = k % 3 === 2 ? hot : k % 2 ? col2 : '#ff6a22';
+            g.lineWidth = 4 - k * 0.28;
+            g.globalAlpha = Math.max(0, fade) * (0.5 + 0.3 * Math.sin(t * 0.25 + k + side));
+            g.beginPath();
+            g.moveTo(px, ground - py);
+            g.quadraticCurveTo(lerp(px, tipX, 0.55) + side * 4, lerp(ground - py, tipY, 0.5) - 8, tipX, tipY);
+            g.stroke();
+          }
+        }
+        g.restore();
+        g.globalAlpha = Math.max(0, fade);
+      } else if (p.kind === 'phoenix') {
+        // A huge phoenix of fire, built feather by feather as it descends.
+        const k = clamp((t - from) / Math.max(1, to - from), 0, 1);
+        const sz = p.size || 1.2;
+        const ox = px;
+        const oy = ground - py + (1 - k) * 90 - 40;
+        const gold = '#ffd25e';
+        const hot = '#fffbe8';
+        const inner = '#bfe6ff';
+        g.save();
+        g.translate(ox, oy);
+        g.scale(sz, sz);
+        g.globalCompositeOperation = 'lighter';
+        g.globalAlpha = 0.9;
+        g.fillStyle = radial(g, 'propPhoenixGlow', 8, 190, [0, 'rgba(255,248,220,0.75)', 0.35, 'rgba(255,190,90,0.35)', 1, 'rgba(255,120,40,0)']);
+        g.fillRect(-190, -190, 380, 380);
+        // Two wings: nine feathers each, outer ones appear later.
+        for (let side = -1; side <= 1; side += 2) {
+          for (let j = 0; j < 9; j++) {
+            if (k < 0.12 + j * 0.07) continue;
+            const ang = -0.5 - j * 0.22 - k * 0.12;
+            const len = 112 - j * 7;
+            const bx = side * (10 + j * 6);
+            const by = -8 + j * 3;
+            const tipX = bx + side * Math.cos(ang) * len;
+            const tipY = by + Math.sin(ang) * len;
+            g.fillStyle = j < 2 ? inner : j % 2 ? gold : '#ff9a3c';
+            g.globalAlpha = 0.5 + 0.35 * Math.sin(t * 0.3 + j + side);
+            g.beginPath();
+            g.moveTo(bx, by);
+            g.quadraticCurveTo((bx + tipX) / 2, (by + tipY) / 2 - 14, tipX, tipY);
+            g.quadraticCurveTo((bx + tipX) / 2, (by + tipY) / 2 + 8, bx, by);
+            g.fill();
+            g.strokeStyle = hot;
+            g.lineWidth = 1.4;
+            g.beginPath();
+            g.moveTo(bx, by);
+            g.lineTo(tipX, tipY);
+            g.stroke();
+          }
+        }
+        // Body, head, inner blue flame and trailing tail feathers.
+        g.globalAlpha = 0.9;
+        g.fillStyle = gold;
+        g.beginPath();
+        g.ellipse(0, 0, 26, 16, 0, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = hot;
+        g.beginPath();
+        g.ellipse(0, -2, 13, 9, 0, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = inner;
+        g.beginPath();
+        g.ellipse(0, -1, 6, 4, 0, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = gold;
+        g.beginPath();
+        g.ellipse(0, -22, 10, 8, 0, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = hot;
+        g.beginPath();
+        g.moveTo(-3, -26);
+        g.lineTo(0, -42);
+        g.lineTo(4, -26);
+        g.closePath();
+        g.fill();
+        for (let j = 0; j < 5; j++) {
+          g.strokeStyle = j % 2 ? gold : '#ff9a3c';
+          g.lineWidth = 3;
+          g.globalAlpha = 0.6;
+          g.beginPath();
+          g.moveTo(0, 12);
+          g.quadraticCurveTo((j - 2) * 16, 44, (j - 2) * 26 + Math.sin(t * 0.2 + j) * 8, 86);
+          g.stroke();
+        }
+        g.restore();
+        g.globalAlpha = Math.max(0, fade);
+      } else if (p.kind === 'bloomPile') {
+        // Flowers grown over a fallen foe: a soft mound of petals and blooms.
+        const grow = Math.min(1, age / 22);
+        const n = p.n || 14;
+        for (let k = 0; k < n; k++) {
+          const bx = px + Math.sin(k * 2.4) * 54 * grow;
+          const by = ground - py - 6 - ((k * 13) % 26) * grow;
+          const br = (8 + (k % 4) * 3) * grow;
+          g.fillStyle = p.colors ? p.colors[k % p.colors.length] : '#ffd6e7';
+          g.beginPath();
+          for (let m = 0; m < 5; m++) {
+            const a3 = (m / 5) * Math.PI * 2 + k;
+            g.ellipse(bx + Math.cos(a3) * br * 0.5, by + Math.sin(a3) * br * 0.35, br * 0.6, br * 0.3, a3, 0, Math.PI * 2);
+          }
+          g.fill();
+          g.fillStyle = '#9dffbf';
+          g.beginPath();
+          g.arc(bx, by, br * 0.2, 0, Math.PI * 2);
+          g.fill();
+        }
+      }
+      g.restore();
+    }
+  }
+
+  // A procedural spirit half for a cinematic shot: a pink core in a cyan halo,
+  // with a ghost tail. `merge` 0..1 pulls it into the attacker's pose.
+  drawPhantom(g, cfg) {
+    const t = this.t;
+    const a = this.a;
+    const pal = (a.char && a.char.palette) || {};
+    const x = anchorX(this, cfg.x || 'attacker', a.x) + (cfg.dx || 0);
+    const y = GROUND_LINE - (cfg.y === undefined ? 58 : cfg.y);
+    const k = cfg.merge === undefined ? 0 : clamp(cfg.merge, 0, 1);
+    const px = Math.round(lerp(x, a.x, k));
+    const py = Math.round(lerp(y, GROUND_LINE - 58, k));
+    const core = cfg.core || pal.accent || '#ffb6d5';
+    const glow = cfg.color || pal.ghost || '#d8fbff';
+    const alpha = cfg.alpha === undefined ? 1 : cfg.alpha;
+    g.save();
+    g.globalAlpha = alpha * (1 - k * 0.55);
+    for (let i = 1; i <= 5; i++) {
+      g.globalAlpha = alpha * (0.28 - i * 0.035);
+      g.fillStyle = glow;
+      g.beginPath();
+      g.ellipse(px - a.facing * i * 5, py + i * 4 + Math.sin(t * 0.1 + i) * 2, 7 - i, 10 - i, 0, 0, TAU);
+      g.fill();
+    }
+    g.globalAlpha = alpha * 0.22;
+    g.fillStyle = glow;
+    g.beginPath();
+    g.arc(px, py, 20 + Math.sin(t * 0.09) * 2, 0, TAU);
+    g.fill();
+    g.globalAlpha = alpha * 0.7;
+    g.strokeStyle = glow;
+    g.lineWidth = 1;
+    g.beginPath();
+    g.arc(px, py, 13, 0, TAU);
+    g.stroke();
+    g.globalAlpha = alpha;
+    g.fillStyle = core;
+    g.beginPath();
+    g.arc(px, py, 8, 0, TAU);
+    g.fill();
+    g.fillStyle = '#ffffff';
+    g.beginPath();
+    g.arc(px - 1, py - 1, 3, 0, TAU);
+    g.fill();
+    g.restore();
+  }
+
+  // Shimmering copies of the attacker. Each entry is a frozen pose with a
+  // position, an optional path and a lifetime.
+  drawMirages(g, list) {
+    const t = this.t;
+    const a = this.a;
+    for (let i = 0; i < list.length; i++) {
+      const m = list[i];
+      if (m.at !== undefined && t < m.at) continue;
+      if (m.until !== undefined && t >= m.until) continue;
+      let x = m.x;
+      let y = m.y === undefined ? 0 : m.y;
+      if (m.keys && m.keys.length) {
+        let i0 = -1;
+        for (let n = 0; n < m.keys.length; n++) if (m.keys[n].at <= t) i0 = n;
+        if (i0 < 0) {
+          x = m.keys[0].x;
+          y = m.keys[0].y === undefined ? 0 : m.keys[0].y;
+        } else {
+          const k0 = m.keys[i0];
+          const k1 = m.keys[i0 + 1];
+          const raw = k1 ? clamp((t - k0.at) / Math.max(1, k1.at - k0.at), 0, 1) : 1;
+          const e = raw * raw * (3 - 2 * raw);
+          x = k1 ? lerp(k0.x, k1.x, e) : k0.x;
+          y = k1 ? lerp(k0.y === undefined ? 0 : k0.y, k1.y === undefined ? 0 : k1.y, e) : (k0.y || 0);
+        }
+      }
+      drawMirageChar(g, a.char, x, y, m.facing || a.facing, t + i * 7, {
+        anim: m.anim || 'idle',
+        frame: m.frame === undefined ? t * 0.12 : m.frame,
+        alpha: m.alpha === undefined ? 0.62 : m.alpha,
+        scale: m.scale === undefined ? 1 : m.scale,
+        palette: a.palette || 0,
+      });
+    }
+  }
+
+  // Ink-brush stance stamps (a leaping tiger or a crane with spreading wings)
+  // drawn behind the fighters. Each fades in, holds and fades out.
+  drawInkStamps(g, list) {
+    const t = this.t;
+    for (let i = 0; i < list.length; i++) {
+      const s = list[i];
+      if (s.at !== undefined && t < s.at) continue;
+      if (s.until !== undefined && t >= s.until) continue;
+      const start = s.at === undefined ? 0 : s.at;
+      const end = s.until === undefined ? 99999 : s.until;
+      const a = clamp((t - start) / 8, 0, 1) * clamp((end - t) / 14, 0, 1) * (s.alpha === undefined ? 0.85 : s.alpha);
+      const x = anchorX(this, s.x === undefined ? 'attacker' : s.x, this.a.x) + (s.dx || 0);
+      drawInkStampShape(g, x, GROUND_LINE - (s.y || 0), s.shape || 'tiger', s.size || 1, s.dir || -this.a.facing, a, s.color, s.glow);
+    }
+  }
+
+  // Rings of qi rising from the floor around a fighter: a soft additive glow,
+  // a crisp coloured ring and a short white highlight arc.
+  drawQiRings(g, cfg) {
+    const t = this.t;
+    const start = cfg.at === undefined ? this.shot.from : cfg.at;
+    if (t < start) return;
+    if (cfg.until !== undefined && t >= cfg.until) return;
+    const x = anchorX(this, cfg.x || 'attacker', this.a.x) + (cfg.dx || 0);
+    const n = cfg.count || 6;
+    const every = cfg.every || 9;
+    const life = cfg.life || 34;
+    const colors = cfg.colors;
+    g.save();
+    g.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < n; i++) {
+      const born = start + i * every;
+      if (t < born) continue;
+      const age = (t - born) % life;
+      const k = age / life;
+      const y = 4 + k * (cfg.rise || 104);
+      const rx = (cfg.rx || 34) + k * 16;
+      const ry = 7 + k * 3;
+      const wob = Math.sin(t * 0.11 + i * 1.7) * 0.06;
+      const col = colors ? colors[i % colors.length] : cfg.color || RAINBOW[i % RAINBOW.length];
+      const fade = Math.sin(k * Math.PI) * clamp((cfg.until === undefined ? 1 : cfg.until - t) / 10, 0, 1);
+      g.strokeStyle = col;
+      g.globalAlpha = fade * 0.35;
+      g.lineWidth = 5 + (1 - k) * 4;
+      g.beginPath();
+      g.ellipse(x, GROUND_LINE - y, rx, ry, wob, 0, TAU);
+      g.stroke();
+      g.globalAlpha = fade * 0.9;
+      g.lineWidth = 1.3 + (1 - k) * 1.1;
+      g.beginPath();
+      g.ellipse(x, GROUND_LINE - y, rx, ry, wob, 0, TAU);
+      g.stroke();
+      g.strokeStyle = '#ffffff';
+      g.globalAlpha = fade * 0.85;
+      g.lineWidth = 1;
+      g.beginPath();
+      g.ellipse(x, GROUND_LINE - y, rx, ry, wob, -2.4 + i * 0.4, -1.3 + i * 0.4);
+      g.stroke();
+    }
+    g.restore();
+  }
+
+  // Floating Z glyphs for a nap or the sleepy aftermath.
+  drawZzz(g, cfg) {
+    const t = this.t;
+    const start = cfg.at === undefined ? this.shot.from : cfg.at;
+    if (t < start) return;
+    if (cfg.until !== undefined && t >= cfg.until) return;
+    const x = anchorX(this, cfg.x || 'attacker', this.a.x) + (cfg.dx || 0);
+    const baseY = GROUND_LINE - (cfg.y === undefined ? 70 : cfg.y);
+    const n = cfg.count || 3;
+    const every = cfg.every || 8;
+    const life = cfg.life || 28;
+    const rise = cfg.rise || 26;
+    const spread = cfg.spread === undefined ? 12 : cfg.spread;
+    const fadeOut = clamp((cfg.until === undefined ? 1 : cfg.until - t) / 12, 0, 1);
+    g.save();
+    for (let i = 0; i < n; i++) {
+      const age = t - (start + i * every);
+      if (age < 0 || age >= life) continue;
+      const phase = age / life;
+      const zx = x + Math.sin(phase * Math.PI * 1.4 + i * 1.7 + t * 0.02) * spread * (0.4 + phase);
+      const zy = baseY - phase * rise;
+      const a = Math.sin(phase * Math.PI) * fadeOut * (cfg.alpha === undefined ? 0.95 : cfg.alpha);
+      if (a <= 0.02) continue;
+      const sc = i % 2 === 0 ? 2 : 1;
+      drawText(g, 'Z', Math.round(zx), Math.round(zy), {
+        scale: sc,
+        color: cfg.color || '#f6fbff',
+        align: 'center',
+        shadow: '#241a4a',
+        alpha: a,
+      });
+    }
+    g.restore();
+  }
+
+  // A rainbow dragon: either spiralling up around a fighter, or launched across
+  // the stage along the attacker's facing.
+  drawDragon(g, cfg) {
+    const t = this.t;
+    if (t < cfg.at) return;
+    if (cfg.until !== undefined && t >= cfg.until) return;
+    const end = cfg.to === undefined ? cfg.at + 56 : cfg.to;
+    const k = clamp((t - cfg.at) / Math.max(1, end - cfg.at), 0, 1);
+    const e = k * k * (3 - 2 * k);
+    const alpha = clamp((cfg.until === undefined ? 1 : cfg.until - t) / 12, 0, 1) * clamp((t - cfg.at + 1) / 4, 0, 1);
+    if (cfg.mode === 'launch') {
+      const a = this.a;
+      const x0 = a.x + (cfg.offset === undefined ? 26 : cfg.offset) * a.facing;
+      const x1 = anchorX(this, cfg.toX === undefined ? 'defender' : cfg.toX, this.d.x);
+      const x = lerp(x0, x1, e);
+      drawRainbowDragon(g, {
+        mode: 'sweep', x, y: (cfg.y === undefined ? 58 : cfg.y) + (this.d.y || 0),
+        dir: cfg.dir || a.facing, len: cfg.len || 150, amp: cfg.amp || 18,
+        scale: cfg.scale || 1.4, width: cfg.width || 9, t: t * 0.9, alpha,
+      });
+      return;
+    }
+    const a = this.a;
+    const bx = a.x + (cfg.dx || 0);
+    const by = a.y + (cfg.y === undefined ? 8 : cfg.y);
+    drawRainbowDragon(g, {
+      x: bx + Math.sin(t * 0.24) * 34, y: by,
+      len: (cfg.len || 136) * (0.35 + 0.65 * k), amp: cfg.amp || 44,
+      scale: cfg.scale || 1, width: cfg.width || 7, t, alpha,
+    });
+  }
+
+  // A monochrome wash. Canvas blend modes do the desaturation; the petals are
+  // drawn after this, so they keep their colour.
+  drawDesaturate(g, cfg) {
+    const cam = this.game.camera;
+    const x0 = Math.round(cam.x - 380);
+    g.save();
+    g.globalCompositeOperation = 'saturation';
+    g.globalAlpha = cfg.amount === undefined ? 0.9 : cfg.amount;
+    g.fillStyle = '#808080';
+    g.fillRect(x0, -180, 760, 460);
+    g.globalCompositeOperation = 'source-over';
+    g.globalAlpha = 0.12;
+    g.fillStyle = '#9fb0bd';
+    g.fillRect(x0, -180, 760, 460);
+    g.restore();
+  }
+
+  // Falling cherry petals. A fixed table keeps the same frame the same.
+  drawPetals(g, cfg) {
+    const t = cfg.freeze ? (cfg.freezeAt === undefined ? this.shot.from : cfg.freezeAt) : this.t;
+    const cam = this.game.camera;
+    const n = cfg.count || 46;
+    const colors = cfg.colors || ['#ffd6e7', '#fff5fa', '#ff9ec4'];
+    const speed = cfg.speed === undefined ? 0.55 : cfg.speed;
+    g.save();
+    for (let i = 0; i < n; i++) {
+      const seed = i * 137.5;
+      const x = cam.x + ((seed % 760) - 380) + Math.sin(t * 0.03 + i) * 14;
+      const y = ((i * 53 + t * speed * (0.6 + (i % 4) * 0.18)) % 300) - 10;
+      const s = 2 + (i % 3);
+      g.globalAlpha = 0.55 + 0.35 * Math.abs(Math.sin(t * 0.04 + i));
+      g.fillStyle = colors[i % colors.length];
+      g.save();
+      g.translate(Math.round(x), Math.round(y));
+      g.rotate(t * 0.02 + i);
+      g.scale(0.45 + 0.55 * Math.abs(Math.sin(t * 0.05 + i)), 1);
+      g.beginPath();
+      g.moveTo(0, -s * 1.5);
+      g.bezierCurveTo(s * 1.5, -s * 0.7, s * 1.1, s * 0.9, 0, s * 1.4);
+      g.bezierCurveTo(-s * 1.2, s * 0.8, -s * 1.4, -s * 0.6, 0, -s * 1.5);
+      g.fill();
+      g.restore();
+    }
+    g.restore();
+  }
+
+  // A single white cut across the frame, with a short hold.
+  drawCut(g, cfg) {
+    const t = this.t;
+    const at = cfg.at === undefined ? this.shot.from : cfg.at;
+    if (t < at) return;
+    const age = t - at;
+    const hold = cfg.hold === undefined ? 10 : cfg.hold;
+    const a = age < 2 ? age / 2 : age < hold ? 1 : Math.max(0, 1 - (age - hold) / 10);
+    if (a <= 0) return;
+    const cam = this.game.camera;
+    const x0 = cam.x - 380;
+    const y0 = cfg.y === undefined ? 120 : cfg.y;
+    const slope = cfg.slope === undefined ? 0.32 : cfg.slope;
+    g.save();
+    g.globalAlpha = a;
+    g.strokeStyle = cfg.color || '#ffffff';
+    g.lineWidth = cfg.width || 3;
+    g.shadowColor = cfg.color || '#ffffff';
+    g.shadowBlur = 12;
+    g.beginPath();
+    g.moveTo(x0 - 20, y0 - slope * 400);
+    g.lineTo(x0 + 780, y0 + slope * 400);
+    g.stroke();
+    g.globalAlpha = a * 0.5;
+    g.lineWidth = (cfg.width || 3) * 3;
+    g.stroke();
+    g.restore();
   }
 
   // A huge rainbow beam, from the attacker along its facing. This is the same
@@ -831,6 +1677,152 @@ export class ShotPlayer {
     g.restore();
   }
 
+  // Drifting snow across the frame, for a shot with draw.snow.
+  drawSnow(g) {
+    const t = this.t;
+    const cam = this.game.camera;
+    g.save();
+    for (let i = 0; i < this.snowFlakes.length; i++) {
+      const p = this.snowFlakes[i];
+      const y = (p.y + t * p.sp * 0.7) % 290;
+      const x = cam.x + p.x + Math.sin(t * 0.03 + p.ph) * 9;
+      g.globalAlpha = 0.55 + 0.35 * Math.abs(Math.sin(t * 0.04 + i));
+      g.fillStyle = i % 4 === 0 ? '#bfefff' : '#ffffff';
+      g.fillRect(Math.round(x), Math.round(y), p.s, p.s);
+    }
+    g.restore();
+  }
+
+  // A cast of string puppets. When the attacker's pack ships doll art
+  // (familiarSprites), each doll draws with those sprites; a pack without art
+  // falls back to the shared procedural doll (vfx.drawPuppet). Each entry has
+  // x and height y (above the floor), optional `keys` for path animation,
+  // `anim` (sprite animation name), `rate`/`animAt` (sprite frame timing),
+  // `weapon` (procedural fallback only), `string`, `glint`, `at`, `until` and
+  // `glowAt` (white charge before a finale explosion).
+  drawDolls(g, list) {
+    const t = this.t;
+    const pal = (this.a.char && this.a.char.palette) || null;
+    const spr = (this.a.char && this.a.char.familiarSprites) || (this.d.char && this.d.char.familiarSprites) || null;
+    const o = this.dollOpt;
+    o.body = pal && pal.body;
+    o.shade = pal && pal.shade;
+    o.edge = pal && pal.edge;
+    o.accent = (pal && pal.accent) || '#ffd25e';
+    for (let i = 0; i < list.length; i++) {
+      const dl = list[i];
+      if (dl.at !== undefined && t < dl.at) continue;
+      if (dl.until !== undefined && t >= dl.until) continue;
+      let x = dl.x;
+      let y = dl.y;
+      const keys = dl.keys;
+      if (keys && keys.length) {
+        let i0 = -1;
+        for (let n = 0; n < keys.length; n++) if (keys[n].at <= t) i0 = n;
+        if (i0 < 0) {
+          x = keys[0].x;
+          y = keys[0].y;
+        } else {
+          const k0 = keys[i0];
+          const k1 = keys[i0 + 1];
+          const raw = k1 ? clamp((t - k0.at) / Math.max(1, k1.at - k0.at), 0, 1) : 1;
+          const e = raw * raw * (3 - 2 * raw);
+          x = k1 ? lerp(k0.x, k1.x, e) : k0.x;
+          y = k1 ? lerp(k0.y, k1.y, e) : k0.y;
+        }
+      }
+      const px = Math.round(x);
+      const feet = GROUND_LINE - Math.round(y);
+      // Sprite dolls are drawn around their centre, 24 px above the hem mark.
+      const useArt = !!(spr && spr.anims);
+      const py = useArt ? feet - 24 : feet;
+      if (dl.string) {
+        g.save();
+        g.strokeStyle = dl.string === true ? 'rgba(232,240,255,0.55)' : dl.string;
+        g.lineWidth = 1;
+        g.beginPath();
+        g.moveTo(px, -220);
+        g.lineTo(px, useArt ? py - 22 : py - 42);
+        g.stroke();
+        g.restore();
+      }
+      let glow = dl.white || 0;
+      if (dl.glowAt !== undefined && t >= dl.glowAt) glow = Math.max(glow, clamp((t - dl.glowAt) / 8, 0, 1));
+      o.dir = dl.dir || 1;
+      o.weapon = dl.weapon || null;
+      o.glow = glow;
+      // Sprite dolls read best at 0.8 of their field size in a crowded cast.
+      o.scale = dl.scale === undefined ? (useArt ? 0.8 : 1) : dl.scale;
+      o.bob = dl.hang ? Math.sin(t * 0.05 + i * 1.3) * 1.5 : 0;
+      if (useArt) {
+        const baseAt = dl.animAt !== undefined ? dl.animAt : dl.at !== undefined ? dl.at : 0;
+        o.anim = dl.anim || 'idle';
+        o.frame = dl.rate !== undefined ? Math.max(0, t - baseAt) * dl.rate : t * 0.12 + i * 3;
+        o.flash = 0;
+        o.alpha = 1;
+        o.spin = 0;
+        drawDollArt(g, spr, px, py, o);
+      } else {
+        o.glint = dl.glint ? 0.55 + 0.45 * Math.sin(t * 0.22 + i * 1.7) : 0;
+        drawPuppet(g, px, py, o);
+      }
+    }
+  }
+
+  // Silver threads that rise from the attacker's hands out of the frame.
+  drawStrings(g, cfg) {
+    const t = this.t;
+    const n = cfg.n || 4;
+    const x = anchorX(this, cfg.x || 'attacker', this.a.x) + (cfg.dx || 0);
+    const y0 = cfg.y === undefined ? 62 : cfg.y;
+    const spread = cfg.spread === undefined ? 8 : cfg.spread;
+    const top = cfg.top === undefined ? 600 : cfg.top;
+    const color = cfg.color || 'rgba(232,240,255,0.6)';
+    g.save();
+    g.strokeStyle = color;
+    g.lineWidth = 1;
+    for (let i = 0; i < n; i++) {
+      const off = (i - (n - 1) / 2) * spread;
+      const sway = Math.sin(t * 0.06 + i * 1.4) * 2;
+      const hx = x + off;
+      const hy = GROUND_LINE - y0 - (i % 2) * 3;
+      g.beginPath();
+      g.moveTo(Math.round(hx), Math.round(hy));
+      g.lineTo(Math.round(hx + off * 1.8 + sway), GROUND_LINE - top);
+      g.stroke();
+    }
+    g.restore();
+  }
+
+  // Paper scraps and thread ends drifting down after a show (draw.scraps).
+  drawScraps(g) {
+    const t = this.t;
+    const cam = this.game.camera;
+    const pal = (this.a.char && this.a.char.palette) || {};
+    g.save();
+    for (let i = 0; i < this.scraps.length; i++) {
+      const p = this.scraps[i];
+      const y = ((p.y + t * p.sp * 0.9) % 310) - 16;
+      const x = cam.x + p.x + Math.sin(t * 0.025 + p.ph) * 14;
+      if (p.thread) {
+        g.globalAlpha = 0.55;
+        g.strokeStyle = '#dfe8ff';
+        g.lineWidth = 1;
+        g.beginPath();
+        g.moveTo(Math.round(x), Math.round(y));
+        g.lineTo(Math.round(x + 3), Math.round(y + 9));
+        g.lineTo(Math.round(x - 1), Math.round(y + 15));
+        g.stroke();
+      } else {
+        g.globalAlpha = 0.85;
+        g.fillStyle = i % 4 === 0 ? pal.accent || '#ffd25e' : i % 4 === 1 ? '#f6ecd4' : i % 4 === 2 ? '#9fd0ff' : '#ffffff';
+        const wob = Math.abs(Math.sin(t * 0.08 + p.ph));
+        g.fillRect(Math.round(x), Math.round(y), Math.round(p.w * (0.4 + 0.6 * wob)), p.h);
+      }
+    }
+    g.restore();
+  }
+
   drawFloorSeal(g) {
     const d = this.d;
     const cx = d.x;
@@ -992,7 +1984,10 @@ export class ShotPlayer {
     // The move name, on screen for the first 40 frames.
     if (t < 40) {
       const slide = t < 8 ? t / 8 : t < 30 ? 1 : Math.max(0, 1 - (t - 30) / 9);
-      vfx.cutIn(g, 8, 22, 320, 74, {
+      // Widen the cut-in plate to fit the move name.
+      const nameW = textWidth(d.name || '', 2);
+      const cw = Math.min(W - 16, Math.max(320, 128 + nameW + 26));
+      vfx.cutIn(g, 8, 22, cw, 74, {
         name: d.name,
         sub: 'LEVEL 3 SUPER',
         color: d.theme.glow,
@@ -1009,20 +2004,25 @@ export class ShotPlayer {
         // A long line wraps onto two rows instead of running off the frame.
         const rows = textWidth(this.line.text, 2) > W - 32 ? wrapText(this.line.text, 34) : [this.line.text];
         const top = H - 58 - (rows.length - 1) * 14;
+        // A subtitle may carry a register tag (SWEET / WICKED). The tag tints
+        // the line and shows on the right; it is presentation only.
+        const reg = this.line.register ? String(this.line.register).toUpperCase() : null;
+        const regCol = reg === 'WICKED' ? '#ff8a97' : reg === 'SWEET' ? '#ffd6e7' : d.theme.glow;
         g.save();
         g.globalAlpha = a;
         g.fillStyle = 'rgba(4,8,11,0.74)';
         g.fillRect(0, top, W, 24 + (rows.length - 1) * 14);
-        g.fillStyle = d.theme.glow;
+        g.fillStyle = regCol;
         g.fillRect(0, top, W, 1);
         for (let i = 0; i < rows.length; i++) {
           drawText(g, rows[i], W / 2, top + 6 + i * 14, {
             scale: 2,
-            color: '#f2fbff',
+            color: reg ? regCol : '#f2fbff',
             align: 'center',
             shadow: '#000000',
           });
         }
+        if (reg) drawText(g, `[${reg}]`, W - 8, top + 6, { scale: 1, color: regCol, align: 'right', shadow: '#000000' });
         g.restore();
       }
     }
@@ -1039,9 +2039,53 @@ export class ShotPlayer {
       });
     }
 
-    // A held frame over the blast, so the freeze reads as a stop.
-    if (this.shot && this.shot.hold && t >= this.shot.from + 6 && t < this.shot.from + 13) {
-      vfx.holdFrame(g, W, H, t, '#ffffff');
+    // A data-driven overlay counter (ammo, stock, anything). `values` is a
+    // list of { at, v } steps; the last step at or before t wins.
+    const oc = this.shot && this.shot.draw && this.shot.draw.overlayCounter;
+    if (oc && Array.isArray(oc.values)) {
+      let cur = null;
+      for (let i = 0; i < oc.values.length; i++) {
+        if (t >= oc.values[i].at) cur = oc.values[i];
+      }
+      if (cur) {
+        const age = t - cur.at;
+        const fresh = age < 4 ? 1 + (4 - age) * 0.06 : 1;
+        const col = oc.color || d.theme.glow;
+        const cx2 = oc.x === undefined ? 20 : oc.x;
+        const cy2 = oc.y === undefined ? 20 : oc.y;
+        const text = (oc.label ? oc.label + ' ' : '') + cur.v;
+        g.save();
+        g.globalAlpha = 0.82;
+        g.fillStyle = 'rgba(4,8,11,0.62)';
+        g.fillRect(cx2 - 6, cy2 - 4, textWidth(text, 2) + 20, 24);
+        if (fresh > 1.02) {
+          g.globalAlpha = 0.35;
+          g.fillStyle = col;
+          g.fillRect(cx2 - 6, cy2 - 4, textWidth(text, 2) + 20, 24);
+        }
+        g.globalAlpha = 1;
+        g.restore();
+        drawText(g, text, cx2, cy2, {
+          scale: 2,
+          color: cur.v === 0 ? '#ffffff' : col,
+          align: 'left',
+          shadow: '#000000',
+        });
+        // A row of pips under the number, so the count reads at a glance.
+        const pips = oc.pips === undefined ? 6 : oc.pips;
+        for (let i = 0; i < pips; i++) {
+          g.fillStyle = i < cur.v ? col : 'rgba(255,255,255,0.18)';
+          g.fillRect(cx2 + i * 9, cy2 + 22, 6, 4);
+        }
+      }
+    }
+
+    // A held frame over the blast, so the freeze reads as a stop. `holdAt` can
+    // pin the hold to an impact frame instead of the start of the shot.
+    if (this.shot && (this.shot.hold || this.shot.holdAt !== undefined)) {
+      const hs = this.shot.holdAt !== undefined ? this.shot.holdAt : this.shot.from + 6;
+      const hl = this.shot.holdLen !== undefined ? this.shot.holdLen : 7;
+      if (t >= hs && t < hs + hl) vfx.holdFrame(g, W, H, t, '#ffffff');
     }
   }
 
@@ -1057,6 +2101,7 @@ export class ShotPlayer {
         facing: a.x >= d.x ? 1 : -1,
         state: 'knockdown',
         stun: TUNE.knockdownStun || 38,
+        freezeImmune: this.data.freezeImmune || 0,
       },
     };
   }
