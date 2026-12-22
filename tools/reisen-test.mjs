@@ -79,7 +79,7 @@ test('pack is registered in characters/index.json', () => {
   ok(idx.characters.includes('reisen'));
 });
 test('unknown move ids are reported by the validator', () => {
-  const pack = JSON.parse(fs.readFileSync('characters/reisen/character.json', 'utf8'));
+  const pack = JSON.parse(fs.readFileSync('characters/touhou/reisen/character.json', 'utf8'));
   pack.specialInput.neutral = 'NOPE';
   const { errors } = validatePack('reisen', pack);
   ok(errors.some((e) => e.includes('NOPE')), 'expected unknown move error');
@@ -932,10 +932,10 @@ test('cinematic shot data: LUNATIC RED EYES, 330 frames, 6 hits summing to 300, 
   const subs = shot.events.filter((e) => e.type === 'subtitle');
   eq(subs.length, 5, 'one subtitle for each speaking shot');
   ok(subs.every((e) => typeof e.voice === 'string' && e.voice), 'every subtitle stores a voice id');
-  const packRaw = JSON.parse(fs.readFileSync('characters/reisen/character.json', 'utf8'));
+  const packRaw = JSON.parse(fs.readFileSync('characters/touhou/reisen/character.json', 'utf8'));
   for (const e of subs) {
     const file = packRaw.voice[e.voice] || e.voice;
-    ok(packRaw.voice[e.voice] === undefined || fs.existsSync('characters/reisen/' + file), 'voice file for ' + e.voice);
+    ok(packRaw.voice[e.voice] === undefined || fs.existsSync('characters/touhou/reisen/' + file), 'voice file for ' + e.voice);
   }
   ok(shot.refillAmmo, 'refills the magazine at the end');
   eq(shot.backdropId, undefined);

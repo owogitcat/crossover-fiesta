@@ -89,7 +89,7 @@ Added scaling is the parkour combo-scaling step (`parkour.comboScaleStep` 0.06 p
 
 ## Frame-cost report
 
-Frame data is startup/active/recovery at 60 fps from `characters/mokou/character.json` (engine-normalized: same numbers as the move list). Advantage uses the engine rule: hit advantage = hitstun + TUNE.hitstunBonus (7) - (total - startup); block advantage = blockstun - (total - startup); KD = knockdown on hit; "—" = utility move with no hit.
+Frame data is startup/active/recovery at 60 fps from `characters/touhou/mokou/character.json` (engine-normalized: same numbers as the move list). Advantage uses the engine rule: hit advantage = hitstun + TUNE.hitstunBonus (7) - (total - startup); block advantage = blockstun - (total - startup); KD = knockdown on hit; "—" = utility move with no hit.
 
 | Move | Frames (S/A/R) | Total | Hit adv | Block adv | Dmg |
 |---|---|---:|---:|---:|---:|
@@ -130,7 +130,7 @@ Frame data is startup/active/recovery at 60 fps from `characters/mokou/character
 
 ## Tuning changes (applied)
 
-Values come from `tools/mokou-pack.py` (run `python3 tools/mokou-pack.py` to rebuild `characters/mokou/character.json`).
+Values come from `tools/mokou-pack.py` (run `python3 tools/mokou-pack.py` to rebuild `characters/touhou/mokou/character.json`).
 
 | Area | Parameter | Before | After | Why |
 |---|---|---|---|---|

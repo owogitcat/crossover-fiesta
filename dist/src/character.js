@@ -1,7 +1,8 @@
 // Character definitions + asset pack loading.
 //
-// Drop a pack into characters/<id>/ with a character.json and either a sprite sheet
-// or an animated GIF. The game slices it and swaps the procedural mannequin for it.
+// Drop a Touhou pack into characters/touhou/<id>/ (or another pack into
+// characters/<id>/) with a character.json and either a sprite sheet or an
+// animated GIF. The game slices it and swaps the procedural mannequin for it.
 // If nothing is found, the mannequin is drawn with code.
 
 import { buildMoveset, MOVE_ORDER, prepareMove } from './moves.js';
@@ -619,15 +620,24 @@ export function artFor(spr, img, palette = 0) {
   return out;
 }
 
+// Touhou packs live in characters/touhou/<id>/. The template mannequin and any
+// future non-Touhou pack live in characters/<id>/.
+const PACK_ROOTS = ['characters/touhou/', 'characters/'];
+
 export async function loadCharacterPack(id = 'mannequin') {
-  try {
-    const res = await fetch(`characters/${id}/character.json`, { cache: 'no-store' });
-    if (!res.ok) return null;
-    const data = await res.json();
-    return data;
-  } catch (err) {
-    return null;
+  for (const root of PACK_ROOTS) {
+    try {
+      const res = await fetch(`${root}${id}/character.json`, { cache: 'no-store' });
+      if (!res.ok) continue;
+      const data = await res.json();
+      // The folder is the pack's home for sprites, voices and sounds.
+      data.packDir = `${root}${id}/`;
+      return data;
+    } catch (err) {
+      /* try the next folder */
+    }
   }
+  return null;
 }
 
 async function loadImage(src) {
@@ -656,10 +666,9 @@ async function decodeGif(url) {
   return frames;
 }
 
-function buildSpriteSet(pack, id) {
+function buildSpriteSet(pack, dir) {
   const sprite = pack.sprite;
   if (!sprite) return null;
-  const dir = `characters/${id}/`;
   const palettes = pack.palettes || [];
   // Every sprite pack ends with a CUSTOM entry. The player sets each colour
   // slot in the palette editor; it starts with no slot changed.
@@ -924,6 +933,7 @@ export async function buildCharacter(pack, fallback = MANNEQUIN, folderId = '') 
     ...fallback,
     ...pack,
     id,
+    packDir: pack.packDir || `characters/${id}/`,
     name: pack.name || fallback.name,
     palette: { ...fallback.palette, ...(pack.palette || {}) },
     intro: { ...fallback.intro, ...(pack.intro || {}) },
@@ -938,7 +948,7 @@ export async function buildCharacter(pack, fallback = MANNEQUIN, folderId = '') 
       if (base.moves[id]) prepareMove(base.moves[id]);
     }
   }
-  const spriteSet = buildSpriteSet(pack, base.id);
+  const spriteSet = buildSpriteSet(pack, base.packDir);
   base.sprites = spriteSet ? await loadSprites(spriteSet) : null;
   // A custom palette saved in the browser comes back with the pack.
   restoreCustomPalette(base);
@@ -947,7 +957,7 @@ export async function buildCharacter(pack, fallback = MANNEQUIN, folderId = '') 
   // system keeps its procedural doll.
   const famSprite = pack.familiars && pack.familiars.sprite;
   base.familiarSprites = famSprite
-    ? await loadSprites({ pack: famSprite, dir: `characters/${base.id}/`, src: '' })
+    ? await loadSprites({ pack: famSprite, dir: base.packDir, src: '' })
     : null;
   return base;
 }

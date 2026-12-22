@@ -149,6 +149,23 @@ export class AIInput {
     this.apReactAt = 0;
     this.apCd = 0;
     this.apRoll = 0;
+    // Companion spell packs: a zoner brain for the CPU and reaction reads for
+    // the opponent facing one. Both run only when a pack has a `companion`.
+    this.zoner = !!(me && me.char && me.char.companion && me.char.ai && me.char.ai.archetype === 'zoner');
+    this.foeZoner = !!(foe && foe.char && foe.char.companion && foe.char.ai && foe.char.ai.archetype === 'zoner');
+    this.zCd = 0;
+    this.zBarrierFor = null;
+    this.zBarrierAt = 0;
+    this.zJumpReadFor = null;
+    this.zJumpReadAt = 0;
+    this.zJumpReadGo = false;
+    this.azSeenBeam = null;
+    this.azBeamReactAt = 0;
+    this.azBeamAct = 'block';
+    this.azDrainKey = null;
+    this.azDrainReactAt = 0;
+    this.azTeleSeen = null;
+    this.azTeleReactAt = 0;
   }
 
   note(text) {
@@ -1130,6 +1147,317 @@ export class AIInput {
     this.press(button);
   }
 
+  // Human reaction delay from a pack's `ai.reaction` band, in frames.
+  reactionOf(f, lo = 10, hi = 16) {
+    const r = f && f.char && f.char.ai && f.char.ai.reaction;
+    if (Array.isArray(r) && r.length === 2) return Math.round(r[0] + Math.random() * (r[1] - r[0]));
+    return lo + Math.floor(Math.random() * (hi - lo + 1));
+  }
+
+  // ---------------------------------------------------------------- zoner brain
+  // CPU for a pack with a floating companion and `ai.archetype === 'zoner'`.
+  // Everything comes from data: the hold special, the blink, the air-only
+  // anti-air, the barrier, the shot-list super, the field super and the live
+  // beam. A pack without these blocks never enters here.
+  zonerThink() {
+    const me = this.me;
+    const foe = this.foe;
+    const game = this.game;
+    const moves = me.char.moves || {};
+    const dist = Math.abs(foe.x - me.x);
+    const dir = foe.x >= me.x ? 1 : -1;
+    const fwd = dir > 0 ? 'right' : 'left';
+    const back = dir > 0 ? 'left' : 'right';
+    const hold = (k) => { this.held[k] = true; };
+    const R = this.reactionOf(me);
+    const mana = me.resource === undefined ? 100 : me.resource;
+    if (this.cooldown > 0) this.cooldown--;
+    if (this.zCd > 0) this.zCd--;
+
+    // ---- live beam in progress: aim the band and release early if the foe left it.
+    const beam = ((game.liveSupers && game.liveSupers.items) || []).find((it) => it && it.isBeam && !it.done && it.owner === me);
+    if (beam) {
+      if (beam.phase === 'beam') {
+        const c = beam.aimCenter;
+        const half = beam.thicknessAt(beam.phaseFrame) / 2;
+        const foeY = (foe.y || 0) + 30;
+        const ahead = (foe.x - beam.bookPoint().x) * me.facing > 0;
+        const inBand = ahead && foeY >= c - half - 4 && foeY <= c + half + 4 && foe.state !== 'ko';
+        if (foeY < c - 2) hold('down');
+        else if (foeY > c + 2) hold('up');
+        if (!inBand && beam.phaseFrame >= beam.def.earlyRelease.after + 4 && this.cooldown <= 0) {
+          this.press('S');
+          this.cooldown = 12;
+          this.note('BEAM EARLY RELEASE - FOE LEFT THE BAND');
+        }
+      }
+      return;
+    }
+    if (me.state === 'charge') return;
+    if (me.state === 'attack') {
+      if (foe.state === 'attack' && foe.move && foe.move.dmg > 0 && dist < 140) hold(back);
+      return;
+    }
+    if (me.state === 'dizzy' || me.state === 'hitstun' || me.state === 'blockstun' || me.state === 'launched') return;
+    if (!(me.state === 'idle' || me.state === 'walk' || me.state === 'crouch')) return;
+
+    const foeDown = foe.state === 'knockdown' || (foe.state === 'launched' && foe.y > 20);
+    const foeAir = !foe.grounded || (foe.y || 0) > 16;
+    const nearWall = me.x < 90 || me.x > STAGE_W - 90;
+
+    // ---- barrier against a projectile in flight, after a reaction delay.
+    const incoming = (game.projectiles || []).find((p) => !p.dead && p.owner === foe && p.def && p.def.dmg > 0 && Math.abs(p.x - me.x) < 150);
+    if (incoming && moves['412S'] && !me.barrier && mana >= 25 && this.zCd <= 0) {
+      if (this.zBarrierFor !== incoming) {
+        this.zBarrierFor = incoming;
+        this.zBarrierAt = this.frame + R;
+      }
+      if (this.frame >= this.zBarrierAt) {
+        this.holdKeys('S', [back], back, 2);
+        this.zCd = 24;
+        this.cooldown = 20;
+        this.zBarrierFor = null;
+        this.note('ARCANE BARRIER vs PROJECTILE');
+        return;
+      }
+    }
+    // ---- block a swing or a projectile when close.
+    if (foe.state === 'attack' && foe.move && foe.move.dmg > 0 && !foe.move.projectile && dist < 140) {
+      hold(back);
+      if (foe.move.guard === 'low') hold('down');
+      return;
+    }
+    if (incoming && dist < 150) {
+      hold(back);
+      return;
+    }
+
+    // ---- levitate only on a read jumper: delayed, rolled once per jump.
+    if (foeAir && foe.y > 24 && dist < 110 && moves['623S'] && mana >= 15 && !foeDown) {
+      if (this.zJumpReadFor !== foe) {
+        this.zJumpReadFor = foe;
+        this.zJumpReadAt = this.frame + R + 2;
+        this.zJumpReadGo = Math.random() < 0.45 + (this.level - 1) * 0.15;
+      }
+      if (this.zJumpReadGo && this.frame >= this.zJumpReadAt && this.zCd <= 0) {
+        this.holdKeys('S', [fwd], fwd, 3);
+        this.zCd = 30;
+        this.cooldown = 26;
+        this.zJumpReadGo = false;
+        this.note(`LEVITATE READ (FOE AIR ${Math.round(foe.y)}PX)`);
+        return;
+      }
+    } else if (!foeAir) {
+      this.zJumpReadFor = null;
+    }
+
+    // ---- teleport away from corner pressure (down + S, then hold forward so
+    // the blink picks the held direction; down-forward + S is the missile).
+    if (nearWall && dist < 120 && !foeDown && moves['214S'] && mana >= 20 && me.blinkCharges > 0 && this.zCd <= 0 && Math.random() < 0.5 && (foe.state === 'attack' || dist < 95 || Math.abs(foe.vx || 0) > 0.6)) {
+      this.holdKeys('S', ['down'], fwd, 2);
+      this.zCd = 40;
+      this.cooldown = 30;
+      this.note('TELEPORT OUT OF CORNER PRESSURE');
+      return;
+    }
+
+    // ---- drained: no spells, so retreat and guard.
+    if (me.drainedTimer > 0) {
+      if (dist < 170) hold(back);
+      else if (dist > 300) hold(fwd);
+      return;
+    }
+
+    // ---- supers: the finisher first (supers cost no mana, so the mana floor
+    // does not gate it), then SP1/SP2. While the meter is high the CPU mostly
+    // saves for SP3 instead of spending it on the cheaper supers.
+    const floor = me.char.ai.manaFloor === undefined ? 40 : me.char.ai.manaFloor;
+    if (this.cooldown <= 0) {
+      const sp3 = moves.SP3;
+      const sp2 = moves.SP2;
+      const sp1 = moves.SP1;
+      if (me.meter >= 300 && sp3 && (foeDown || dist > 380) && Math.random() < 0.5) {
+        this.press('P');
+        this.press('H');
+        this.cooldown = 60;
+        this.note(`SP3 ${foeDown ? 'ON KNOCKDOWN' : `AT LONG RANGE (${Math.round(dist)}PX)`}`);
+        return;
+      }
+      if (mana > floor && me.meter < 300) {
+        const save = me.meter >= 200 ? 0.1 : 0.32;
+        if (me.meter >= 200 && sp2 && dist > 120 && dist < 420 && Math.random() < save) {
+          this.press('P');
+          this.press('M');
+          this.cooldown = 46;
+          this.note('SP2 GRAVITY WELL');
+          return;
+        }
+        if (me.meter >= 100 && sp1 && dist > 140 && dist < 360 && !foeDown && Math.random() < save) {
+          this.press('P');
+          this.press('L');
+          this.cooldown = 40;
+          this.note('SP1 STAR BARRAGE');
+          return;
+        }
+      }
+    }
+
+    // ---- magic missile: charged on a turtle, tap otherwise.
+    const missile = moves['236S'];
+    if (missile && this.cooldown <= 0 && this.zCd <= 0 && dist > 150 && !foeDown && mana >= 8) {
+      const turtle = foe.state === 'blockstun' || foe.state === 'crouch' || (foe.blockHeld && dist > 200);
+      const charge = turtle && moves['236S_CH'] && mana >= 16 && Math.random() < 0.55;
+      if (charge) {
+        this.holdKeys('S', ['down', fwd], fwd, 3);
+        this.holdBut = 'S';
+        this.holdButTimer = 15 + R;
+        this.holdDir = fwd;
+        this.holdTimer = 5;
+        this.cooldown = 44;
+        this.zCd = 22;
+        this.note('CHARGED MAGIC MISSILE ON TURTLE');
+        return;
+      }
+      if (Math.random() < 0.5) {
+        this.holdKeys('S', ['down', fwd], fwd, 3);
+        this.cooldown = 24;
+        this.note('MAGIC MISSILE');
+        return;
+      }
+    }
+
+    // ---- normals at close range (clean, medium range, not fast).
+    if (dist < 96 && this.cooldown <= 0) {
+      if (dist < 62) {
+        this.press('L');
+        this.cooldown = 16;
+        this.note('PAGE FLICK');
+        return;
+      }
+      this.press('M');
+      this.cooldown = 22;
+      this.note('BOOK CROSS');
+      return;
+    }
+
+    // ---- spacing: keep the preferred range.
+    const pref = me.char.ai.preferredRange || [230, 420];
+    if (dist < pref[0]) hold(back);
+    else if (dist > pref[1]) hold(fwd);
+  }
+
+  // ------------------------------------------------------------ anti-zoner reads
+  // Reaction reads for any CPU fighting a companion spell pack: attack her
+  // during the beam charge, block or leave the band, burst out, punish a
+  // drained caster or a teleport. Every read waits a human reaction delay.
+  antiZonerThink() {
+    const me = this.me;
+    const foe = this.foe;
+    const game = this.game;
+    const dist = Math.abs(foe.x - me.x);
+    const dir = foe.x >= me.x ? 1 : -1;
+    const fwd = dir > 0 ? 'right' : 'left';
+    const back = dir > 0 ? 'left' : 'right';
+    const hold = (k) => { this.held[k] = true; };
+    if (this.cooldown > 0) this.cooldown--;
+    const R = this.reactionOf(foe);
+    const neutral = me.state === 'idle' || me.state === 'walk' || me.state === 'crouch' || me.state === 'blockstun';
+
+    const beam = ((game.liveSupers && game.liveSupers.items) || []).find((it) => it && it.isBeam && !it.done && it.owner === foe);
+    if (beam) {
+      if (this.azSeenBeam !== beam) {
+        this.azSeenBeam = beam;
+        this.azBeamReactAt = this.frame + R;
+        this.azBeamAct = Math.random() < 0.5 ? 'block' : 'jump';
+      }
+      if (this.frame < this.azBeamReactAt) return true;
+      if (beam.phase === 'charge' || beam.phase === 'telegraph') {
+        if (dist < 150 && neutral && this.cooldown <= 0) {
+          hold(fwd);
+          this.press(dist < 70 ? 'L' : 'M');
+          this.cooldown = 14;
+          this.note('ATTACK TWILIGHT DURING THE BEAM CHARGE');
+          return true;
+        }
+        if (neutral) {
+          if (dist > 150) hold(fwd);
+          if (beam.phase === 'telegraph' && this.azBeamAct === 'block') hold(back);
+          return true;
+        }
+        return false;
+      }
+      if (beam.phase === 'beam') {
+        if (me.state === 'hitstun' || me.state === 'launched') {
+          if (!me.superHit && me.canSpendDrive && me.canSpendDrive(TUNE.burstCost) && this.cooldown <= 0) {
+            this.press('D');
+            this.cooldown = 20;
+            this.note('BURST OUT OF THE BEAM');
+            return true;
+          }
+          return false;
+        }
+        if (neutral && this.azBeamAct === 'block') {
+          hold(back);
+          const c = beam.aimCenter;
+          const half = beam.thicknessAt(beam.phaseFrame) / 2;
+          if ((me.y || 0) + 30 > c - half + 12) hold('down');
+          return true;
+        }
+        if (neutral && this.azBeamAct === 'jump') {
+          if (beam.aimCenter > 74) hold('down');
+          else if (me.grounded) {
+            this.press('up');
+            this.azBeamAct = 'block';
+          }
+          return true;
+        }
+      }
+      return false;
+    }
+    this.azSeenBeam = null;
+
+    // ---- punish drained Twilight: rush in and press a button.
+    if (foe.drainedTimer > 0) {
+      if (this.azDrainReactAt <= 0) this.azDrainReactAt = this.frame + R;
+      if (this.frame < this.azDrainReactAt) return false;
+      if (neutral && this.cooldown <= 0) {
+        if (dist > 70) {
+          hold(fwd);
+          return true;
+        }
+        this.press(this.level >= 2 ? 'M' : 'L');
+        this.cooldown = 12;
+        this.azDrainReactAt = this.frame + 30;
+        this.note('PUNISH DRAINED CASTER');
+        return true;
+      }
+      return false;
+    }
+    this.azDrainReactAt = 0;
+
+    // ---- punish a teleport: attack the landing after a reaction delay.
+    if (foe.state === 'attack' && foe.move && foe.move.blink) {
+      if (this.azTeleSeen !== foe.move) {
+        this.azTeleSeen = foe.move;
+        this.azTeleReactAt = this.frame + R;
+      }
+      if (this.frame < this.azTeleReactAt) return false;
+      if (neutral && this.cooldown <= 0) {
+        if (dist > 120) {
+          hold(fwd);
+          return true;
+        }
+        this.press('M');
+        this.cooldown = 14;
+        this.note('PUNISH TELEPORT');
+        return true;
+      }
+      return false;
+    }
+    this.azTeleSeen = null;
+    return false;
+  }
+
   // ---------------------------------------------------------------- thinking
 
   update() {
@@ -1158,6 +1486,9 @@ export class AIInput {
     // read. Packs without `ammo` never enter here and keep the old flow.
     if (this.gunner) return this.gunnerThink();
     if (this.foeGunner && this.antiGunnerThink(foeDist)) return;
+    // Companion spell packs: zoner CPU and anti-zoner reads, data-gated.
+    if (this.zoner) return this.zonerThink();
+    if (this.foeZoner && this.antiZonerThink()) return;
     if (this.parkour) return this.parkourThink();
     if (this.foeParkour && this.antiParkourThink(foeDist)) return;
 

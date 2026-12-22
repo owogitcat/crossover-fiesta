@@ -2,7 +2,7 @@
 //
 //   node tools/validate-cirno.mjs
 //
-// It loads characters/cirno/character.json through the real buildMoveset and
+// It loads characters/touhou/cirno/character.json through the real buildMoveset and
 // TUNE, prints the frame table, checks both sample combos against the engine's
 // own cancel rules and stun timing, and simulates chill/freeze for 1200 frames
 // to prove the freeze cannot chain into a lock.
@@ -15,7 +15,7 @@ import { bookFor, addStatus, thaw, tickStatuses } from '../src/status.js';
 
 const id = 'cirno';
 const root = process.cwd();
-const packPath = path.join(root, 'characters', id, 'character.json');
+const packPath = path.join(root, 'characters', 'touhou', id, 'character.json');
 const problems = [];
 const notes = [];
 const fail = (msg) => problems.push(msg);
@@ -117,7 +117,7 @@ if (spr && spr.sources) {
   }
   if (missingAnim.length) fail(`sprite.sources is missing: ${missingAnim.join(', ')}`);
   const gifSize = (file) => {
-    const b = fs.readFileSync(path.join(root, 'characters', id, file));
+    const b = fs.readFileSync(path.join(root, 'characters', 'touhou', id, file));
     if (b.toString('ascii', 0, 3) !== 'GIF') return null;
     return [b[6] | (b[7] << 8), b[8] | (b[9] << 8)];
   };
@@ -340,7 +340,7 @@ notes.push('break-on-hit and immunity both hold');
 // ------------------------------------------------------------------ report
 
 const pad = (s, n) => String(s).padEnd(n);
-console.log(`\n${pack.name} — ${pack.tag}  (pack: characters/${id}/character.json)\n`);
+console.log(`\n${pack.name} — ${pack.tag}  (pack: characters/touhou/${id}/character.json)\n`);
 console.log(pad('SLOT', 7) + pad('MOVE', 16) + pad('S/A/R', 10) + pad('DMG', 5) + pad('CHILL', 7) + pad('HIT', 5) + pad('BLK', 5) + 'CANCELS');
 console.log('-'.repeat(100));
 for (const r of rows) {

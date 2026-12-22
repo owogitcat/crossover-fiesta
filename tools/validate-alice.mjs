@@ -2,7 +2,7 @@
 //
 //   node tools/validate-alice.mjs
 //
-// Loads characters/alice/character.json through the real buildMoveset and TUNE,
+// Loads characters/touhou/alice/character.json through the real buildMoveset and TUNE,
 // prints the frame table, checks both sample combos against the engine's cancel
 // rules and stun timing, then runs the doll lifecycle through the real Familiar
 // class: spawn, command, damage, death, cooldown, respawn.
@@ -14,7 +14,7 @@ import { TUNE } from '../src/config.js';
 
 const id = 'alice';
 const root = process.cwd();
-const packPath = path.join(root, 'characters', id, 'character.json');
+const packPath = path.join(root, 'characters', 'touhou', id, 'character.json');
 const problems = [];
 const notes = [];
 const fail = (msg) => problems.push(msg);
@@ -76,7 +76,7 @@ if (!spr) {
   }
   if (missingAnim.length) fail(`sprite.sources is missing: ${missingAnim.join(', ')}`);
   const gifSize = (file) => {
-    const p = path.join(root, 'characters', id, file);
+    const p = path.join(root, 'characters', 'touhou', id, file);
     if (!fs.existsSync(p)) return null;
     const b = fs.readFileSync(p);
     if (b.toString('ascii', 0, 3) !== 'GIF') return null;
@@ -150,7 +150,7 @@ else {
       if (!srcs[need]) fail(`familiars.sprite.sources is missing ${need}`);
     }
     const gifSize = (file) => {
-      const p = path.join(root, 'characters', id, file);
+      const p = path.join(root, 'characters', 'touhou', id, file);
       if (!fs.existsSync(p)) return null;
       const b = fs.readFileSync(p);
       if (b.toString('ascii', 0, 3) !== 'GIF') return null;
@@ -419,7 +419,7 @@ if (famMod) {
 // ------------------------------------------------------------------ report
 
 const pad = (s, n) => String(s).padEnd(n);
-console.log(`\n${pack.name} — ${pack.tag}  (pack: characters/${id}/character.json)\n`);
+console.log(`\n${pack.name} — ${pack.tag}  (pack: characters/touhou/${id}/character.json)\n`);
 console.log(pad('SLOT', 7) + pad('MOVE', 17) + pad('S/A/R', 10) + pad('DMG', 5) + pad('DOLL', 9) + pad('HIT', 5) + pad('BLK', 5) + 'CANCELS');
 console.log('-'.repeat(108));
 for (const r of rows) {

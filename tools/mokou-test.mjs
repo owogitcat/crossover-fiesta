@@ -207,7 +207,7 @@ test('pack validates with no errors', () => {
 test('pack is registered and has 34 moves, 52 sprite animations and 8 palettes', () => {
   const idx = JSON.parse(fs.readFileSync('characters/index.json', 'utf8'));
   ok(idx.characters.includes('mokou'), 'index has mokou');
-  const raw = JSON.parse(fs.readFileSync('characters/mokou/character.json', 'utf8'));
+  const raw = JSON.parse(fs.readFileSync('characters/touhou/mokou/character.json', 'utf8'));
   eq(Object.keys(raw.moves).length, 34, 'move count');
   eq(raw.supers, 'moves');
   eq(raw.cinematicVariant, 'mokou-sp3');
@@ -222,12 +222,12 @@ test('pack is registered and has 34 moves, 52 sprite animations and 8 palettes',
     }
   }
   for (const s of srcs) {
-    if (typeof s === 'string' && s.endsWith('.gif')) ok(fs.existsSync('characters/mokou/' + s), 'sprite exists: ' + s);
+    if (typeof s === 'string' && s.endsWith('.gif')) ok(fs.existsSync('characters/touhou/mokou/' + s), 'sprite exists: ' + s);
   }
   for (const v of ['l3Taunt', 'l3Count', 'l3Burn', 'l3Back', 'stateActivate', 'intro', 'win', 'lose', 'draw']) {
     const files = Array.isArray(raw.voice[v]) ? raw.voice[v] : [raw.voice[v]];
     ok(files.length > 0, 'voice key ' + v);
-    for (const file of files) ok(fs.existsSync('characters/mokou/' + file), 'voice file ' + v + ': ' + file);
+    for (const file of files) ok(fs.existsSync('characters/touhou/mokou/' + file), 'voice file ' + v + ': ' + file);
   }
   ok(raw.parkour && raw.flow && raw.states && raw.statuses && raw.ai && raw.vfxProfile && raw.tutorial, 'blocks present');
   eq(raw.parkour.airBudget, 2);
@@ -709,7 +709,7 @@ test('SP3 starts the mokou-sp3 cinematic only when the swing connects; blocked i
   ok(chip > 0 && chip < 20, 'blocked contact is a chip heavy hit: ' + chip);
 });
 test('both L3 datasets validate: 300 / 420 damage, frames, voice ids', () => {
-  const raw = JSON.parse(fs.readFileSync('characters/mokou/character.json', 'utf8'));
+  const raw = JSON.parse(fs.readFileSync('characters/touhou/mokou/character.json', 'utf8'));
   for (const [id, frames, dmg] of [['mokou-sp3', 300, 300], ['mokou-sp3-phoenix', 400, 420]]) {
     const shot = shotFor('mokou', 'SP3', id);
     ok(shot, 'dataset ' + id);

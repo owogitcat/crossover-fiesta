@@ -18,7 +18,8 @@ function isObj(v) {
 export function validatePack(id = packId, override = null) {
   const warnings = [];
   const errors = [];
-  const dir = path.join(process.cwd(), 'characters', id);
+  const touhouDir = path.join(process.cwd(), 'characters', 'touhou', id);
+  const dir = fs.existsSync(path.join(touhouDir, 'character.json')) ? touhouDir : path.join(process.cwd(), 'characters', id);
   const file = path.join(dir, 'character.json');
   if (!override && !fs.existsSync(file)) {
     return { warnings, errors: [`missing pack file ${file}`], pack: null };
@@ -378,7 +379,29 @@ export function validatePack(id = packId, override = null) {
     }
     if (m.liveSuper !== undefined) {
       if (!isObj(m.liveSuper)) warn(`move ${mid}.liveSuper: must be an object`);
-      else {
+      else if (m.liveSuper.kind === 'beam') {
+        // Live beam (non-cinematic) level 3: flash, charge, telegraph, beam, recovery.
+        for (const k of ['flashFrames', 'chargeFrames', 'telegraphFrames', 'beamFrames', 'recoveryFrames', 'roundWait', 'band', 'aim', 'damage', 'tick', 'earlyRelease', 'barrierShell', 'barrierShell', 'camera', 'colors', 'subtitles']) {
+          req(m.liveSuper, k, `move ${mid}.liveSuper`);
+        }
+        for (const k of ['thickness', 'rampFrames', 'rampFrom', 'minBottom']) req(m.liveSuper.band || {}, k, `move ${mid}.liveSuper.band`);
+        for (const k of ['start', 'min', 'max', 'speed']) req(m.liveSuper.aim || {}, k, `move ${mid}.liveSuper.aim`);
+        for (const k of ['total', 'ticks', 'every', 'scaleFloor']) req(m.liveSuper.damage || {}, k, `move ${mid}.liveSuper.damage`);
+        for (const k of ['hitstun', 'blockstun', 'guardPerTick', 'chipMul']) req(m.liveSuper.tick || {}, k, `move ${mid}.liveSuper.tick`);
+        for (const k of ['after', 'fadeFrames']) req(m.liveSuper.earlyRelease || {}, k, `move ${mid}.liveSuper.earlyRelease`);
+        for (const k of ['hits', 'delayNextTick', 'dizzy']) req(m.liveSuper.barrierShell || {}, k, `move ${mid}.liveSuper.barrierShell`);
+        const subs = m.liveSuper.subtitles || {};
+        for (const k of ['flash', 'beam']) {
+          if (!subs[k]) warn(`move ${mid}.liveSuper.subtitles: missing "${k}"`);
+          else {
+            if (!subs[k].text) warn(`move ${mid}.liveSuper.subtitles.${k}: missing text`);
+            if (!subs[k].voice) warn(`move ${mid}.liveSuper.subtitles.${k}: missing stored voice id`);
+            else if (voiceMap[subs[k].voice] === undefined) err(`move ${mid}.liveSuper.subtitles.${k}: voice id "${subs[k].voice}" is not in the voice map`);
+          }
+        }
+        if (m.liveSuper.cinematic !== false) warn(`move ${mid}.liveSuper: a beam must set cinematic: false`);
+        if (m.liveSuper.roundWait > 200) warn(`move ${mid}.liveSuper.roundWait: above the 200-frame round wait`);
+      } else {
         for (const k of ['flashFrames', 'minCharge', 'maxCharge', 'targetDelay', 'trackFrames', 'lockFrames', 'radius', 'minDamage', 'maxDamage', 'armorHits', 'armorBonus', 'selfBlast', 'selfStun', 'chipMul', 'guardDamage', 'blockPush']) {
           req(m.liveSuper, k, `move ${mid}.liveSuper`);
         }

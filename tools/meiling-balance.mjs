@@ -11,7 +11,7 @@ import { buildMoveset } from '../src/moves.js';
 import { mulberry32 } from '../src/util.js';
 
 const MEILING = loadPack('meiling');
-const raw = JSON.parse(fs.readFileSync('characters/meiling/character.json', 'utf8'));
+const raw = JSON.parse(fs.readFileSync('characters/touhou/meiling/character.json', 'utf8'));
 const moves = buildMoveset(raw.moves);
 const ROSTER = JSON.parse(fs.readFileSync('characters/index.json', 'utf8')).characters.filter((id) => id !== 'meiling');
 const SEEDS = [101, 211, 307];

@@ -28,7 +28,7 @@ const signed = (n) => (n > 0 ? '+' : '') + n;
 // ------------------------------------------------------------------ pack
 
 const pack = loadPack('youmu');
-const raw = JSON.parse(execFileSync('node', ['-e', "process.stdout.write(require('fs').readFileSync('characters/youmu/character.json','utf8'))"], { encoding: 'utf8' }));
+const raw = JSON.parse(execFileSync('node', ['-e', "process.stdout.write(require('fs').readFileSync('characters/touhou/youmu/character.json','utf8'))"], { encoding: 'utf8' }));
 check(pack.id === 'youmu', 'pack id must be youmu');
 check(pack.name === 'YOUMU', `name is ${pack.name}`);
 check(pack.tag === 'HALF-PHANTOM SWORDSWOMAN', `tag is ${pack.tag}`);

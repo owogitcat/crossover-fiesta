@@ -4,7 +4,7 @@
 # gohei ribbon are fully transparent, so the stage shows through them. Any
 # transparent pixel that the outside cannot reach is an inside hole, so fill it.
 #
-# Usage: python3 tools/fix_alpha.py characters/reimu/sheet*.png
+# Usage: python3 tools/fix_alpha.py characters/touhou/reimu/sheet*.png
 
 import sys
 import struct

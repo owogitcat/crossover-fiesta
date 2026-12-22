@@ -34,7 +34,7 @@ const near = (a, b, tol, msg) => check(Math.abs(a - b) <= tol, `${msg} (got ${a}
 // ------------------------------------------------------------------ pack + strict validation
 
 const meiling = loadPack('meiling');
-const raw = JSON.parse(fs.readFileSync('characters/meiling/character.json', 'utf8'));
+const raw = JSON.parse(fs.readFileSync('characters/touhou/meiling/character.json', 'utf8'));
 const strict = validatePack('meiling');
 check(strict.errors.length === 0, `strict validation errors: ${strict.errors.join('; ')}`);
 check(strict.warnings.length === 0, `strict validation warnings: ${strict.warnings.join('; ')}`);

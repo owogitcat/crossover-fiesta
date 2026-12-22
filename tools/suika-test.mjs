@@ -223,7 +223,7 @@ section('PACK / STATS / VALIDATION');
   check(SUIKA.hitSoundMix === 'both', 'pack layers regular hit samples with its cartoon hit cues', String(SUIKA.hitSoundMix));
   check(SUIKA.soundGain === 2, 'pack boosts all cartoon cues by soundGain', String(SUIKA.soundGain));
   const hitCues = ['hitL', 'hitM', 'hitHKick', 'hitHPunch', 'blow', 'expL', 'expH'];
-  check(hitCues.every((c) => SUIKA.sound && SUIKA.sound[c] && fs.existsSync(SUIKA.sound[c].replace('../characters/suika/', 'characters/suika/'))), 'all cartoon hit cues exist');
+  check(hitCues.every((c) => SUIKA.sound && SUIKA.sound[c] && fs.existsSync(SUIKA.sound[c].replace('../characters/touhou/suika/', 'characters/touhou/suika/'))), 'all cartoon hit cues exist');
   const idx = JSON.parse(fs.readFileSync('characters/index.json', 'utf8'));
   check(idx.characters.includes('suika'), 'characters/index.json registers suika');
   const g = newSuika();
@@ -285,7 +285,7 @@ section('PACK / STATS / VALIDATION');
   const v = validatePack('suika');
   check(v.errors.length === 0 && v.warnings.length === 0, 'strict pack validation: 0 errors, 0 warnings', v.errors.concat(v.warnings).slice(0, 3).join('; '));
   // Broken copy produces warnings and unknown move id errors.
-  const raw = JSON.parse(fs.readFileSync('characters/suika/character.json', 'utf8'));
+  const raw = JSON.parse(fs.readFileSync('characters/touhou/suika/character.json', 'utf8'));
   delete raw.moves['5L'].name;
   raw.rekka.stages[0] = '999S';
   raw.airSpecial = 'jNOPE';

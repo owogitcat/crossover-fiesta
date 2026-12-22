@@ -1,6 +1,6 @@
 # Reisen move table
 
-Generated from `characters/reisen/character.json` by `tools/reisen-balance.mjs`. Frame data is startup/active/recovery at 60 fps. Melee advantage uses the engine validator rule (`stun - (total - startup)`, TUNE hitstunBonus 7 and decay 0.04); projectile values marked "point blank" use `stun - recovery` for a bullet that hits on the first active frame. "pb" = point blank, so a shot that travels is safer on block and slower to hit.
+Generated from `characters/touhou/reisen/character.json` by `tools/reisen-balance.mjs`. Frame data is startup/active/recovery at 60 fps. Melee advantage uses the engine validator rule (`stun - (total - startup)`, TUNE hitstunBonus 7 and decay 0.04); projectile values marked "point blank" use `stun - recovery` for a bullet that hits on the first active frame. "pb" = point blank, so a shot that travels is safer on block and slower to hit.
 
 | Slot | Move | Ammo | Dmg | Hit adv | Block adv | Cancels | Purpose |
 |---|---|---:|---:|---:|---:|---|---|

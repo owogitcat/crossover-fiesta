@@ -1,5 +1,5 @@
 {
-  "_help": "Add a folder name here to register a new character pack. The game loads characters/<id>/character.json.",
+  "_help": "Add a folder name here to register a new character pack. Touhou packs live in characters/touhou/<id>/character.json. The game also checks characters/<id>/character.json for other packs.",
   "characters": [
     "reimu",
     "marisa",
@@ -12,6 +12,7 @@
     "yuuka",
     "suika",
     "reisen",
-    "mokou"
+    "mokou",
+    "twilight"
   ]
 }

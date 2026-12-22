@@ -19,6 +19,9 @@ import { characterOutline } from './lighting.js';
 import { cycleSeed, selectedType, spawnEntity, sowAt, commandEntities, flowerSeason, overgrowth } from './entities.js';
 import { throwTechBreak } from './throw-util.js';
 import { artFor } from './character.js';
+import { initCompanion, tickCompanion, drawCompanion, drawCompanionTrail } from './companion.js';
+import { initSpells, tickSpells, spellDeny, spellStart, tickBlink, startBarrier, absorbBarrier, tickBookShots, tickFieldCast, drawSpellOverlay } from './spells.js';
+import { fieldWalkMul, fieldJumpMul } from './field.js';
 
 // One picture per sprite frame and palette, kept so an afterimage can be made
 // without drawing the art again on every hit.
@@ -198,6 +201,10 @@ export class Fighter {
     this.autoBlock = false;
     this.crouchHeld = false;
     this.blockHeld = false;
+    // Generic companion entity (floating book) and spell state (mana, blink,
+    // barrier). Packs without the data get null state and zero cost.
+    initSpells(this);
+    initCompanion(this);
     this.lastDamageDealt = 0;
     this.wallBounced = false;
     this.introStyle = 'introA';
@@ -332,6 +339,15 @@ export class Fighter {
   }
 
   get hurtHeight() {
+    // A pack's generic `body` block overrides the mannequin's box.
+    const b = this.char && this.char.body;
+    if (b) {
+      if (this.state === 'knockdown' || this.state === 'ko') return b.downH === undefined ? 24 : b.downH;
+      if (this.state === 'crouch') return b.crouchH === undefined ? 41 : b.crouchH;
+      if (this.state === 'attack' && this.move && this.move.stance === 'crouch') return b.crouchAtkH === undefined ? (b.crouchH === undefined ? 41 : b.crouchH) + 2 : b.crouchAtkH;
+      if (!this.grounded) return b.airH === undefined ? Math.round((b.hurtH === undefined ? 60 : b.hurtH) * 0.92) : b.airH;
+      return b.hurtH === undefined ? 60 : b.hurtH;
+    }
     if (this.state === 'knockdown' || this.state === 'ko') return 30;
     if (this.state === 'seated') return 78;
     if (this.state === 'crouch') return 66;
@@ -431,6 +447,8 @@ export class Fighter {
     this.animClock++;
     this._currentInput = input;
     if (this.liveSuperPose > 0) this.liveSuperPose--;
+    tickSpells(this, game);
+    if (this.companion) tickCompanion(this, game);
 
     if (this.state === 'ko') {
       this.koTimer++;
@@ -908,7 +926,7 @@ export class Fighter {
         this.vx = 0;
         const fwd = ax === this.facing;
         const wm = fwd ? this.stats.walk : (this.stats.walkBack === undefined ? this.stats.walk : this.stats.walkBack);
-        this.x += ax * (fwd ? TUNE.walkFwd : TUNE.walkBack) * wm * this.slowMul;
+        this.x += ax * (fwd ? TUNE.walkFwd : TUNE.walkBack) * wm * this.slowMul * fieldWalkMul(this, this.game);
       } else {
         this.state = 'idle';
         this.vx = 0;
@@ -1076,12 +1094,12 @@ export class Fighter {
       // two arcs meet. It then homes for a short while.
       const opp = this.game.opponentOf(this);
       this.vx = opp ? clamp((opp.x - this.x) / 18, -4.5, 4.5) : this.facing * 2.4;
-      this.vy = TUNE.jumpVel * TUNE.chaseJumpMul * this.stats.jump;
+      this.vy = TUNE.jumpVel * TUNE.chaseJumpMul * this.stats.jump * this.fieldJumpMul();
       this.chaseHome = TUNE.chaseHomeFrames;
       // Keep one air jump for the juggle after the chase jump.
       this.airJumpUsed = Math.max(0, this.airJumpLimit - TUNE.airJumpsAfterChase);
     } else {
-      this.vy = TUNE.jumpVel * this.stats.jump;
+      this.vy = TUNE.jumpVel * this.stats.jump * this.fieldJumpMul();
       this.vx = this.jumpDir * 3.4;
       // A normal jump starts clean: no chase steering, no leftover hang.
       this.chaseHome = 0;
@@ -1235,7 +1253,7 @@ export class Fighter {
     this.state = 'air';
     this.stateFrame = 0;
     this.move = null;
-    this.vy = TUNE.airJumpVel * this.stats.jump;
+    this.vy = TUNE.airJumpVel * this.stats.jump * this.fieldJumpMul();
     const dirRaw = input ? input.axis().x : 0;
     const dir = this.mirrorTimer > 0 ? -dirRaw : dirRaw;
     this.vx = dir * TUNE.airJumpDrift;
@@ -1620,6 +1638,14 @@ export class Fighter {
       }
     }
     if (move.disabled) return false;
+    // Generic spell gates: mana cost, drained lock and blink charges.
+    {
+      const deny = spellDeny(this, move);
+      if (deny) {
+        if (this.game && this.game.vfx) this.game.vfx.text(this.x, 128, deny, 18, (this.resourceDef && this.resourceDef.color) || '#b07cff');
+        return false;
+      }
+    }
     // Parkour rules: budget, once-per-combo, cooldown, wall and vault checks.
     if (move.parkour && !parkourAllowed(this, id, move)) return false;
     // Disorient rule for a pack's gaze: not usable while she is disoriented.
@@ -1748,6 +1774,9 @@ export class Fighter {
     this.dollDone = false;
     this.decoyDone = false;
     this.gazeFxDone = false;
+    this.bookShotsFired = 0;
+    this.fieldCastDone = false;
+    spellStart(this, move);
     this._ammoRefilledFor = null;
     this.volley = this._ammoPlan && this._ammoPlan.volley ? this._ammoPlan.volley : null;
     this.reloadInfo = this._ammoPlan && this._ammoPlan.reloadInfo ? this._ammoPlan.reloadInfo : null;
@@ -1856,6 +1885,11 @@ export class Fighter {
       if (this.state !== 'attack' || this.move !== att) return;
     }
     const m = att;
+    // Generic data-driven spell hooks: blink, barrier, book shots, field cast.
+    if (m.blink) tickBlink(this, m, input, game);
+    if (m.barrier && this.moveFrame === m.startup) startBarrier(this, m);
+    if (m.bookShots) tickBookShots(this, m, game);
+    if (m.field) tickFieldCast(this, m, game);
     // A scripted command throw keeps the attacker in this move while the
     // victim is held. It deals its damage and releases on scripted frames.
     if (this.throwVictim) {
@@ -2439,6 +2473,8 @@ export class Fighter {
     this.projFired = 0;
     this.projectileSpawned = false;
     this.dollDone = false;
+    this.bookShotsFired = 0;
+    this.fieldCastDone = false;
     this.connected = false;
     this.contactFrame = -1;
     this.armorLeft = this.initArmor(move);
@@ -3614,6 +3650,12 @@ export class Fighter {
       else if (!this.grounded) this.state = 'air';
       else this.state = 'idle';
       this.stateFrame = 0;
+      // A live-beam shell break leaves her dizzy once the breaking hit's stun ends.
+      if (this.beamDizzyPending > 0 && this.grounded) {
+        const n = this.beamDizzyPending;
+        this.beamDizzyPending = 0;
+        this.startDizzy(n, 'beamBreak');
+      }
       // A character state armed by the damage can start now, out of stun.
       tryActivateState(this, opp, game, was === 'blockstun' ? 'blockstunEnd' : 'hitstunEnd');
     }
@@ -3667,6 +3709,13 @@ export class Fighter {
     // The next hit cracks the ice: the freeze ends and the hit still lands.
     if (this.state === 'frozen') thaw(this, this.game, true);
     if (this.state === 'grabbed') return false;
+    // A live beam's barrier shell: one hit absorbed, then throws and multi-hit
+    // attacks break it. Handled before any damage or stun is applied.
+    if (this.liveSuperCharge && this.liveSuperCharge.isBeam) {
+      if (this.liveSuperCharge.onOwnerHit(hit, attacker, this.game)) return false;
+    }
+    // A barrier shell (move.barrier) eats one melee or projectile hit.
+    if (this.barrier && absorbBarrier(this, hit, attacker, this.game)) return false;
     // Live-super charge armor: two single hits are absorbed at no stun, each
     // feeding the orb. A third hit, any throw, a multi-hit attack or a super
     // breaks the charge and sets off the orb's small self-blast.
@@ -3793,7 +3842,7 @@ export class Fighter {
       return true;
     }
 
-    const dmg = Math.max(1, Math.round(this.game.scaledDamage(attacker, hit) * this.incomingDamageMul()));
+    const dmg = Math.max(1, Math.round((hit.fixedDmg ? hit.dmg : this.game.scaledDamage(attacker, hit)) * this.incomingDamageMul()));
     this.lastDamageDealt = dmg;
     this.health = Math.max(0, this.health - dmg);
     armStates(this);
@@ -4164,11 +4213,24 @@ export class Fighter {
     // The true hurtbox. The parasol art never changes it, so the hitbox view
     // (F1) shows exactly what can be hit. Width and height can scale apart.
     const h = this.hurtHeight * hs;
+    const b = this.char && this.char.body;
+    if (b) {
+      const downW = b.hurtWDown === undefined ? Math.round((b.hurtW === undefined ? 36 : b.hurtW) * 1.2) : b.hurtWDown;
+      const crouchW = b.hurtWCrouch === undefined ? (b.hurtW === undefined ? 36 : b.hurtW) : b.hurtWCrouch;
+      const baseW = this.state === 'knockdown' || this.state === 'ko' ? downW : this.state === 'crouch' ? crouchW : b.hurtW === undefined ? 36 : b.hurtW;
+      const w = baseW * ws;
+      return { x: this.x - w / 2, y: this.y, w, h };
+    }
     const w = (this.state === 'knockdown' || this.state === 'ko' ? 46 : this.state === 'crouch' ? 34 : 30) * ws;
     return { x: this.x - w / 2, y: this.y, w, h };
   }
 
   pushbox() {
+    const b = this.char && this.char.body;
+    if (b) {
+      const pw = b.pushW === undefined ? (b.hurtW === undefined ? 36 : b.hurtW) : b.pushW;
+      return { x: this.x - pw / 2, y: this.y, w: pw, h: b.hurtH === undefined ? 60 : b.hurtH };
+    }
     return { x: this.x - 17, y: this.y, w: 34, h: 88 };
   }
 
@@ -4667,8 +4729,19 @@ export class Fighter {
     }
   }
 
+  fieldJumpMul() {
+    return this.game ? fieldJumpMul(this, this.game) : 1;
+  }
+
   render(g) {
     this.drawBody(g);
+    // Companion trail and book sit in front of her body; spell overlays are
+    // drawn only for packs that use barrier / field data.
+    if (this.companion) {
+      drawCompanionTrail(g, this, this.game);
+      drawCompanion(g, this, this.game);
+    }
+    drawSpellOverlay(g, this, this.game);
     this.drawFrost(g);
     // A pack's VFX layer may draw behind/over the sprite (phoenix wings).
     if (this.game && this.game.vfx && this.game.vfx.fighterRender) this.game.vfx.fighterRender(g, this);

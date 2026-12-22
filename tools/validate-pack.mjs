@@ -1,4 +1,4 @@
-// Headless pack check. Loads characters/<id>/character.json, runs it through the
+// Headless pack check. Loads characters/touhou/<id>/character.json, runs it through the
 // real buildMoveset + TUNE, and prints the frame table. No browser, no DOM.
 //
 //   node tools/validate-pack.mjs patchouli
@@ -14,7 +14,7 @@ import { getShot } from '../src/cinematic/shots.js';
 
 const id = process.argv[2] || 'patchouli';
 const root = process.cwd();
-const packPath = path.join(root, 'characters', id, 'character.json');
+const packPath = path.join(root, 'characters', 'touhou', id, 'character.json');
 const problems = [];
 const notes = [];
 const fail = (msg) => problems.push(msg);
@@ -53,8 +53,8 @@ if (pack.sprite) {
       fail(`sprite.sources.${anim} has no src`);
       continue;
     }
-    if (!fs.existsSync(path.join(root, 'characters', id, file))) {
-      fail(`sprite.sources.${anim}: missing characters/${id}/${file}`);
+    if (!fs.existsSync(path.join(root, 'characters', 'touhou', id, file))) {
+      fail(`sprite.sources.${anim}: missing characters/touhou/${id}/${file}`);
     }
     if (typeof def === 'object' && (!def.pivot || def.pivot.length !== 2)) {
       fail(`sprite.sources.${anim} needs a pivot`);
@@ -706,7 +706,7 @@ for (const route of combos) {
 // ------------------------------------------------------------------ report
 
 const pad = (s, n) => String(s).padEnd(n);
-console.log(`\n${pack.name} — ${pack.tag}  (pack: characters/${id}/character.json)\n`);
+console.log(`\n${pack.name} — ${pack.tag}  (pack: characters/touhou/${id}/character.json)\n`);
 console.log(pad('SLOT', 7) + pad('MOVE', 18) + pad('S/A/R', 11) + pad('DMG', 5) + pad('HIT', 5) + pad('BLK', 5) + 'CANCELS');
 console.log('-'.repeat(92));
 for (const r of rows) {

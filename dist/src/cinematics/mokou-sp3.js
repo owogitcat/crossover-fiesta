@@ -7,7 +7,7 @@
 // +20 percent of the PHOENIX state is already inside these totals.
 //
 // Subtitles are `subtitle` events with a `voice` id that matches the pack's
-// voice map (characters/mokou/character.json). The pack sets `voiceLines`.
+// voice map (characters/touhou/mokou/character.json). The pack sets `voiceLines`.
 
 const FLAME = '#ff8a3c';
 const GOLD = '#ffd25e';

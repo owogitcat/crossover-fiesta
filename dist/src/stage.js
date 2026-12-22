@@ -9,6 +9,7 @@ import { GROUND_LINE, STAGE_W, VIEW, WALL } from './config.js';
 import { makeCanvas, mulberry32, px } from './util.js';
 import { drawText, textWidth } from './font.js';
 import { charBust } from './theme.js';
+import { PonyvilleStage, PONYVILLE_LIGHTING } from './stage-ponyville.js';
 
 const W = VIEW.w;
 const H = VIEW.h;
@@ -2524,11 +2525,13 @@ const STAGE_LIGHTING = {
       { x: 420, y: -30, angle: 1.15, length: 280, width: 18, spread: 56, color: '#6fe8ff', alpha: 0.05, parallax: 0.12 },
     ],
   },
+  ponyville: PONYVILLE_LIGHTING,
 };
 
 export function createStage(name) {
   let stage;
   if (name === 'hub') stage = new FiestaHubStage();
+  else if (name === 'ponyville') stage = new PonyvilleStage();
   else if (name === 'training') stage = new TrainingStage();
   else if (name === 'sky') stage = new SkyDeckStage();
   else if (name === 'bamboo') stage = new BambooStage();

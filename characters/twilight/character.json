@@ -1,0 +1,2620 @@
+{
+  "id": "twilight",
+  "name": "TWILIGHT SPARKLE",
+  "shortName": "TWILIGHT",
+  "series": "MY LITTLE PONY",
+  "tag": "STUDENT OF MAGIC",
+  "style": "ZONER",
+  "signature": "A floating spellbook, a mana gauge, a homing missile, a teleport and a live Level 3 beam.",
+  "disclaimer": "My Little Pony: Fighting is Magic is used only as a flavor reference for role and move ideas. All frame data, engine code and procedural effects in this pack are original to this engine.",
+  "easeOfUse": {
+    "level": 2,
+    "of": 6,
+    "label": "STUDIOUS ZONER"
+  },
+  "healthScale": 0.95,
+  "meterGain": 1,
+  "supers": "moves",
+  "airSpecial": "jS",
+  "specialInput": {
+    "downForward": "236S",
+    "neutral": "236S",
+    "down": "214S",
+    "forward": "623S",
+    "back": "412S"
+  },
+  "palette": {
+    "body": "#b07cff",
+    "shade": "#6d3fc4",
+    "edge": "#1d1040",
+    "joint": "#ff9ad5",
+    "dark": "#2a1466",
+    "accent": "#fff0ff",
+    "ghost": "#c9a6f2"
+  },
+  "theme": {
+    "backdrop": "violet",
+    "glow": "#b07cff",
+    "accent": "#ff9ad5",
+    "core": "#fff0ff",
+    "motif": "star",
+    "driveRush": {
+      "main": "#b07cff",
+      "hot": "#ff9ad5",
+      "deep": "#3a1c78",
+      "light": "#fbeaff",
+      "accent": "#ffd25e",
+      "dark": "#1d0d40"
+    },
+    "superTag": "STARLIGHT CONVERGENCE"
+  },
+  "palettes": [
+    {
+      "name": "STUDENT",
+      "note": "Deep purple, lavender, pink and star-white.",
+      "rot": 0,
+      "sat": 1,
+      "val": 1
+    },
+    {
+      "name": "NIGHT LAVENDER",
+      "note": "Darker indigo coat, pale pink highlights.",
+      "rot": -18,
+      "sat": 1.05,
+      "val": 0.92
+    },
+    {
+      "name": "CELESTIAL",
+      "note": "Sunlit gold accents with a bright lavender coat.",
+      "rot": 42,
+      "sat": 0.95,
+      "val": 1.08
+    },
+    {
+      "name": "STARLIGHT",
+      "note": "Cool teal-violet with white stars.",
+      "rot": -70,
+      "sat": 0.9,
+      "val": 1.02
+    }
+  ],
+  "stats": {
+    "walk": 0.78,
+    "walkBack": 0.84,
+    "dash": 0.9,
+    "dashFrames": 16,
+    "dashRecover": 4,
+    "backdashFrames": 21,
+    "backdashSpeed": 1.15,
+    "backdashInvuln": [
+      0,
+      4
+    ],
+    "jump": 1,
+    "airJumps": 1,
+    "airDash": 0,
+    "airGravityMul": 0.9,
+    "fallGravityMul": 0.9,
+    "guardMax": 0.95,
+    "guardRegen": 1,
+    "hurtboxScale": 1
+  },
+  "body": {
+    "hurtW": 36,
+    "hurtH": 60,
+    "crouchH": 41,
+    "crouchAtkH": 43,
+    "airH": 55,
+    "downH": 24,
+    "hurtWCrouch": 41,
+    "hurtWDown": 43,
+    "pushW": 41,
+    "renderScale": 1
+  },
+  "resource": {
+    "id": "mana",
+    "label": "MANA",
+    "style": "mana",
+    "max": 100,
+    "start": 100,
+    "segments": 0,
+    "showNumber": true,
+    "markers": [
+      20,
+      25,
+      40
+    ],
+    "colors": [
+      "#4b2a9a",
+      "#c9a6f2",
+      "#ff9ad5",
+      "#fff0ff"
+    ],
+    "emptyText": "NO MANA",
+    "gain": {
+      "onHit": 0,
+      "onHitTaken": 0,
+      "onBlock": 0,
+      "onSuper": 0
+    },
+    "loss": {
+      "onHitTaken": 5,
+      "onSuper": 0,
+      "onBlock": 0
+    },
+    "regen": {
+      "perFrame": 0.3,
+      "blockPerFrame": 0.12,
+      "castLockFrames": 40,
+      "hitstun": 0,
+      "castingStops": true
+    },
+    "drained": {
+      "frames": 60,
+      "text": "DRAINED",
+      "spellLock": true,
+      "flash": true
+    }
+  },
+  "companion": {
+    "kind": "book",
+    "target": {
+      "x": 38,
+      "y": 62
+    },
+    "spring": {
+      "k": 0.07,
+      "c": 0.4,
+      "maxDist": 90
+    },
+    "flipFrames": 10,
+    "bob": {
+      "amp": 3,
+      "speed": 0.085
+    },
+    "size": {
+      "closedW": 22,
+      "openW": 34
+    },
+    "teleportCatchup": 14,
+    "startX": -140,
+    "startY": 92,
+    "crouchX": 46,
+    "crouchY": 30,
+    "koX": -16,
+    "koY": 8,
+    "winX": 26,
+    "winY": 68,
+    "colors": {
+      "cover": "#5a2fa8",
+      "coverDark": "#2f1660",
+      "gold": "#ffd25e",
+      "pages": "#fff3d6",
+      "pageLine": "#c9a6f2",
+      "glow": "#b07cff",
+      "spine": "#3a1b78"
+    },
+    "light": {
+      "color": "#b07cff",
+      "radius": 58
+    },
+    "trail": {
+      "max": 24,
+      "idle": 6,
+      "lag": 14,
+      "attack": 18,
+      "heavy": 24,
+      "colors": {
+        "edge": "#2a1466",
+        "violet": "#8b4fe0",
+        "magenta": "#ff6ad5",
+        "core": "#fff0ff"
+      }
+    }
+  },
+  "vfxProfile": {
+    "qiGlow": {
+      "colors": [
+        "#b07cff",
+        "#c9a6f2",
+        "#ff6ad5",
+        "#fff0ff"
+      ]
+    },
+    "heavyHit": {
+      "dust": 8,
+      "burst": 12,
+      "color": "#b07cff",
+      "dustColor": "#e8dcff",
+      "crack": false
+    },
+    "blockRipple": {
+      "colors": [
+        "#c9a6f2",
+        "#ffffff"
+      ]
+    },
+    "muzzle": {
+      "core": "#fff0ff",
+      "glow": "#ff9ad5",
+      "smoke": "#c9a6f2",
+      "star": "#ffd25e"
+    },
+    "hit": {
+      "colors": [
+        "#8b4fe0",
+        "#ff6ad5",
+        "#fff0ff",
+        "#ffd25e"
+      ]
+    },
+    "trail": {
+      "colors": [
+        "#2a1466",
+        "#8b4fe0",
+        "#ff6ad5",
+        "#fff0ff"
+      ]
+    }
+  },
+  "voice": {
+    "intro": [
+      "twilightvoicelines/twilightintro/100000-200.wav",
+      "twilightvoicelines/twilightintro/100000-201.wav",
+      "twilightvoicelines/twilightintro/100000-202.wav",
+      "twilightvoicelines/twilightintro/100000-203.wav"
+    ],
+    "win": [
+      "twilightvoicelines/twilightwin/100000-100.wav",
+      "twilightvoicelines/twilightwin/100000-101.wav",
+      "twilightvoicelines/twilightwin/100000-102.wav",
+      "twilightvoicelines/twilightwin/100000-103.wav",
+      "twilightvoicelines/twilightwin/100000-104.wav",
+      "twilightvoicelines/twilightwin/100000-105.wav",
+      "twilightvoicelines/twilightwin/100000-106.wav",
+      "twilightvoicelines/twilightwin/100000-107.wav"
+    ],
+    "lose": [
+      "twilightvoicelines/twilightpain/100000-408.wav",
+      "twilightvoicelines/twilightpain/100000-410.wav",
+      "twilightvoicelines/twilightpain/100000-411.wav"
+    ],
+    "hurt": [
+      "twilightvoicelines/twilightpain/100000-412.wav",
+      "twilightvoicelines/twilightpain/100000-414.wav",
+      "twilightvoicelines/twilightpain/100000-416.wav",
+      "twilightvoicelines/twilightpain/100000-490.wav"
+    ],
+    "5L": [
+      "twilightvoicelines/twilightlighteffort/100000-22.wav",
+      "twilightvoicelines/twilightlighteffort/100000-23.wav"
+    ],
+    "2L": [
+      "twilightvoicelines/twilightlighteffort/100000-23.wav",
+      "twilightvoicelines/twilightlighteffort/100000-24.wav"
+    ],
+    "jL": [
+      "twilightvoicelines/twilightlighteffort/100000-24.wav",
+      "twilightvoicelines/twilightlighteffort/100000-25.wav"
+    ],
+    "5M": [
+      "twilightvoicelines/twilightlighteffort/100000-25.wav",
+      "twilightvoicelines/twilightlighteffort/100000-22.wav"
+    ],
+    "2M": [
+      "twilightvoicelines/twilightlighteffort/100000-24.wav",
+      "twilightvoicelines/twilightlighteffort/100000-22.wav"
+    ],
+    "jM": [
+      "twilightvoicelines/twilightlighteffort/100000-22.wav",
+      "twilightvoicelines/twilightlighteffort/100000-25.wav"
+    ],
+    "5H": [
+      "twilightvoicelines/twilightheavy effort/100000-43.wav",
+      "twilightvoicelines/twilightheavy effort/100000-50.wav"
+    ],
+    "2H": [
+      "twilightvoicelines/twilightheavy effort/100000-51.wav",
+      "twilightvoicelines/twilightheavy effort/100000-52.wav"
+    ],
+    "jH": [
+      "twilightvoicelines/twilightheavy effort/100000-50.wav",
+      "twilightvoicelines/twilightheavy effort/100000-43.wav"
+    ],
+    "jS": [
+      "twilightvoicelines/twilightspark/100000-300.wav",
+      "twilightvoicelines/twilightspark/100000-301.wav"
+    ],
+    "236S": [
+      "twilightvoicelines/twilightspark/100000-300.wav",
+      "twilightvoicelines/twilightspark/100000-301.wav",
+      "twilightvoicelines/twilightspark/100000-302.wav"
+    ],
+    "236S_CH": [
+      "twilightvoicelines/twilightspark/100000-302.wav",
+      "twilightvoicelines/twilightspark/100000-300.wav"
+    ],
+    "SP1": [
+      "twilightvoicelines/twilightspark/100000-300.wav",
+      "twilightvoicelines/twilightspark/100000-302.wav"
+    ],
+    "214S": [
+      "twilightvoicelines/twilightteleport/100000-306.wav",
+      "twilightvoicelines/twilightteleport/100000-307.wav",
+      "twilightvoicelines/twilightteleport/100000-308.wav"
+    ],
+    "VANISH": [
+      "twilightvoicelines/twilightteleport/100000-308.wav",
+      "twilightvoicelines/twilightteleport/100000-306.wav"
+    ],
+    "623S": [
+      "twilightvoicelines/twilightchaptertrap/100000-303.wav",
+      "twilightvoicelines/twilightchaptertrap/100000-304.wav",
+      "twilightvoicelines/twilightchaptertrap/100000-305.wav"
+    ],
+    "SP2": [
+      "twilightvoicelines/twilightchaptertrap/100000-304.wav",
+      "twilightvoicelines/twilightchaptertrap/100000-305.wav"
+    ],
+    "412S": [
+      "twilightvoicelines/twilightspark/100000-301.wav"
+    ],
+    "SP3": [
+      "twilightvoicelines/twilightlevel3/100000-310.wav"
+    ],
+    "sp3flash": [
+      "twilightvoicelines/twilightlevel3/100000-310.wav"
+    ],
+    "sp3beam": [
+      "twilightvoicelines/twilightbeam/100000-309.wav"
+    ],
+    "BURST": [
+      "twilightvoicelines/twilightchaptertrap/100000-305.wav"
+    ],
+    "dizzy": [
+      "twilightvoicelines/twilightpain/100000-490.wav"
+    ]
+  },
+  "intro": {
+    "p1": [
+      {
+        "text": "I'VE READ ABOUT YOUR FIGHTING STYLE.",
+        "voice": "intro"
+      },
+      {
+        "text": "DON'T WORRY, THIS WON'T HURT. MUCH.",
+        "voice": "intro"
+      }
+    ],
+    "p2": [
+      {
+        "text": "I'M READY. I WROTE A CHECKLIST.",
+        "voice": "intro"
+      }
+    ],
+    "win": [
+      {
+        "text": "HYPOTHESIS CONFIRMED.",
+        "voice": "win"
+      },
+      {
+        "text": "I'LL ADD THIS TO MY NOTES.",
+        "voice": "win"
+      }
+    ],
+    "draw": [
+      {
+        "text": "INCONCLUSIVE. WE SHOULD REPEAT THE EXPERIMENT.",
+        "voice": "win"
+      }
+    ],
+    "taunt": [
+      {
+        "text": "LET ME TAKE NOTES FIRST.",
+        "voice": "intro"
+      }
+    ]
+  },
+  "sprite": {
+    "type": "gif",
+    "scale": 0.27,
+    "flip": true,
+    "portrait": [
+      150,
+      70,
+      250,
+      250
+    ],
+    "portraitStates": {
+      "sweet": {
+        "anim": "idle",
+        "rect": [
+          150,
+          70,
+          250,
+          250
+        ]
+      },
+      "wicked": {
+        "anim": "SP3",
+        "rect": [
+          10,
+          40,
+          330,
+          330
+        ]
+      }
+    },
+    "sources": {
+      "idle": {
+        "src": "twilightidle.gif",
+        "pivot": [
+          161,
+          264
+        ],
+        "fps": 10
+      },
+      "walk": {
+        "src": "twilightwalk.gif",
+        "pivot": [
+          176,
+          266
+        ],
+        "fps": 12
+      },
+      "walkback": {
+        "src": "twilightwalk.gif",
+        "pivot": [
+          176,
+          266
+        ],
+        "fps": 10
+      },
+      "crouch": {
+        "src": "twilightcrouch.gif",
+        "pivot": [
+          185,
+          186
+        ],
+        "fps": 8
+      },
+      "block": {
+        "src": "twilightguard.gif",
+        "pivot": [
+          171,
+          216
+        ],
+        "fps": 10
+      },
+      "crouchblock": {
+        "src": "twilightcrouch.gif",
+        "pivot": [
+          185,
+          186
+        ],
+        "fps": 8
+      },
+      "dash": {
+        "src": "twilightgallop.gif",
+        "pivot": [
+          203,
+          328
+        ],
+        "fps": 18
+      },
+      "dashback": {
+        "src": "twilightgallop.gif",
+        "pivot": [
+          203,
+          328
+        ],
+        "fps": 16
+      },
+      "jump": {
+        "src": "twilightjump.gif",
+        "pivot": [
+          155,
+          414
+        ],
+        "fps": 10
+      },
+      "fall": {
+        "src": "twilightfall.gif",
+        "pivot": [
+          127,
+          346
+        ],
+        "fps": 10
+      },
+      "hit": {
+        "src": "twilightpain.gif",
+        "pivot": [
+          134,
+          306
+        ],
+        "fps": 14,
+        "once": true
+      },
+      "launch": {
+        "src": "twilightknocked.gif",
+        "pivot": [
+          162,
+          346
+        ],
+        "fps": 16,
+        "once": true
+      },
+      "knockdown": {
+        "src": "twilightdown.gif",
+        "pivot": [
+          218,
+          144
+        ],
+        "fps": 8
+      },
+      "getup": {
+        "src": "twilightgetup.gif",
+        "pivot": [
+          163,
+          262
+        ],
+        "fps": 12,
+        "once": true
+      },
+      "ko": {
+        "src": "twilightdown.gif",
+        "pivot": [
+          218,
+          144
+        ],
+        "fps": 6
+      },
+      "intro": {
+        "src": "twilightintro.gif",
+        "pivot": [
+          186,
+          230
+        ],
+        "fps": 10,
+        "once": true
+      },
+      "win": {
+        "src": "twilightwinread.gif",
+        "pivot": [
+          186,
+          230
+        ],
+        "fps": 8
+      },
+      "5L": {
+        "src": "twilightlight.gif",
+        "pivot": [
+          163,
+          266
+        ],
+        "fps": 26
+      },
+      "5M": {
+        "src": "twilightmed.gif",
+        "pivot": [
+          180,
+          266
+        ],
+        "fps": 22
+      },
+      "5H": {
+        "src": "twilightheavy.gif",
+        "pivot": [
+          184,
+          272
+        ],
+        "fps": 20
+      },
+      "2L": {
+        "src": "twilightcrouchlight.gif",
+        "pivot": [
+          184,
+          190
+        ],
+        "fps": 26
+      },
+      "2M": {
+        "src": "twilightcrouchmed.gif",
+        "pivot": [
+          207,
+          250
+        ],
+        "fps": 22
+      },
+      "2H": {
+        "src": "twilightlauncher.gif",
+        "pivot": [
+          184,
+          196
+        ],
+        "fps": 18
+      },
+      "jL": {
+        "src": "twilightairlight.gif",
+        "pivot": [
+          191,
+          314
+        ],
+        "fps": 26
+      },
+      "jM": {
+        "src": "twilightairmed.gif",
+        "pivot": [
+          209,
+          320
+        ],
+        "fps": 22
+      },
+      "jH": {
+        "src": "twilightairheavy.gif",
+        "pivot": [
+          222,
+          332
+        ],
+        "fps": 20
+      },
+      "jS": {
+        "src": "twilightspark.gif",
+        "pivot": [
+          194,
+          266
+        ],
+        "fps": 20
+      },
+      "236S": {
+        "src": "twilightspark.gif",
+        "pivot": [
+          194,
+          266
+        ],
+        "fps": 20
+      },
+      "236S_CH": {
+        "src": "twilightspark.gif",
+        "pivot": [
+          194,
+          266
+        ],
+        "fps": 18
+      },
+      "214S": {
+        "src": "twilightteleport.gif",
+        "pivot": [
+          178,
+          266
+        ],
+        "fps": 24
+      },
+      "623S": {
+        "src": "twilightchaptertrap.gif",
+        "pivot": [
+          180,
+          266
+        ],
+        "fps": 18
+      },
+      "412S": {
+        "src": "twilightguard.gif",
+        "pivot": [
+          171,
+          216
+        ],
+        "fps": 16
+      },
+      "SP1": {
+        "src": "twilightspark.gif",
+        "pivot": [
+          194,
+          266
+        ],
+        "fps": 20
+      },
+      "SP2": {
+        "src": "twilightmagicstomp.gif",
+        "pivot": [
+          182,
+          292
+        ],
+        "fps": 18
+      },
+      "SP3": {
+        "src": "twilightbookbeam.gif",
+        "pivot": [
+          140,
+          254
+        ],
+        "fps": 14
+      },
+      "sp3release": {
+        "src": "twilightheavy.gif",
+        "pivot": [
+          184,
+          272
+        ],
+        "fps": 14
+      },
+      "dizzy": {
+        "src": "twilightpain.gif",
+        "pivot": [
+          134,
+          306
+        ],
+        "fps": 10
+      },
+      "charge": {
+        "src": "twilightbookbeam.gif",
+        "pivot": [
+          140,
+          254
+        ],
+        "fps": 14
+      },
+      "VANISH": {
+        "src": "twilightteleport.gif",
+        "pivot": [
+          178,
+          266
+        ],
+        "fps": 24
+      },
+      "BURST": {
+        "src": "twilightmagicstomp.gif",
+        "pivot": [
+          182,
+          292
+        ],
+        "fps": 22
+      },
+      "DRIVE_IMPACT": {
+        "src": "twilightheavy.gif",
+        "pivot": [
+          184,
+          272
+        ],
+        "fps": 20
+      }
+    }
+  },
+  "moves": {
+    "5L": {
+      "name": "PAGE FLICK",
+      "cmd": "L",
+      "note": "The book snaps forward at chest height and flicks its cover. Short, tight trail.",
+      "style": "punch",
+      "cancelWin": 14,
+      "startup": 5,
+      "active": 2,
+      "recovery": 8,
+      "dmg": 24,
+      "hitstun": 14,
+      "blockstun": 9,
+      "hitstop": 5,
+      "guard": "mid",
+      "box": {
+        "x": 30,
+        "y": 48,
+        "w": 44,
+        "h": 22
+      },
+      "push": 1.4,
+      "gatling": [
+        "5M",
+        "2M",
+        "5H",
+        "2H"
+      ],
+      "specialCancel": true,
+      "superCancel": true,
+      "meter": {
+        "hit": 4,
+        "block": 2,
+        "whiff": 1
+      },
+      "book": {
+        "ease": "linear",
+        "trail": "short",
+        "path": [
+          {
+            "t": 0,
+            "x": 26,
+            "y": 56,
+            "rot": -0.15,
+            "scale": 1,
+            "open": 0.1
+          },
+          {
+            "t": 4,
+            "x": 40,
+            "y": 58,
+            "rot": 0.1,
+            "scale": 1.05,
+            "open": 0.5
+          },
+          {
+            "t": 5,
+            "x": 52,
+            "y": 59,
+            "rot": 0,
+            "scale": 1.1,
+            "open": 0.8
+          },
+          {
+            "t": 6,
+            "x": 52,
+            "y": 59,
+            "rot": 0,
+            "scale": 1.1,
+            "open": 0.8
+          },
+          {
+            "t": 10,
+            "x": 44,
+            "y": 60,
+            "rot": -0.1,
+            "scale": 1,
+            "open": 0.4
+          },
+          {
+            "t": 14,
+            "x": 38,
+            "y": 62,
+            "rot": 0,
+            "scale": 1,
+            "open": 0.2
+          }
+        ]
+      }
+    },
+    "5M": {
+      "name": "BOOK CROSS",
+      "cmd": "M",
+      "note": "The book swings in a horizontal arc across the front. Wide crescent trail.",
+      "style": "punch",
+      "cancelWin": 16,
+      "startup": 7,
+      "active": 3,
+      "recovery": 12,
+      "dmg": 42,
+      "hitstun": 17,
+      "blockstun": 12,
+      "hitstop": 7,
+      "guard": "mid",
+      "box": {
+        "x": 26,
+        "y": 44,
+        "w": 62,
+        "h": 32
+      },
+      "push": 1.9,
+      "step": {
+        "vx": 1.4,
+        "frames": 3
+      },
+      "gatling": [
+        "5H",
+        "2H"
+      ],
+      "specialCancel": true,
+      "superCancel": true,
+      "meter": {
+        "hit": 6,
+        "block": 3,
+        "whiff": 2
+      },
+      "book": {
+        "ease": "linear",
+        "trail": "wide",
+        "path": [
+          {
+            "t": 0,
+            "x": 8,
+            "y": 66,
+            "rot": -0.5,
+            "scale": 1,
+            "open": 0.2
+          },
+          {
+            "t": 4,
+            "x": 20,
+            "y": 72,
+            "rot": -0.3,
+            "scale": 1,
+            "open": 0.6
+          },
+          {
+            "t": 6,
+            "x": 42,
+            "y": 64,
+            "rot": -0.1,
+            "scale": 1,
+            "open": 0.9
+          },
+          {
+            "t": 7,
+            "x": 57,
+            "y": 60,
+            "rot": 0.15,
+            "scale": 1,
+            "open": 1
+          },
+          {
+            "t": 9,
+            "x": 57,
+            "y": 60,
+            "rot": 0.2,
+            "scale": 1,
+            "open": 1
+          },
+          {
+            "t": 12,
+            "x": 48,
+            "y": 58,
+            "rot": 0.3,
+            "scale": 1,
+            "open": 0.7
+          },
+          {
+            "t": 21,
+            "x": 40,
+            "y": 62,
+            "rot": 0,
+            "scale": 1,
+            "open": 0.2
+          }
+        ]
+      }
+    },
+    "5H": {
+      "name": "BOOK SLAM",
+      "cmd": "H",
+      "note": "The book rises overhead, spins open and slams down in front with a heavy pulse. Tall vertical box, mid.",
+      "style": "punch",
+      "cancelWin": 22,
+      "startup": 11,
+      "active": 4,
+      "recovery": 20,
+      "dmg": 78,
+      "hitstun": 27,
+      "blockstun": 16,
+      "hitstop": 10,
+      "guard": "mid",
+      "box": {
+        "x": 26,
+        "y": 26,
+        "w": 48,
+        "h": 86
+      },
+      "push": 2.6,
+      "step": {
+        "vx": 1.8,
+        "frames": 4
+      },
+      "heavy": true,
+      "specialCancel": true,
+      "superCancel": true,
+      "meter": {
+        "hit": 9,
+        "block": 5,
+        "whiff": 3
+      },
+      "book": {
+        "ease": "linear",
+        "trail": "heavy",
+        "heavy": true,
+        "path": [
+          {
+            "t": 0,
+            "x": 20,
+            "y": 62,
+            "rot": -0.2,
+            "scale": 1,
+            "open": 0.1
+          },
+          {
+            "t": 5,
+            "x": 4,
+            "y": 100,
+            "rot": -0.9,
+            "scale": 1.05,
+            "open": 0.7
+          },
+          {
+            "t": 9,
+            "x": 30,
+            "y": 96,
+            "rot": -0.3,
+            "scale": 1.1,
+            "open": 1
+          },
+          {
+            "t": 10,
+            "x": 46,
+            "y": 78,
+            "rot": 0.1,
+            "scale": 1.1,
+            "open": 1
+          },
+          {
+            "t": 11,
+            "x": 50,
+            "y": 69,
+            "rot": 0.1,
+            "scale": 1.1,
+            "open": 1
+          },
+          {
+            "t": 14,
+            "x": 50,
+            "y": 69,
+            "rot": 0.1,
+            "scale": 1.1,
+            "open": 1
+          },
+          {
+            "t": 18,
+            "x": 46,
+            "y": 46,
+            "rot": 0.3,
+            "scale": 1,
+            "open": 0.6
+          },
+          {
+            "t": 34,
+            "x": 40,
+            "y": 60,
+            "rot": 0,
+            "scale": 1,
+            "open": 0.2
+          }
+        ]
+      },
+      "gatling": [],
+      "jumpCancel": false
+    },
+    "2L": {
+      "name": "LOW POKE",
+      "cmd": "2L",
+      "note": "The book darts along the floor like a stabbing corner. Low.",
+      "style": "punch",
+      "cancelWin": 14,
+      "startup": 5,
+      "active": 2,
+      "recovery": 8,
+      "dmg": 20,
+      "hitstun": 13,
+      "blockstun": 9,
+      "hitstop": 5,
+      "guard": "low",
+      "box": {
+        "x": 24,
+        "y": 2,
+        "w": 44,
+        "h": 16
+      },
+      "push": 1.2,
+      "gatling": [
+        "5M",
+        "2M",
+        "5H",
+        "2H"
+      ],
+      "specialCancel": true,
+      "superCancel": true,
+      "meter": {
+        "hit": 4,
+        "block": 2,
+        "whiff": 1
+      },
+      "book": {
+        "ease": "linear",
+        "trail": "short",
+        "path": [
+          {
+            "t": 0,
+            "x": 16,
+            "y": 28,
+            "rot": 0.3,
+            "scale": 1,
+            "open": 0.1
+          },
+          {
+            "t": 4,
+            "x": 36,
+            "y": 16,
+            "rot": 0.1,
+            "scale": 1,
+            "open": 0.6
+          },
+          {
+            "t": 5,
+            "x": 46,
+            "y": 10,
+            "rot": 0,
+            "scale": 1.05,
+            "open": 0.8
+          },
+          {
+            "t": 6,
+            "x": 46,
+            "y": 10,
+            "rot": 0,
+            "scale": 1.05,
+            "open": 0.8
+          },
+          {
+            "t": 10,
+            "x": 38,
+            "y": 18,
+            "rot": 0,
+            "scale": 1,
+            "open": 0.3
+          },
+          {
+            "t": 14,
+            "x": 34,
+            "y": 34,
+            "rot": 0,
+            "scale": 1,
+            "open": 0.1
+          }
+        ]
+      }
+    },
+    "2M": {
+      "name": "LOW SWEEP",
+      "cmd": "2M",
+      "note": "The book sweeps along the ground in a flat arc. Low.",
+      "style": "punch",
+      "cancelWin": 16,
+      "startup": 7,
+      "active": 3,
+      "recovery": 12,
+      "dmg": 38,
+      "hitstun": 16,
+      "blockstun": 11,
+      "hitstop": 7,
+      "guard": "low",
+      "box": {
+        "x": 22,
+        "y": 2,
+        "w": 64,
+        "h": 18
+      },
+      "push": 1.8,
+      "gatling": [
+        "5H",
+        "2H"
+      ],
+      "specialCancel": true,
+      "superCancel": true,
+      "meter": {
+        "hit": 6,
+        "block": 3,
+        "whiff": 2
+      },
+      "book": {
+        "ease": "linear",
+        "trail": "wide",
+        "path": [
+          {
+            "t": 0,
+            "x": 10,
+            "y": 22,
+            "rot": 0.3,
+            "scale": 1,
+            "open": 0.1
+          },
+          {
+            "t": 4,
+            "x": 28,
+            "y": 14,
+            "rot": 0.2,
+            "scale": 1,
+            "open": 0.5
+          },
+          {
+            "t": 6,
+            "x": 46,
+            "y": 11,
+            "rot": 0,
+            "scale": 1,
+            "open": 0.9
+          },
+          {
+            "t": 7,
+            "x": 54,
+            "y": 11,
+            "rot": 0,
+            "scale": 1,
+            "open": 1
+          },
+          {
+            "t": 9,
+            "x": 54,
+            "y": 11,
+            "rot": 0,
+            "scale": 1,
+            "open": 1
+          },
+          {
+            "t": 12,
+            "x": 64,
+            "y": 12,
+            "rot": -0.1,
+            "scale": 1,
+            "open": 0.6
+          },
+          {
+            "t": 21,
+            "x": 40,
+            "y": 32,
+            "rot": 0,
+            "scale": 1,
+            "open": 0.2
+          }
+        ]
+      }
+    },
+    "2H": {
+      "name": "LEVITATION LAUNCHER",
+      "cmd": "2H",
+      "note": "The book scoops upward from the floor in a rising spiral, with a vertical glowing trail. Launches.",
+      "style": "punch",
+      "cancelWin": 22,
+      "startup": 10,
+      "active": 4,
+      "recovery": 22,
+      "dmg": 62,
+      "hitstun": 24,
+      "blockstun": 16,
+      "hitstop": 9,
+      "guard": "mid",
+      "box": {
+        "x": 20,
+        "y": 28,
+        "w": 52,
+        "h": 70
+      },
+      "push": 2.2,
+      "step": {
+        "vx": 1.2,
+        "frames": 3
+      },
+      "launch": {
+        "x": 0.8,
+        "y": 13.2
+      },
+      "jumpCancel": true,
+      "specialCancel": true,
+      "superCancel": true,
+      "meter": {
+        "hit": 9,
+        "block": 4,
+        "whiff": 3
+      },
+      "book": {
+        "ease": "linear",
+        "trail": "heavy",
+        "heavy": true,
+        "path": [
+          {
+            "t": 0,
+            "x": 26,
+            "y": 8,
+            "rot": 0.2,
+            "scale": 1,
+            "open": 0.3
+          },
+          {
+            "t": 4,
+            "x": 30,
+            "y": 18,
+            "rot": -0.4,
+            "scale": 1,
+            "open": 0.7
+          },
+          {
+            "t": 8,
+            "x": 38,
+            "y": 46,
+            "rot": -0.8,
+            "scale": 1.05,
+            "open": 1
+          },
+          {
+            "t": 9,
+            "x": 43,
+            "y": 58,
+            "rot": -0.3,
+            "scale": 1.05,
+            "open": 1
+          },
+          {
+            "t": 10,
+            "x": 46,
+            "y": 63,
+            "rot": 0,
+            "scale": 1.05,
+            "open": 1
+          },
+          {
+            "t": 13,
+            "x": 46,
+            "y": 63,
+            "rot": 0.2,
+            "scale": 1.05,
+            "open": 1
+          },
+          {
+            "t": 16,
+            "x": 42,
+            "y": 76,
+            "rot": 0.4,
+            "scale": 1,
+            "open": 0.7
+          },
+          {
+            "t": 35,
+            "x": 38,
+            "y": 62,
+            "rot": 0,
+            "scale": 1,
+            "open": 0.2
+          }
+        ]
+      }
+    },
+    "jL": {
+      "name": "AIR FLICK",
+      "cmd": "jL",
+      "note": "A short air flick of the cover.",
+      "style": "punch",
+      "cancelWin": 14,
+      "stance": "air",
+      "startup": 5,
+      "active": 3,
+      "recovery": 9,
+      "dmg": 22,
+      "hitstun": 15,
+      "blockstun": 10,
+      "hitstop": 5,
+      "guard": "high",
+      "box": {
+        "x": 22,
+        "y": 26,
+        "w": 44,
+        "h": 26
+      },
+      "push": 1.4,
+      "airGatling": [
+        "jM",
+        "jH"
+      ],
+      "specialCancel": true,
+      "superCancel": true,
+      "meter": {
+        "hit": 4,
+        "block": 2,
+        "whiff": 1
+      },
+      "book": {
+        "ease": "linear",
+        "trail": "short",
+        "path": [
+          {
+            "t": 0,
+            "x": 28,
+            "y": 42,
+            "rot": -0.1,
+            "scale": 1,
+            "open": 0.2
+          },
+          {
+            "t": 4,
+            "x": 38,
+            "y": 40,
+            "rot": 0.05,
+            "scale": 1,
+            "open": 0.6
+          },
+          {
+            "t": 5,
+            "x": 44,
+            "y": 39,
+            "rot": 0,
+            "scale": 1.05,
+            "open": 0.8
+          },
+          {
+            "t": 7,
+            "x": 44,
+            "y": 39,
+            "rot": 0,
+            "scale": 1.05,
+            "open": 0.8
+          },
+          {
+            "t": 11,
+            "x": 36,
+            "y": 42,
+            "rot": 0,
+            "scale": 1,
+            "open": 0.4
+          },
+          {
+            "t": 16,
+            "x": 30,
+            "y": 46,
+            "rot": 0,
+            "scale": 1,
+            "open": 0.2
+          }
+        ]
+      }
+    },
+    "jM": {
+      "name": "AIR CROSS",
+      "cmd": "jM",
+      "note": "A wide air arc across the front.",
+      "style": "punch",
+      "cancelWin": 16,
+      "stance": "air",
+      "startup": 7,
+      "active": 3,
+      "recovery": 13,
+      "dmg": 38,
+      "hitstun": 18,
+      "blockstun": 12,
+      "hitstop": 7,
+      "guard": "high",
+      "box": {
+        "x": 18,
+        "y": 14,
+        "w": 58,
+        "h": 38
+      },
+      "push": 1.8,
+      "airGatling": [
+        "jH"
+      ],
+      "specialCancel": true,
+      "superCancel": true,
+      "meter": {
+        "hit": 6,
+        "block": 3,
+        "whiff": 2
+      },
+      "book": {
+        "ease": "linear",
+        "trail": "wide",
+        "path": [
+          {
+            "t": 0,
+            "x": 12,
+            "y": 40,
+            "rot": -0.4,
+            "scale": 1,
+            "open": 0.2
+          },
+          {
+            "t": 4,
+            "x": 24,
+            "y": 42,
+            "rot": -0.2,
+            "scale": 1,
+            "open": 0.6
+          },
+          {
+            "t": 6,
+            "x": 40,
+            "y": 36,
+            "rot": 0,
+            "scale": 1,
+            "open": 0.9
+          },
+          {
+            "t": 7,
+            "x": 47,
+            "y": 33,
+            "rot": 0.1,
+            "scale": 1,
+            "open": 1
+          },
+          {
+            "t": 9,
+            "x": 47,
+            "y": 33,
+            "rot": 0.15,
+            "scale": 1,
+            "open": 1
+          },
+          {
+            "t": 12,
+            "x": 56,
+            "y": 32,
+            "rot": 0.2,
+            "scale": 1,
+            "open": 0.7
+          },
+          {
+            "t": 22,
+            "x": 36,
+            "y": 38,
+            "rot": 0,
+            "scale": 1,
+            "open": 0.2
+          }
+        ]
+      }
+    },
+    "jH": {
+      "name": "AIR SLAM",
+      "cmd": "jH",
+      "note": "A downward spiral slam with a long heavy trail.",
+      "style": "punch",
+      "cancelWin": 20,
+      "stance": "air",
+      "startup": 10,
+      "active": 4,
+      "recovery": 17,
+      "dmg": 64,
+      "hitstun": 22,
+      "blockstun": 15,
+      "hitstop": 9,
+      "guard": "high",
+      "box": {
+        "x": 16,
+        "y": 0,
+        "w": 50,
+        "h": 54
+      },
+      "push": 2.2,
+      "heavy": true,
+      "specialCancel": true,
+      "superCancel": true,
+      "meter": {
+        "hit": 9,
+        "block": 5,
+        "whiff": 3
+      },
+      "book": {
+        "ease": "linear",
+        "trail": "heavy",
+        "heavy": true,
+        "path": [
+          {
+            "t": 0,
+            "x": 24,
+            "y": 54,
+            "rot": -0.3,
+            "scale": 1,
+            "open": 0.3
+          },
+          {
+            "t": 5,
+            "x": 16,
+            "y": 52,
+            "rot": -0.8,
+            "scale": 1.05,
+            "open": 0.8
+          },
+          {
+            "t": 9,
+            "x": 32,
+            "y": 38,
+            "rot": -0.4,
+            "scale": 1.05,
+            "open": 1
+          },
+          {
+            "t": 10,
+            "x": 41,
+            "y": 27,
+            "rot": 0.2,
+            "scale": 1.05,
+            "open": 1
+          },
+          {
+            "t": 13,
+            "x": 41,
+            "y": 27,
+            "rot": 0.2,
+            "scale": 1.05,
+            "open": 1
+          },
+          {
+            "t": 17,
+            "x": 38,
+            "y": 16,
+            "rot": 0.5,
+            "scale": 1,
+            "open": 0.6
+          },
+          {
+            "t": 30,
+            "x": 30,
+            "y": 34,
+            "rot": 0,
+            "scale": 1,
+            "open": 0.2
+          }
+        ]
+      }
+    },
+    "jS": {
+      "name": "AERIAL MISSILE",
+      "cmd": "jS",
+      "note": "The book tilts down and fires a diagonal-down missile from its pages. Costs 8 mana.",
+      "style": "punch",
+      "stance": "air",
+      "startup": 10,
+      "active": 1,
+      "recovery": 18,
+      "dmg": 0,
+      "manaCost": 8,
+      "guard": "high",
+      "box": {
+        "x": 22,
+        "y": 18,
+        "w": 28,
+        "h": 22
+      },
+      "projectile": {
+        "kind": "star",
+        "dmg": 34,
+        "speed": 5.6,
+        "vy": -3.8,
+        "spawnY": 30,
+        "offsetX": 36,
+        "fromCompanion": true,
+        "homing": false,
+        "life": 90,
+        "w": 14,
+        "h": 12,
+        "hitstun": 16,
+        "blockstun": 11,
+        "hitstop": 6,
+        "guard": "high",
+        "push": 1.8,
+        "color": "#ff9ad5"
+      },
+      "superCancel": true,
+      "meter": {
+        "hit": 7,
+        "block": 4,
+        "whiff": 2
+      },
+      "book": {
+        "ease": "linear",
+        "trail": "attack",
+        "path": [
+          {
+            "t": 0,
+            "x": 32,
+            "y": 40,
+            "rot": 0.1,
+            "scale": 1,
+            "open": 0.4
+          },
+          {
+            "t": 6,
+            "x": 36,
+            "y": 34,
+            "rot": 0.5,
+            "scale": 1,
+            "open": 0.8
+          },
+          {
+            "t": 10,
+            "x": 36,
+            "y": 29,
+            "rot": 0.7,
+            "scale": 1,
+            "open": 1
+          },
+          {
+            "t": 14,
+            "x": 36,
+            "y": 28,
+            "rot": 0.7,
+            "scale": 1,
+            "open": 0.6
+          },
+          {
+            "t": 27,
+            "x": 34,
+            "y": 38,
+            "rot": 0.2,
+            "scale": 1,
+            "open": 0.2
+          }
+        ]
+      },
+      "dive": null,
+      "knockdown": false
+    },
+    "236S": {
+      "name": "MAGIC MISSILE",
+      "cmd": "236S",
+      "note": "The book opens toward the foe and a homing missile leaves its pages. Hold S to charge: more damage, faster, pierces one projectile or a blocking foe's guard.",
+      "style": "projectile",
+      "startup": 14,
+      "active": 1,
+      "recovery": 22,
+      "dmg": 0,
+      "manaCost": 8,
+      "guard": "mid",
+      "box": {
+        "x": 24,
+        "y": 54,
+        "w": 30,
+        "h": 24
+      },
+      "projectile": {
+        "kind": "missile",
+        "dmg": 38,
+        "speed": 5.8,
+        "spawnY": 65,
+        "offsetX": 38,
+        "fromCompanion": true,
+        "homing": true,
+        "homeTurn": 0.04,
+        "life": 140,
+        "w": 16,
+        "h": 14,
+        "hitstun": 18,
+        "blockstun": 12,
+        "hitstop": 6,
+        "guard": "mid",
+        "push": 2.2,
+        "color": "#ff9ad5",
+        "at": -2
+      },
+      "hold": {
+        "button": "S",
+        "frames": 14,
+        "cost": 8,
+        "variant": "236S_CH",
+        "deniedText": "NEED MANA"
+      },
+      "superCancel": true,
+      "meter": {
+        "hit": 6,
+        "block": 3,
+        "whiff": 2
+      },
+      "voice": "236S",
+      "book": {
+        "ease": "linear",
+        "trail": "attack",
+        "path": [
+          {
+            "t": 0,
+            "x": 30,
+            "y": 60,
+            "rot": -0.2,
+            "scale": 1,
+            "open": 0.2
+          },
+          {
+            "t": 10,
+            "x": 36,
+            "y": 63,
+            "rot": -0.1,
+            "scale": 1,
+            "open": 0.5
+          },
+          {
+            "t": 13,
+            "x": 39,
+            "y": 66,
+            "rot": 0,
+            "scale": 1.05,
+            "open": 1
+          },
+          {
+            "t": 14,
+            "x": 39,
+            "y": 66,
+            "rot": 0,
+            "scale": 1.05,
+            "open": 1
+          },
+          {
+            "t": 18,
+            "x": 40,
+            "y": 66,
+            "rot": 0,
+            "scale": 1,
+            "open": 0.8
+          },
+          {
+            "t": 36,
+            "x": 38,
+            "y": 62,
+            "rot": 0,
+            "scale": 1,
+            "open": 0.2
+          }
+        ]
+      }
+    },
+    "236S_CH": {
+      "name": "CHARGED MAGIC MISSILE",
+      "cmd": "236S (hold S)",
+      "note": "The charged form: the book opens wider, a rune circle grows, and the shot is 62 damage, faster and piercing.",
+      "style": "projectile",
+      "startup": 12,
+      "active": 1,
+      "recovery": 22,
+      "dmg": 0,
+      "guard": "mid",
+      "box": {
+        "x": 24,
+        "y": 54,
+        "w": 30,
+        "h": 24
+      },
+      "projectile": {
+        "kind": "missile",
+        "dmg": 62,
+        "speed": 6.4,
+        "spawnY": 65,
+        "offsetX": 38,
+        "fromCompanion": true,
+        "homing": true,
+        "homeTurn": 0.04,
+        "life": 140,
+        "w": 24,
+        "h": 18,
+        "hitstun": 20,
+        "blockstun": 14,
+        "hitstop": 8,
+        "guard": "mid",
+        "push": 2.6,
+        "pierceGuard": true,
+        "breakShots": 1,
+        "chipMul": 0.15,
+        "color": "#ffe0ff",
+        "at": -2
+      },
+      "superCancel": true,
+      "meter": {
+        "hit": 8,
+        "block": 4,
+        "whiff": 3
+      },
+      "voice": "236S_CH",
+      "heavy": true,
+      "book": {
+        "ease": "linear",
+        "trail": "heavy",
+        "heavy": true,
+        "path": [
+          {
+            "t": 0,
+            "x": 38,
+            "y": 64,
+            "rot": 0,
+            "scale": 1.1,
+            "open": 1
+          },
+          {
+            "t": 6,
+            "x": 39,
+            "y": 65,
+            "rot": 0.1,
+            "scale": 1.18,
+            "open": 1
+          },
+          {
+            "t": 10,
+            "x": 39,
+            "y": 66,
+            "rot": 0,
+            "scale": 1.25,
+            "open": 1
+          },
+          {
+            "t": 12,
+            "x": 39,
+            "y": 66,
+            "rot": 0,
+            "scale": 1.25,
+            "open": 1
+          },
+          {
+            "t": 18,
+            "x": 40,
+            "y": 66,
+            "rot": 0,
+            "scale": 1.1,
+            "open": 0.8
+          },
+          {
+            "t": 34,
+            "x": 38,
+            "y": 62,
+            "rot": 0,
+            "scale": 1,
+            "open": 0.2
+          }
+        ]
+      }
+    },
+    "214S": {
+      "name": "TELEPORT",
+      "cmd": "214S",
+      "note": "She vanishes into the pages and reappears 150 px in the held direction (default backward). Costs 20 mana. Two uses, then a 90-frame cooldown.",
+      "style": "magic",
+      "startup": 3,
+      "active": 1,
+      "recovery": 16,
+      "dmg": 0,
+      "manaCost": 20,
+      "guard": "mid",
+      "invuln": [
+        0,
+        9
+      ],
+      "box": {
+        "x": -500,
+        "y": -100,
+        "w": 1,
+        "h": 1
+      },
+      "blink": {
+        "dist": 150,
+        "defaultDir": -1,
+        "useDir": true,
+        "at": 1,
+        "charges": 2,
+        "cooldown": 90,
+        "deniedText": "NO STEP",
+        "colors": {
+          "ring": "#b07cff"
+        }
+      },
+      "voice": "214S",
+      "book": {
+        "ease": "linear",
+        "trail": "long",
+        "releaseAt": 1,
+        "path": [
+          {
+            "t": 0,
+            "x": 34,
+            "y": 62,
+            "rot": 0,
+            "scale": 1,
+            "open": 0.2
+          },
+          {
+            "t": 1,
+            "x": 36,
+            "y": 62,
+            "rot": 0,
+            "scale": 1.15,
+            "open": 1
+          }
+        ]
+      },
+      "meter": {
+        "hit": 0,
+        "block": 0,
+        "whiff": 0
+      },
+      "moveSelf": null,
+      "knockdown": false,
+      "hitstun": 0,
+      "blockstun": 0,
+      "hitstop": 0,
+      "push": 0,
+      "gatling": []
+    },
+    "623S": {
+      "name": "LEVITATE",
+      "cmd": "623S",
+      "note": "The book thrusts upward and a glowing hand grabs an airborne foe within 90 px above her. Hits airborne foes only. Costs 15 mana.",
+      "style": "magic",
+      "cancelWin": 24,
+      "startup": 6,
+      "active": 3,
+      "recovery": 26,
+      "dmg": 70,
+      "manaCost": 15,
+      "hitstun": 26,
+      "blockstun": 14,
+      "hitstop": 10,
+      "guard": "mid",
+      "airOnly": true,
+      "box": {
+        "x": 12,
+        "y": 52,
+        "w": 48,
+        "h": 80
+      },
+      "push": 2.4,
+      "launch": {
+        "x": 0.9,
+        "y": 9.2
+      },
+      "specialCancel": true,
+      "superCancel": true,
+      "meter": {
+        "hit": 10,
+        "block": 5,
+        "whiff": 4
+      },
+      "voice": "623S",
+      "book": {
+        "ease": "linear",
+        "trail": "heavy",
+        "heavy": true,
+        "path": [
+          {
+            "t": 0,
+            "x": 16,
+            "y": 64,
+            "rot": 0.2,
+            "scale": 1,
+            "open": 0.2
+          },
+          {
+            "t": 3,
+            "x": 26,
+            "y": 76,
+            "rot": -0.2,
+            "scale": 1,
+            "open": 0.7
+          },
+          {
+            "t": 5,
+            "x": 34,
+            "y": 88,
+            "rot": -0.3,
+            "scale": 1.05,
+            "open": 1
+          },
+          {
+            "t": 6,
+            "x": 36,
+            "y": 92,
+            "rot": 0,
+            "scale": 1.05,
+            "open": 1
+          },
+          {
+            "t": 8,
+            "x": 36,
+            "y": 92,
+            "rot": 0.1,
+            "scale": 1.05,
+            "open": 1
+          },
+          {
+            "t": 12,
+            "x": 30,
+            "y": 108,
+            "rot": 0.3,
+            "scale": 1,
+            "open": 0.8
+          },
+          {
+            "t": 34,
+            "x": 34,
+            "y": 70,
+            "rot": 0,
+            "scale": 1,
+            "open": 0.2
+          }
+        ]
+      },
+      "invuln": null,
+      "jumpCancel": false,
+      "riseSelf": null
+    },
+    "412S": {
+      "name": "ARCANE BARRIER",
+      "cmd": "412S",
+      "note": "The book opens and spins upright in front of her, projecting a hexagonal shield for 40 frames. Absorbs one projectile or one melee hit, then breaks with a recoil. Not throws or supers. Costs 25 mana.",
+      "style": "magic",
+      "startup": 8,
+      "active": 1,
+      "recovery": 20,
+      "dmg": 0,
+      "manaCost": 25,
+      "guard": "mid",
+      "box": {
+        "x": 20,
+        "y": 38,
+        "w": 30,
+        "h": 50
+      },
+      "barrier": {
+        "frames": 40,
+        "hits": 1,
+        "offsetX": 34,
+        "offsetY": 62,
+        "radius": 30,
+        "recoil": 3.2,
+        "excludes": [
+          "throw",
+          "super",
+          "grab",
+          "unblockable"
+        ],
+        "colors": {
+          "ring": "#b07cff",
+          "core": "#fff0ff"
+        },
+        "text": {
+          "break": "ARCANE BARRIER"
+        }
+      },
+      "voice": "412S",
+      "book": {
+        "ease": "linear",
+        "trail": "long",
+        "path": [
+          {
+            "t": 0,
+            "x": 30,
+            "y": 58,
+            "rot": 0,
+            "scale": 1,
+            "open": 0.4
+          },
+          {
+            "t": 4,
+            "x": 36,
+            "y": 62,
+            "rot": 0.6,
+            "scale": 1.05,
+            "open": 1
+          },
+          {
+            "t": 8,
+            "x": 35,
+            "y": 63,
+            "rot": 1,
+            "scale": 1.1,
+            "open": 1
+          },
+          {
+            "t": 10,
+            "x": 35,
+            "y": 63,
+            "rot": 1.4,
+            "scale": 1.1,
+            "open": 1
+          },
+          {
+            "t": 20,
+            "x": 34,
+            "y": 63,
+            "rot": 2,
+            "scale": 1.05,
+            "open": 1
+          },
+          {
+            "t": 28,
+            "x": 34,
+            "y": 62,
+            "rot": 0.2,
+            "scale": 1,
+            "open": 0.3
+          }
+        ]
+      },
+      "meter": {
+        "hit": 0,
+        "block": 0,
+        "whiff": 0
+      }
+    },
+    "VANISH": {
+      "name": "ARCANE STEP",
+      "note": "She vanishes into the book and reappears behind the foe."
+    },
+    "BURST": {
+      "name": "MANA PULSE",
+      "note": "The book releases a ring of stars that breaks a combo."
+    },
+    "SP1": {
+      "name": "STAR BARRAGE",
+      "cmd": "SUPER + L",
+      "note": "Level 1. The book hovers above her, opens, and eight star missiles rise from its pages and curve out in a ring toward the foe. Slow homing, 220 total, first two fire immediately.",
+      "style": "super",
+      "level": 1,
+      "startup": 9,
+      "active": 6,
+      "recovery": 28,
+      "dmg": 0,
+      "guard": "mid",
+      "box": {
+        "x": 4,
+        "y": 80,
+        "w": 34,
+        "h": 30
+      },
+      "invuln": [
+        0,
+        12
+      ],
+      "bookShots": {
+        "at": 0,
+        "times": [
+          0,
+          0,
+          4,
+          8,
+          12,
+          16,
+          20,
+          24
+        ],
+        "dmgs": [
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          24
+        ],
+        "ring": {
+          "rise": 5.2,
+          "spread": 1.15
+        },
+        "fromCompanion": true,
+        "superShot": false,
+        "def": {
+          "kind": "star",
+          "dmg": 28,
+          "speed": 3.3,
+          "homing": true,
+          "homeTurn": 0.045,
+          "life": 120,
+          "w": 14,
+          "h": 14,
+          "hitstun": 14,
+          "blockstun": 10,
+          "hitstop": 4,
+          "guard": "mid",
+          "push": 1.8,
+          "chipMul": 0.1,
+          "color": "#ff9ad5"
+        }
+      },
+      "voice": "SP1",
+      "heavy": true,
+      "book": {
+        "ease": "linear",
+        "trail": "heavy",
+        "heavy": true,
+        "activeOpen": 1,
+        "path": [
+          {
+            "t": 0,
+            "x": 24,
+            "y": 58,
+            "rot": 0,
+            "scale": 1,
+            "open": 0.2
+          },
+          {
+            "t": 5,
+            "x": 18,
+            "y": 82,
+            "rot": 0.1,
+            "scale": 1.05,
+            "open": 0.7
+          },
+          {
+            "t": 8,
+            "x": 20,
+            "y": 94,
+            "rot": 0.1,
+            "scale": 1.1,
+            "open": 1
+          },
+          {
+            "t": 9,
+            "x": 21,
+            "y": 95,
+            "rot": 0.1,
+            "scale": 1.1,
+            "open": 1
+          },
+          {
+            "t": 14,
+            "x": 21,
+            "y": 95,
+            "rot": -0.1,
+            "scale": 1.1,
+            "open": 1
+          },
+          {
+            "t": 18,
+            "x": 20,
+            "y": 92,
+            "rot": 0,
+            "scale": 1.05,
+            "open": 0.9
+          },
+          {
+            "t": 42,
+            "x": 30,
+            "y": 64,
+            "rot": 0,
+            "scale": 1,
+            "open": 0.2
+          }
+        ]
+      },
+      "meter": {
+        "hit": 0,
+        "block": 0,
+        "whiff": 0
+      },
+      "multi": []
+    },
+    "SP2": {
+      "name": "GRAVITY WELL",
+      "cmd": "SUPER + M",
+      "note": "Level 2. The book flies out and hangs above the foe, then opens. A 150-frame field centered on the foe slows walk by 40 percent, cuts jump height by 25 percent and ticks 6 damage every 20 frames without stun. Her projectiles inside gain +15 percent damage. The book returns when the field starts.",
+      "style": "super",
+      "level": 2,
+      "startup": 10,
+      "active": 4,
+      "recovery": 28,
+      "dmg": 0,
+      "guard": "mid",
+      "box": {
+        "x": 2,
+        "y": 80,
+        "w": 34,
+        "h": 32
+      },
+      "invuln": [
+        0,
+        14
+      ],
+      "field": {
+        "frames": 150,
+        "radius": 105,
+        "height": 220,
+        "slow": 0.6,
+        "jumpMul": 0.75,
+        "tickEvery": 20,
+        "tickDmg": 6,
+        "projDmgMul": 1.15,
+        "bookY": 106,
+        "centerOnFoe": true,
+        "colors": {
+          "edge": "#2a1466",
+          "violet": "#8b4fe0",
+          "magenta": "#ff6ad5",
+          "pink": "#ff9ad5",
+          "core": "#fff0ff"
+        }
+      },
+      "voice": "SP2",
+      "heavy": true,
+      "book": {
+        "ease": "linear",
+        "trail": "heavy",
+        "heavy": true,
+        "activeOpen": 1,
+        "path": [
+          {
+            "t": 0,
+            "x": 20,
+            "y": 56,
+            "rot": 0,
+            "scale": 1,
+            "open": 0.2
+          },
+          {
+            "t": 4,
+            "x": 12,
+            "y": 78,
+            "rot": -0.2,
+            "scale": 1.05,
+            "open": 0.6
+          },
+          {
+            "t": 8,
+            "x": 16,
+            "y": 92,
+            "rot": -0.1,
+            "scale": 1.1,
+            "open": 0.9
+          },
+          {
+            "t": 10,
+            "x": 19,
+            "y": 96,
+            "rot": 0,
+            "scale": 1.1,
+            "open": 1
+          },
+          {
+            "t": 13,
+            "x": 19,
+            "y": 96,
+            "rot": 0,
+            "scale": 1.1,
+            "open": 1
+          },
+          {
+            "t": 17,
+            "x": 18,
+            "y": 94,
+            "rot": 0,
+            "scale": 1.05,
+            "open": 0.9
+          },
+          {
+            "t": 41,
+            "x": 30,
+            "y": 62,
+            "rot": 0,
+            "scale": 1,
+            "open": 0.2
+          }
+        ]
+      },
+      "meter": {
+        "hit": 0,
+        "block": 0,
+        "whiff": 0
+      },
+      "multi": [],
+      "moveSelf": null
+    },
+    "SP3": {
+      "name": "STARLIGHT CONVERGENCE",
+      "cmd": "SUPER + H",
+      "note": "Level 3, non-cinematic live beam. Flash 20, charge 50, telegraph 12, beam 140, recovery 36. 300 damage over 28 ticks, chip 15 percent per tick, 70 guard over the beam. Aim the band up or down 0.6 px per frame between 45 and 85. S after 60 frames ends the beam in 8 frames. One barrier shell absorbs the first hit.",
+      "style": "super",
+      "level": 3,
+      "cinematic": false,
+      "startup": 1,
+      "active": 1,
+      "recovery": 1,
+      "dmg": 0,
+      "guard": "mid",
+      "box": {
+        "x": -500,
+        "y": -100,
+        "w": 1,
+        "h": 1
+      },
+      "invuln": null,
+      "voice": "SP3",
+      "heavy": true,
+      "liveSuper": {
+        "kind": "beam",
+        "cinematic": false,
+        "cinematicOnHit": false,
+        "flashFrames": 20,
+        "chargeFrames": 50,
+        "telegraphFrames": 12,
+        "beamFrames": 140,
+        "recoveryFrames": 36,
+        "bookOffset": 44,
+        "bookHeight": 62,
+        "bookStartX": 38,
+        "aim": {
+          "start": 65,
+          "min": 45,
+          "max": 85,
+          "speed": 0.6
+        },
+        "band": {
+          "thickness": 90,
+          "rampFrames": 24,
+          "rampFrom": 40,
+          "minBottom": 12
+        },
+        "damage": {
+          "total": 300,
+          "ticks": 28,
+          "every": 5,
+          "scaleFloor": 0.7
+        },
+        "tick": {
+          "hitstun": 11,
+          "blockstun": 9,
+          "hitstop": 2,
+          "push": 1.6,
+          "guardPerTick": 2.5,
+          "chipMul": 0.15,
+          "stop": "light"
+        },
+        "earlyRelease": {
+          "after": 60,
+          "fadeFrames": 8
+        },
+        "barrierShell": {
+          "hits": 1,
+          "delayNextTick": 12,
+          "dizzy": 70
+        },
+        "camera": {
+          "zoomOut": 0.86,
+          "shake": 2.4
+        },
+        "roundWait": 200,
+        "clash": {
+          "halfThickness": true
+        },
+        "colors": {
+          "edge": "#1c0d4a",
+          "violet": "#7b3fe4",
+          "magenta": "#ff5fd2",
+          "core": "#fff0fb",
+          "hot": "#ffffff",
+          "glow": "#b07cff",
+          "floor": "#ffd6f2"
+        },
+        "subtitles": {
+          "flash": {
+            "text": "I'VE STUDIED EVERY WAY THIS COULD GO.",
+            "voice": "sp3flash"
+          },
+          "beam": {
+            "text": "...AND THAT'S THE CONCLUSION.",
+            "voice": "sp3beam"
+          }
+        }
+      },
+      "meter": {
+        "hit": 0,
+        "block": 0,
+        "whiff": 0
+      }
+    }
+  },
+  "ai": {
+    "archetype": "zoner",
+    "reaction": [
+      10,
+      16
+    ],
+    "manaFloor": 40,
+    "preferredRange": [
+      230,
+      420
+    ],
+    "cornerRange": 150,
+    "library": [
+      "5L",
+      "5M",
+      "5H",
+      "2L",
+      "2M",
+      "2H",
+      "jL",
+      "jM",
+      "jH",
+      "jS",
+      "236S",
+      "236S_CH",
+      "214S",
+      "623S",
+      "412S",
+      "SP1",
+      "SP2",
+      "SP3"
+    ]
+  }
+}

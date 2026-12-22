@@ -174,6 +174,130 @@ export function drawResourceGauge(g, x, y, w, h, value, max, segments = 4, mirro
   g.restore();
 }
 
+// Mana gauge: a bar with a number, markers at the spell costs, a drained
+// flash, teleport pips with a cooldown ring, and the barrier shell icon while
+// a live beam is charging. All numbers come from the pack's resource data.
+export function drawManaGauge(g, x, y, w, h, f, mirror, t) {
+  if (!f || !f.resourceMax) return;
+  const res = f.resourceDef || {};
+  const cols = res.colors || ['#4b2a9a', '#c9a6f2', '#ff9ad5', '#fff0ff'];
+  const val = clamp(f.resource, 0, f.resourceMax);
+  const frac = val / f.resourceMax;
+  const drained = f.drainedTimer > 0;
+  const flash = drained ? 0.55 + 0.45 * Math.abs(Math.sin(t * 0.45)) : 0;
+  g.save();
+  // Backing plate.
+  g.fillStyle = 'rgba(4,7,10,0.94)';
+  rr(g, x - 2, y - 2, w + 4, h + 4, 3);
+  g.fill();
+  g.strokeStyle = drained ? `rgba(255,120,200,${0.5 + 0.5 * flash})` : 'rgba(255,255,255,0.14)';
+  g.lineWidth = 1;
+  rr(g, x - 1.5, y - 1.5, w + 3, h + 3, 3);
+  g.stroke();
+  // Track.
+  g.fillStyle = '#120b24';
+  g.fillRect(x, y, w, h);
+  // Fill.
+  const fw = Math.round(w * frac);
+  if (fw > 0) {
+    const grd = g.createLinearGradient(x, 0, x + w, 0);
+    grd.addColorStop(0, cols[0] || '#4b2a9a');
+    grd.addColorStop(0.55, cols[1] || '#c9a6f2');
+    grd.addColorStop(0.85, cols[2] || '#ff9ad5');
+    grd.addColorStop(1, cols[3] || '#fff0ff');
+    const fx = mirror ? x + w - fw : x;
+    g.fillStyle = grd;
+    g.fillRect(fx, y, fw, h);
+    g.fillStyle = 'rgba(255,255,255,0.32)';
+    g.fillRect(fx, y, fw, Math.max(1, Math.round(h * 0.35)));
+    if (drained) {
+      g.fillStyle = `rgba(255,180,240,${0.35 * flash})`;
+      g.fillRect(fx, y, fw, h);
+    }
+  }
+  // Cost markers (20, 25 and 40 on a 100 gauge).
+  const marks = Array.isArray(res.markers) ? res.markers : [];
+  for (const m of marks) {
+    const lx = Math.round(x + (w * m) / f.resourceMax);
+    g.fillStyle = 'rgba(16,8,30,0.95)';
+    g.fillRect(lx - 1, y - 1, 2, h + 2);
+    g.fillStyle = 'rgba(255,255,255,0.85)';
+    g.fillRect(lx, y - 1, 1, h + 2);
+  }
+  // Number and label.
+  const num = Math.round(val);
+  const name = res.label || 'MANA';
+  label(g, drained ? `${name} DRAINED` : `${name} ${num}`, mirror ? x - 7 : x + w + 7, y - 2, {
+    scale: 1,
+    align: mirror ? 'right' : 'left',
+    color: drained ? `rgba(255,170,230,${0.45 + 0.55 * flash})` : '#ffffff',
+  });
+  // Teleport pips and cooldown ring (generic: any pack with a blink move).
+  const px0 = mirror ? x - 8 : x + w + 78;
+  if (f.blinkMax > 0) {
+    for (let i = 0; i < f.blinkMax; i++) {
+      const cx = px0 + i * 11;
+      const cy = y + h / 2;
+      const on = i < f.blinkCharges;
+      g.save();
+      g.translate(cx, cy);
+      g.rotate(Math.PI / 4);
+      g.fillStyle = on ? (cols[2] || '#ff9ad5') : 'rgba(60,40,90,0.9)';
+      g.fillRect(-3.5, -3.5, 7, 7);
+      g.strokeStyle = on ? '#fff0ff' : 'rgba(180,150,220,0.5)';
+      g.lineWidth = 1;
+      g.strokeRect(-3.5, -3.5, 7, 7);
+      g.restore();
+    }
+    if (f.blinkCd > 0 && f.blinkCdMax > 0) {
+      const cx = px0 + f.blinkMax * 11 + 2;
+      const cy = y + h / 2;
+      const k = 1 - f.blinkCd / f.blinkCdMax;
+      g.strokeStyle = 'rgba(40,20,70,0.9)';
+      g.lineWidth = 2.4;
+      g.beginPath();
+      g.arc(cx, cy, 5, 0, Math.PI * 2);
+      g.stroke();
+      g.strokeStyle = cols[2] || '#ff9ad5';
+      g.lineWidth = 2;
+      g.beginPath();
+      g.arc(cx, cy, 5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * k);
+      g.stroke();
+    }
+  }
+  // Barrier shell icon while the live beam charges.
+  if (f.liveSuperCharge && f.liveSuperCharge.isBeam && f.liveSuperCharge.shellHits > 0) {
+    const cx = px0 + f.blinkMax * 11 + 16;
+    const cy = y + h / 2;
+    g.save();
+    g.translate(cx, cy);
+    g.strokeStyle = '#c9a6f2';
+    g.lineWidth = 1.4;
+    g.beginPath();
+    for (let i = 0; i < 6; i++) {
+      const a = -Math.PI / 2 + (i * Math.PI) / 3;
+      const px2 = Math.cos(a) * 5.5;
+      const py2 = Math.sin(a) * 5.5;
+      if (i === 0) g.moveTo(px2, py2);
+      else g.lineTo(px2, py2);
+    }
+    g.closePath();
+    g.stroke();
+    g.fillStyle = 'rgba(201,166,242,0.35)';
+    g.fill();
+    g.restore();
+  }
+  // Size warning pulse when the gauge nears empty.
+  if (!drained && frac > 0 && frac < 0.2 && res.markers && res.markers.length >= 2 && val < res.markers[0]) {
+    g.globalAlpha = 0.25 + 0.2 * Math.sin(t * 0.3);
+    g.strokeStyle = '#ff9ad5';
+    g.lineWidth = 1.4;
+    rr(g, x - 1.5, y - 1.5, w + 3, h + 3, 3);
+    g.stroke();
+  }
+  g.restore();
+}
+
 // Sake-gourd resource gauge: an amber bar with tier lines, a sloshing fill, a
 // warning pulse above the danger line, a small gourd icon and a countdown
 // ring while a blackout runs. Tier name pops when the tier changes.
@@ -1062,6 +1186,12 @@ export class HUD {
   resourceBar(g, f, mirror) {
     if (!f || !f.resourceMax) return;
     const side = mirror ? 'p2' : 'p1';
+    // A mana gauge: a bar with cost markers, a number, teleport pips, a
+    // cooldown ring, a drained flash and the beam barrier shell icon.
+    if (f.resourceDef && f.resourceDef.style === 'mana') {
+      drawManaGauge(g, mirror ? 572 : 120, 10, 268, 8, f, mirror, this.frame || 0);
+      return;
+    }
     // A tiered gauge in gourd style gets the full sake-gourd widget.
     if (f.resourceDef && f.resourceDef.style === 'gourd') {
       drawGourdGauge(g, mirror ? 582 : 150, 8, 228, 8, f, mirror, this.frame || 0, this.tierPop[side] || 0);
