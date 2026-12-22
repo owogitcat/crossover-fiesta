@@ -20,6 +20,7 @@ import { updateEntities, clearEntities } from '../src/entities.js';
 import { mulberry32 } from '../src/util.js';
 import { LiveSupers } from '../src/live-super.js';
 import { Decals } from '../src/decals.js';
+import { updateFields, clearFields } from '../src/field.js';
 
 if (!globalThis.window) globalThis.window = globalThis;
 
@@ -35,8 +36,13 @@ const vfxStub = new Proxy(
 const cameraStub = { shake: noop, hitZoom: noop, x: STAGE_W / 2, yOffset: 0, zoom: 1, free: false };
 
 // Load a pack as a playable character without decoding any sprites.
+export function packPath(id) {
+  const touhou = path.join(process.cwd(), 'characters', 'touhou', id, 'character.json');
+  return fs.existsSync(touhou) ? touhou : path.join(process.cwd(), 'characters', id, 'character.json');
+}
+
 export function loadPack(id) {
-  const file = path.join(process.cwd(), 'characters', id, 'character.json');
+  const file = packPath(id);
   const pack = JSON.parse(fs.readFileSync(file, 'utf8'));
   return {
     ...pack,
@@ -59,13 +65,14 @@ export function makeSim(p1Char, p2Char, opts = {}) {
     traps: [],
     decoys: [],
     entities: [],
+    fields: [],
     finalBlow: null,
     combo: { hits: 0, damage: 0, side: 'p1', timer: 0, chain: 0, flowerHits: 0 },
     stats: { maxCombo: 0, damage: 0, hits: 0 },
     stage: { width: STAGE_W },
     vfx: vfxStub,
     camera: cameraStub,
-    settings: { infiniteMeter: false, infiniteHealth: false, ammoPersist: !!opts.ammoPersist },
+    settings: { infiniteMeter: false, infiniteHealth: false, ammoPersist: !!opts.ammoPersist, vfxQuality: opts.vfxQuality || 'high' },
     ended: false,
     ko: null,
     hits: [],
@@ -128,6 +135,9 @@ export function makeSim(p1Char, p2Char, opts = {}) {
     },
     clearEntities() {
       clearEntities(this);
+    },
+    clearFields() {
+      clearFields(this);
     },
     scaled: noop,
     opponentOf(f) {
@@ -267,6 +277,14 @@ export function makeSim(p1Char, p2Char, opts = {}) {
     this.p1.autoBlock = false;
     this.p2.autoBlock = false;
     const koBeat = this.mode === 'ko';
+    if (koBeat) {
+      // The KO beat mirrors the real game: the winner strikes the win pose.
+      this.koFrame = (this.koFrame || 0) + 1;
+      if (this.koFrame === 50 && this.winner) {
+        this.winner.state = 'win';
+        this.winner.stateFrame = 0;
+      }
+    }
     const in1 = koBeat ? NULL_INPUT : input1 || NULL_INPUT;
     const in2 = koBeat ? NULL_INPUT : input2 || NULL_INPUT;
     this.p1.update(this.p2, in1, this);
@@ -308,6 +326,7 @@ export function makeSim(p1Char, p2Char, opts = {}) {
     updateDecoys(this, this.frozen);
     updateProfileVfx(this, this.frozen);
     updateEntities(this, this.frozen);
+    updateFields(this, this.frozen);
     if (!koBeat) resolveCombat(this, this.frozen);
     this.liveSupers.update(this, this.frozen);
     if (!this.frozen) this.decals.update();
@@ -408,6 +427,22 @@ export function hashState(game, frames) {
     airDashUsed: x.airDashUsed,
     freezeImmune: x.freezeImmune,
     comboUsed: (x.comboUsed || []).slice(),
+    // A pack's companion state is hashed only when the pack has one, so the
+    // frozen baseline for every other character stays identical.
+    companion: x.companion
+      ? [
+          Math.round(x.companion.x * 1e4) / 1e4,
+          Math.round(x.companion.y * 1e4) / 1e4,
+          Math.round(x.companion.vx * 1e4) / 1e4,
+          Math.round(x.companion.vy * 1e4) / 1e4,
+          Math.round(x.companion.rot * 1e4) / 1e4,
+          Math.round(x.companion.open * 1e4) / 1e4,
+          x.companion.mode,
+          x.companion.flipT,
+          x.companion.head,
+          x.companion.count,
+        ]
+      : undefined,
     familiars: (x.familiars || []).map((d) => ({
       x: r(d.x),
       y: r(d.y),

@@ -41,7 +41,7 @@ const section = (t) => console.log(`\n== ${t}`);
 
 // ------------------------------------------------------------------ harness
 
-const raw = JSON.parse(fs.readFileSync('characters/yuuka/character.json', 'utf8'));
+const raw = JSON.parse(fs.readFileSync('characters/touhou/yuuka/character.json', 'utf8'));
 const yuuka = loadPack('yuuka');
 const man = loadPack('mannequin');
 const built = buildMoveset(raw.moves);
@@ -153,7 +153,7 @@ check(yuuka.moves.SP3.cinematicOnHit === true && yuuka.moves.SP3.cinematicNoDama
 for (const id of ['236S', '412S', 'TEA_BELL', '214S', '623S', 'jS', 'j412S', 'SP1', 'SP2', 'SP3', 'VANISH', 'BURST']) {
   const v = yuuka.voice[id];
   if (!check(!!v, `voice id for ${id}`)) continue;
-  for (const f of Array.isArray(v) ? v : [v]) check(fs.existsSync(`characters/yuuka/${f}`), `voice file ${f} exists`);
+  for (const f of Array.isArray(v) ? v : [v]) check(fs.existsSync(`characters/touhou/yuuka/${f}`), `voice file ${f} exists`);
 }
 check(!!yuuka.sprite.portraitStates && !!yuuka.sprite.portraitStates.sweet && !!yuuka.sprite.portraitStates.wicked, 'portrait states sweet/wicked');
 

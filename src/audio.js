@@ -171,7 +171,8 @@ function soundUrl(file) {
 
 // A voice line lives in the pack folder, not in /sounds.
 function voiceUrl(char, file) {
-  return 'characters/' + encodeURIComponent(char.id) + '/' + encodePath(file);
+  const dir = (char && char.packDir) || 'characters/' + encodeURIComponent(char.id) + '/';
+  return dir + encodePath(file);
 }
 
 function loadUrl(url) {
@@ -444,6 +445,7 @@ const MUSIC = {
   lake: ['sun.mp3', 'ice-cream.mp3'],
   library: ['love-tree.mp3'],
   hub: ['break-out.mp3', 'stars-and-stage.mp3'],
+  ponyville: ['radiant-emerald.mp3'],
   training: ['dojo-1st.mp3'],
 };
 

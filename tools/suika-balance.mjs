@@ -13,7 +13,7 @@ import { mulberry32 } from '../src/util.js';
 import { trace } from '../src/debug.js';
 
 const SUIKA = loadPack('suika');
-const raw = JSON.parse(fs.readFileSync('characters/suika/character.json', 'utf8'));
+const raw = JSON.parse(fs.readFileSync('characters/touhou/suika/character.json', 'utf8'));
 const SUIKA_MAX_HP = Math.round(HEALTH_MAX * (raw.healthScale || 1));
 const ROSTER = JSON.parse(fs.readFileSync('characters/index.json', 'utf8')).characters.filter((id) => id !== 'suika');
 const SEEDS = [101, 211, 307, 401];

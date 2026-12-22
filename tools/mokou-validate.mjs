@@ -2,7 +2,7 @@
 //
 //   node tools/mokou-validate.mjs
 //
-// It loads characters/mokou/character.json through the real buildMoveset and
+// It loads characters/touhou/mokou/character.json through the real buildMoveset and
 // TUNE, checks the new generic pack blocks (parkour, flow, states, statuses,
 // fire VFX, ai, tutorial), checks every sample route against the engine's
 // cancel rules and flow tables, verifies the sprite and voice files on disk,
@@ -20,7 +20,7 @@ import { MOKOU_SP3, MOKOU_SP3_PHOENIX } from '../src/cinematics/mokou-sp3.js';
 
 const id = 'mokou';
 const root = process.cwd();
-const packPath = path.join(root, 'characters', id, 'character.json');
+const packPath = path.join(root, 'characters', 'touhou', id, 'character.json');
 const problems = [];
 const warnings = [];
 const notes = [];
@@ -62,8 +62,8 @@ for (const [anim, def] of Object.entries(sources)) {
     fail(`sprite.sources.${anim} has no src`);
     continue;
   }
-  const p = path.join(root, 'characters', id, file);
-  if (!fs.existsSync(p)) fail(`sprite.sources.${anim}: missing characters/${id}/${file}`);
+  const p = path.join(root, 'characters', 'touhou', id, file);
+  if (!fs.existsSync(p)) fail(`sprite.sources.${anim}: missing characters/touhou/${id}/${file}`);
   const b = fs.existsSync(p) ? fs.readFileSync(p) : null;
   if (b && b.toString('ascii', 0, 3) !== 'GIF') fail(`sprite.sources.${anim}: ${file} is not a GIF`);
   const size = b ? [b[6] | (b[7] << 8), b[8] | (b[9] << 8)] : null;
@@ -99,7 +99,7 @@ for (const [key, file] of Object.entries(voice)) {
   const list = Array.isArray(file) ? file : [file];
   for (const f of list) {
     if (typeof f !== 'string' || !f) fail(`voice.${key}: empty entry`);
-    else if (!fs.existsSync(path.join(root, 'characters', id, f))) fail(`voice.${key}: missing characters/${id}/${f}`);
+    else if (!fs.existsSync(path.join(root, 'characters', 'touhou', id, f))) fail(`voice.${key}: missing characters/touhou/${id}/${f}`);
   }
 }
 notes.push(`voice: ${Object.keys(voice).length} keys mapped`);
@@ -598,7 +598,7 @@ for (const slot of MOVE_ORDER) {
 // ------------------------------------------------------------------ report
 
 const pad = (s, n) => String(s).padEnd(n);
-console.log(`\n${pack.name} — ${pack.tag}  (pack: characters/${id}/character.json)\n`);
+console.log(`\n${pack.name} — ${pack.tag}  (pack: characters/touhou/${id}/character.json)\n`);
 console.log('SAMPLE ROUTES');
 for (const r of routeReport) {
   console.log(`  ${r.ok ? 'OK  ' : 'FAIL'} ${r.name}: ${r.route}`);

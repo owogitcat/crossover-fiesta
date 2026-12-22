@@ -99,14 +99,17 @@ export class Camera {
     if (!holding) {
       const dist = Math.abs(p1.x - p2.x);
       const heights = Math.max(p1.y, p2.y);
-      const want = clamp(1.14 - dist / 1100 - heights / 1400, ZOOM_MIN, 1.16) + this.pulse;
+      // A live beam pulls the camera out a little so the whole band is visible.
+      const beamZ = game.liveSupers && typeof game.liveSupers.beamZoom === 'number' ? game.liveSupers.beamZoom : 1;
+      const want = clamp((1.14 - dist / 1100 - heights / 1400) * beamZ, beamZ < 1 ? 0.84 : ZOOM_MIN, 1.16) + this.pulse;
       if (!Number.isFinite(want)) this.pulse = 0;
       // Hysteresis: retarget only when the wanted zoom is a full step away.
       // A fractional zoom on a pixel buffer shimmers, so the camera works in
       // whole steps and waits between them.
       const step = TUNE.cameraZoomStep;
       if (Number.isFinite(want) && Math.abs(want - this.targetZoom) > step) {
-        this.targetZoom = clamp(Math.round(want / step) * step, ZOOM_MIN, ZOOM_MAX);
+        const lo = beamZ < 1 ? 0.84 : ZOOM_MIN;
+        this.targetZoom = clamp(Math.round(want / step) * step, lo, ZOOM_MAX);
       }
     }
     // Follow the pair up and down at all times, even during a combo. A launch

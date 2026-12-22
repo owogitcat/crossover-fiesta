@@ -1,6 +1,6 @@
 // Frame data. Times are in frames at 60 fps, boxes are in world pixels.
 // x = forward reach from the fighter's center, y = height of the box bottom above the feet.
-// Every value can be overridden by a character pack in characters/<id>/character.json.
+// Every value can be overridden by a character pack in characters/touhou/<id>/character.json.
 
 import { hitStopStrength } from './config.js';
 
@@ -612,6 +612,8 @@ function hitFrom(move, extra = {}, id = 0) {
     len: extra.len !== undefined ? extra.len : move.active,
     // DETONATE: consume a status from the victim for bonus damage.
     detonate: extra.detonate !== undefined ? extra.detonate : move.detonate,
+    // An air-only hit (a levitation grab) skips grounded defenders.
+    airOnly: extra.airOnly !== undefined ? extra.airOnly : !!move.airOnly,
   };
 }
 

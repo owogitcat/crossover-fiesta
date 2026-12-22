@@ -17,7 +17,7 @@ const index = JSON.parse(fs.readFileSync('characters/index.json', 'utf8'));
 const packs = {};
 const mains = new Map();
 for (const id of index.characters) {
-  const pack = JSON.parse(fs.readFileSync(`characters/${id}/character.json`, 'utf8'));
+  const pack = JSON.parse(fs.readFileSync(`characters/touhou/${id}/character.json`, 'utf8'));
   packs[id] = pack;
   const pal = pack.theme && pack.theme.driveRush;
   const okShape =

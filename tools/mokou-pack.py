@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-# Builds characters/mokou/character.json from the sprite and voice files in
-# characters/mokou/. Run from the project root: python3 tools/mokou-pack.py
+# Builds characters/touhou/mokou/character.json from the sprite and voice files in
+# characters/touhou/mokou/. Run from the project root: python3 tools/mokou-pack.py
 import json, struct, os
 
-D = 'characters/mokou'
+D = 'characters/touhou/mokou'
 dims = {}
 for f in os.listdir(D):
     if f.endswith('.gif'):

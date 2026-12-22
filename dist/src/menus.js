@@ -45,6 +45,7 @@ import { moveReadout } from './moves.js';
 import { sfx } from './audio.js';
 import { DUMMY_MODES } from './ai.js';
 import { LIGHT_LEVELS, LIGHT_LABELS } from './lighting.js';
+import { drawSeriesLogo } from './logos.js';
 
 const W = SCREEN.w;
 const H = SCREEN.h;
@@ -69,6 +70,7 @@ const STAGE_META = {
   lake: { name: 'MISTY LAKE', sub: 'DAWN WATER / FAR ISLAND' },
   library: { name: 'SCARLET LIBRARY', sub: 'TALL SHELVES / CANDLE LIGHT' },
   hub: { name: "FIESTA'S HUB", sub: 'PINK WHALE / NEON NIGHTLIFE' },
+  ponyville: { name: 'PONYVILLE', sub: 'PASTEL SQUARE / PONY STATUE' },
   training: { name: 'TRAINING GRID', sub: 'WHITE ROOM / FRAME LAB' },
 };
 
@@ -394,7 +396,7 @@ const MODES = [
   {
     label: 'ARCADE',
     title: 'ARCADE',
-    desc: 'BEAT EVERY RIVAL IN TURN. EACH FIGHTS ON HER HOME STAGE.',
+    desc: 'RANDOM RIVALS AND RANDOM STAGES. SET THE MATCH COUNT IN OPTIONS.',
     accent: C.hot,
     anim: 'intro',
     run: (game) => game.showSelect('arcade'),
@@ -527,6 +529,19 @@ export class MainMenu {
     const ease = 1 - Math.pow(1 - this.ease, 3);
     const [c1] = colorsFor(game);
     this.hits = [];
+
+    // Roster banner: the new fighter announcement across the top of the menu.
+    {
+      const pulse = 0.7 + 0.3 * Math.sin(t * 0.12);
+      const hot = Math.floor(t / 24) % 2 ? '#fff0ff' : '#ff9ad5';
+      slantBar(g, 56, 10, W - 112, 28, 8);
+      g.fillStyle = 'rgba(28,12,56,0.92)';
+      g.fill();
+      g.strokeStyle = rgba('#ff9ad5', 0.55 + 0.35 * pulse);
+      g.lineWidth = 1;
+      g.stroke();
+      label(g, `OH MY FRICKEN GOD IT'S TWILIGHT SPARKLE??? WHAT???`, W / 2, 18, { scale: 2, align: 'center', color: hot, shadow: '#000000' });
+    }
 
     // The art slides in with an ease-out each time the choice changes.
     g.save();
@@ -1228,9 +1243,10 @@ export class SelectScreen {
     stripe(g, 36, 18, 170, 5, C.accent2, 0.9, 14);
     stripe(g, W - 206, 18, 170, 5, C.hot, 0.9, 14);
     slantText(g, 'CHARACTER SELECT', W / 2, 8, { scale: 4, align: 'center', color: C.text, shadow: '#000000' });
+    const arcadeN = game && game.arcadePickCount ? game.arcadePickCount() : 5;
     const sub =
       this.mode === 'arcade'
-        ? 'PICK YOUR FIGHTER. BEAT EVERY RIVAL IN TURN.'
+        ? `PICK YOUR FIGHTER. ${arcadeN} RANDOM MATCH${arcadeN === 1 ? '' : 'ES'} AHEAD. SET THE COUNT IN OPTIONS.`
         : this.mode === 'training'
           ? 'PICK YOUR FIGHTER. THE DUMMY TAKES THE NEXT ONE.'
           : this.mode === 'twop'
@@ -1352,7 +1368,9 @@ export class SelectScreen {
     slantPath(g, x, y, w, h, skew);
     g.stroke();
     g.restore();
-    label(g, sec.name, x + 20, y + 4, { scale: 2, color: sec.future ? C.dim : C.text, shadow: '#000000' });
+    // Known series get a vector wordmark; the empty future slot stays plain.
+    if (sec.future) label(g, sec.name, x + 20, y + 4, { scale: 2, color: C.dim, shadow: '#000000' });
+    else drawSeriesLogo(g, sec.name, x + 22, y + h / 2, { h: 17 });
     const note = sec.future ? 'COMING SOON' : `${sec.count} FIGHTER${sec.count === 1 ? '' : 'S'}`;
     label(g, note, x + w - 12, y + 7, { scale: 1, align: 'right', color: sec.future ? C.dim2 : tint });
   }
@@ -2052,6 +2070,86 @@ function stageArt(g, x, y, w, h, id, frame) {
       g.arc(x + w * bxs[i], y + h * bys[i], Math.max(1.5, h * 0.045), 0, Math.PI * 2);
       g.fill();
     }
+  } else if (id === 'ponyville') {
+    // Pastel sky, swirl clouds, thatched cottages and the pony fountain.
+    vgrad(g, x, y, w, h, '#7fd8e4', '#ddf8f0');
+    g.fillStyle = '#fff6d8';
+    g.beginPath();
+    g.arc(x + w * 0.14, y + h * 0.2, Math.max(2, h * 0.08), 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = '#f2fdfb';
+    for (const c of [[0.32, 0.22, 0.08], [0.38, 0.18, 0.05], [0.8, 0.28, 0.09], [0.86, 0.24, 0.05]]) {
+      g.beginPath();
+      g.ellipse(x + w * c[0], y + h * c[1], w * c[2], h * c[2] * 0.7, 0, 0, Math.PI * 2);
+      g.fill();
+    }
+    // Far hills.
+    g.fillStyle = '#93d5b5';
+    g.beginPath();
+    g.ellipse(x + w * 0.24, y + h * 0.72, w * 0.34, h * 0.22, 0, 0, Math.PI * 2);
+    g.ellipse(x + w * 0.78, y + h * 0.72, w * 0.36, h * 0.2, 0, 0, Math.PI * 2);
+    g.fill();
+    // Thatched cottage.
+    const cottage = (hx, hw, hh) => {
+      const base = y + h * 0.74;
+      g.fillStyle = '#f6efdb';
+      g.fillRect(hx, base - hh, hw, hh);
+      g.fillStyle = '#9a5d4b';
+      g.fillRect(hx, base - hh, Math.max(1, hw * 0.07), hh);
+      g.fillRect(hx + hw - Math.max(1, hw * 0.07), base - hh, Math.max(1, hw * 0.07), hh);
+      g.fillRect(hx, base - hh * 0.52, hw, Math.max(1, h * 0.014));
+      g.fillStyle = '#d264c0';
+      g.fillRect(hx + hw * 0.18, base - hh * 0.82, hw * 0.24, hh * 0.3);
+      g.fillRect(hx + hw * 0.6, base - hh * 0.82, hw * 0.24, hh * 0.3);
+      g.fillStyle = '#9b4a88';
+      g.fillRect(hx + hw * 0.42, base - hh * 0.42, hw * 0.18, hh * 0.42);
+      g.fillStyle = '#cfc976';
+      g.beginPath();
+      g.ellipse(hx + hw * 0.5, base - hh, hw * 0.64, hh * 0.46, 0, Math.PI, Math.PI * 2);
+      g.fill();
+      g.fillStyle = '#e5df8e';
+      g.beginPath();
+      g.ellipse(hx + hw * 0.44, base - hh - hh * 0.14, hw * 0.34, hh * 0.2, 0, Math.PI, Math.PI * 2);
+      g.fill();
+    };
+    cottage(x + w * 0.02, w * 0.17, h * 0.36);
+    cottage(x + w * 0.2, w * 0.15, h * 0.32);
+    cottage(x + w * 0.63, w * 0.18, h * 0.38);
+    cottage(x + w * 0.83, w * 0.15, h * 0.32);
+    // Fountain and pony statue.
+    const fx = x + w * 0.46;
+    const fb = y + h * 0.76;
+    g.fillStyle = '#b28fce';
+    g.beginPath();
+    g.ellipse(fx, fb, w * 0.085, h * 0.04, 0, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = '#d4b6e8';
+    g.beginPath();
+    g.ellipse(fx, fb - h * 0.02, w * 0.064, h * 0.028, 0, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = '#c9a8df';
+    g.fillRect(fx - w * 0.018, fb - h * 0.21, w * 0.036, h * 0.18);
+    g.fillStyle = '#c59bdb';
+    g.beginPath();
+    g.ellipse(fx - w * 0.005, fb - h * 0.26, w * 0.036, h * 0.065, 0, 0, Math.PI * 2);
+    g.ellipse(fx + w * 0.022, fb - h * 0.33, w * 0.022, h * 0.04, 0, 0, Math.PI * 2);
+    g.ellipse(fx - w * 0.042, fb - h * 0.23, w * 0.026, h * 0.032, 0, 0, Math.PI * 2);
+    g.fill();
+    // Grass floor, stepping stones and flowers.
+    g.fillStyle = '#a5d3b4';
+    g.fillRect(x, y + h * 0.72, w, h * 0.28);
+    g.fillStyle = '#7ab698';
+    g.fillRect(x, y + h * 0.72, w, Math.max(1, h * 0.014));
+    g.fillStyle = '#c9e8d5';
+    for (let i = 0; i < 5; i++) {
+      g.beginPath();
+      g.ellipse(x + w * (0.1 + i * 0.2), y + h * (0.82 + (i % 2) * 0.08), w * 0.036, h * 0.016, 0, 0, Math.PI * 2);
+      g.fill();
+    }
+    for (let i = 0; i < 8; i++) {
+      g.fillStyle = ['#ffe36a', '#fffdf2', '#ff9ed8'][i % 3];
+      g.fillRect(x + w * (0.06 + i * 0.12), y + h * (0.78 + (i % 3) * 0.03), 2, 2);
+    }
   } else {
     vgrad(g, x, y, w, h, '#eef3f6', '#b9c4cd');
     g.strokeStyle = 'rgba(50,62,74,0.35)';
@@ -2177,6 +2275,8 @@ export class VsScreen {
       color: C.hot,
     });
     label(g, ch2.name, W - 294, H - 110, { scale: 3, color: C.text });
+    drawSeriesLogo(g, ch1.series, 300, H - 126, { h: 13, align: 'right' });
+    drawSeriesLogo(g, ch2.series, W - 72, H - 126, { h: 13, align: 'right' });
     g.globalAlpha = 1;
 
     // VS mark, slammed in.
@@ -3047,9 +3147,44 @@ function cycleOption(list, value, dir) {
   return list[(at + dir + list.length) % list.length][1];
 }
 
+// Options are split across tabs so each page stays short. BACK is the last
+// row on every page.
+const OPTION_TABS = [
+  { name: 'FIGHTERS', rows: ['STAGE', 'P1 FIGHTER', 'P1 COLOR', 'P2 FIGHTER', 'P2 COLOR', 'DUMMY'] },
+  { name: 'MATCH', rows: ['ARCADE MATCHES', 'CPU LEVEL', 'ROUND TIME', 'KEEP MAGAZINE'] },
+  { name: 'AUDIO', rows: ['SOUND', 'MUSIC', 'HIT SOUNDS'] },
+  { name: 'VIDEO', rows: ['LIGHTING', 'VFX QUALITY', 'REDUCE FLASHING', 'SCREEN SHAKE'] },
+  { name: 'HUD', rows: ['HITBOXES', 'FRAME DATA', 'COMBO COUNTER'] },
+];
+
+const OPTION_NOTES = {
+  STAGE: 'THE STAGE FOR VERSUS AND CPU MATCHES.',
+  'P1 FIGHTER': 'THE FIRST FIGHTER.',
+  'P1 COLOR': 'COLOR FOR PLAYER ONE.',
+  'P2 FIGHTER': 'THE SECOND FIGHTER OR THE CPU RIVAL.',
+  'P2 COLOR': 'COLOR FOR PLAYER TWO.',
+  DUMMY: 'HOW THE TRAINING DUMMY BEHAVES.',
+  'ARCADE MATCHES': 'HOW MANY RANDOM MATCHES AN ARCADE RUN HAS.',
+  'CPU LEVEL': 'HOW HARD THE CPU FIGHTS.',
+  'ROUND TIME': 'SECONDS IN ONE ROUND.',
+  'KEEP MAGAZINE': 'REFILL AMMO EVERY ROUND OR KEEP THE MAGAZINE.',
+  SOUND: 'ALL SOUND EFFECTS.',
+  MUSIC: 'STAGE AND MENU MUSIC.',
+  'HIT SOUNDS': 'THE SOUND SET FOR HITS.',
+  LIGHTING: 'STAGE LIGHT QUALITY.',
+  'VFX QUALITY': 'DETAIL LEVEL FOR TRAILS AND LIVE BEAMS.',
+  'REDUCE FLASHING': 'DIMMER FLASHES FOR SCREEN COMFORT.',
+  'SCREEN SHAKE': 'CAMERA SHAKE ON HITS AND SUPERS.',
+  HITBOXES: 'SHOW HITBOXES IN TRAINING AND PRACTICE.',
+  'FRAME DATA': 'SHOW THE FRAME DATA PANEL IN A FIGHT.',
+  'COMBO COUNTER': 'SHOW THE COMBO COUNTER.',
+  BACK: 'RETURN TO THE PREVIOUS MENU.',
+};
+
 export class OptionsScreen {
   constructor(game, from = 'menu') {
     this.from = from;
+    this.tab = 0;
     this.index = 0;
     this.frame = 0;
     this.hits = [];
@@ -3057,27 +3192,8 @@ export class OptionsScreen {
   }
 
   get rows() {
-    return [
-      'STAGE',
-      'P1 FIGHTER',
-      'P1 COLOR',
-      'P2 FIGHTER',
-      'P2 COLOR',
-      'DUMMY',
-      'HITBOXES',
-      'FRAME DATA',
-      'SCREEN SHAKE',
-      'SOUND',
-      'MUSIC',
-      'HIT SOUNDS',
-      'LIGHTING',
-      'REDUCE FLASHING',
-      'CPU LEVEL',
-      'ROUND TIME',
-      'COMBO COUNTER',
-      'KEEP MAGAZINE',
-      'BACK',
-    ];
+    const tab = OPTION_TABS[this.tab] || OPTION_TABS[0];
+    return [...tab.rows, 'BACK'];
   }
 
   value(game, row) {
@@ -3116,6 +3232,10 @@ export class OptionsScreen {
         const row = OPTION_HIT_SOUNDS.find((x) => x[1] === (s.hitSounds || ''));
         return row ? row[0] : 'DEFAULT';
       }
+      case 'ARCADE MATCHES': {
+        const n = game.arcadePickCount ? game.arcadePickCount() : Math.max(1, Math.min(20, Math.round(Number(s.arcadeMatches) || 5)));
+        return `${n} MATCH${n === 1 ? '' : 'ES'}`;
+      }
       case 'CPU LEVEL': {
         const row = OPTION_CPU.find((x) => x[1] === (s.cpuLevel || 1));
         return row ? row[0] : 'NORMAL';
@@ -3126,6 +3246,8 @@ export class OptionsScreen {
         return s.combo === false ? 'OFF' : 'ON';
       case 'LIGHTING':
         return LIGHT_LABELS[s.lighting || 'high'] || 'HIGH';
+      case 'VFX QUALITY':
+        return String(s.vfxQuality || 'high').toUpperCase();
       case 'REDUCE FLASHING':
         return s.reduceFlash ? 'ON' : 'OFF';
       case 'KEEP MAGAZINE':
@@ -3197,6 +3319,11 @@ export class OptionsScreen {
         s.hitSounds = cycleOption(OPTION_HIT_SOUNDS, s.hitSounds || '', dir);
         game.applySettings();
         break;
+      case 'ARCADE MATCHES': {
+        const cur = game.arcadePickCount ? game.arcadePickCount() : Math.max(1, Math.min(20, Math.round(Number(s.arcadeMatches) || 5)));
+        s.arcadeMatches = ((cur - 1 + dir + 20) % 20) + 1;
+        break;
+      }
       case 'CPU LEVEL':
         s.cpuLevel = cycleOption(OPTION_CPU, s.cpuLevel || 1, dir);
         game.applySettings();
@@ -3212,6 +3339,12 @@ export class OptionsScreen {
         const i = Math.max(0, LIGHT_LEVELS.indexOf(s.lighting || 'high'));
         s.lighting = LIGHT_LEVELS[(i + dir + LIGHT_LEVELS.length) % LIGHT_LEVELS.length];
         game.applySettings();
+        break;
+      }
+      case 'VFX QUALITY': {
+        const list = ['high', 'medium', 'low'];
+        const i = Math.max(0, list.indexOf(s.vfxQuality || 'high'));
+        s.vfxQuality = list[(i + dir + list.length) % list.length];
         break;
       }
       case 'REDUCE FLASHING':
@@ -3234,7 +3367,20 @@ export class OptionsScreen {
   update(game, input) {
     this.frame++;
     if (!input) return;
+    const n = OPTION_TABS.length;
+    // Q / E switch tabs. The row cursor goes back to the top of the page.
+    const goTab = (to) => {
+      const next = ((to % n) + n) % n;
+      if (next === this.tab) return;
+      this.tab = next;
+      this.index = 0;
+      sfx.move();
+    };
+    if (input.pressed('palPrev')) goTab(this.tab - 1);
+    if (input.pressed('palNext')) goTab(this.tab + 1);
+
     const rows = this.rows;
+    if (this.index >= rows.length) this.index = rows.length - 1;
     if (input.pressed('up')) {
       this.index = (this.index + rows.length - 1) % rows.length;
       sfx.move();
@@ -3269,7 +3415,34 @@ export class OptionsScreen {
         this.change(game, rows[i], 1);
       }
     };
-    if (pointerPick(this, input, pick)) return;
+
+    // Mouse and touch: a click on a tab opens it, a click on a row picks it.
+    const p = input.pointer;
+    if (p && (p.moved || p.clicked)) {
+      const hit = (this.hits || []).find(
+        (h) => p.x >= h.x && p.x <= h.x + h.w && p.y >= h.y && p.y <= h.y + h.h
+      );
+      if (hit) {
+        if (hit.kind === 'tab') {
+          if (hit.i !== this.tab) {
+            this.tab = hit.i;
+            this.index = 0;
+            if (p.moved) sfx.move();
+          }
+          if (p.clicked) p.clicked = false;
+        } else if (hit.kind === 'row') {
+          if (this.index !== hit.i) {
+            this.index = hit.i;
+            if (p.moved) sfx.move();
+          }
+          if (p.clicked) {
+            p.clicked = false;
+            pick(hit.i);
+            return;
+          }
+        }
+      }
+    }
 
     if (backPressed(input)) {
       sfx.back();
@@ -3286,71 +3459,116 @@ export class OptionsScreen {
     slantText(g, 'OPTIONS', 48, 26, { scale: 5, color: C.text, shadow: '#000000' });
     label(g, 'SYSTEM SETTINGS', 50, 84, { scale: 1, color: C.dim });
 
-    panel(g, 230, 92, 520, 396, { fill: C.panel, border: rgba(C.accent, 0.55), r: 8, glow: 14, glowColor: C.accent });
+    // Tabs, in the same style as the Move List and About screens.
+    const ty = 104;
+    const th = 26;
+    let tx = 36;
+    OPTION_TABS.forEach((tabDef, i) => {
+      const name = tabDef.name;
+      const tw = textWidth(name, 1) + 34;
+      const on = i === this.tab;
+      g.save();
+      if (on) {
+        g.shadowColor = rgba(C.accent, 0.8);
+        g.shadowBlur = 12;
+        const tg = g.createLinearGradient(0, ty, 0, ty + th);
+        tg.addColorStop(0, '#ffe89a');
+        tg.addColorStop(1, C.accent);
+        g.fillStyle = tg;
+      } else {
+        g.fillStyle = 'rgba(14,19,25,0.94)';
+      }
+      slantBar(g, tx, ty, tw, th, 8);
+      g.fill();
+      g.shadowBlur = 0;
+      g.lineWidth = 1;
+      g.strokeStyle = on ? C.accent : C.edge;
+      slantBar(g, tx, ty, tw, th, 8);
+      g.stroke();
+      g.restore();
+      label(g, name, tx + tw / 2 + 3, ty + 10, { scale: 1, align: 'center', color: on ? '#0b0f13' : C.dim });
+      this.hits.push({ x: tx, y: ty, w: tw + 8, h: th, i, kind: 'tab' });
+      tx += tw + 12;
+    });
+
+    panel(g, 36, 140, 888, 348, { fill: 'rgba(8,11,15,0.94)', border: rgba(C.accent, 0.5), r: 8 });
     g.save();
-    rr(g, 230, 92, 520, 396, 8);
+    rr(g, 36, 140, 888, 348, 8);
     g.clip();
-    const hd = g.createLinearGradient(0, 92, 0, 152);
-    hd.addColorStop(0, rgba(C.accent, 0.2));
+    const hd = g.createLinearGradient(0, 140, 0, 240);
+    hd.addColorStop(0, rgba(C.accent, 0.14));
     hd.addColorStop(1, 'rgba(0,0,0,0)');
     g.fillStyle = hd;
-    g.fillRect(230, 92, 520, 60);
+    g.fillRect(36, 140, 888, 100);
     g.restore();
     g.fillStyle = C.accent;
-    g.fillRect(230, 92, 520, 3);
-    cornerMarks(g, 236, 98, 508, 384, rgba(C.accent, 0.5), 14, 2, 0.8);
+    g.fillRect(36, 140, 888, 3);
+    cornerMarks(g, 42, 146, 876, 336, rgba(C.accent, 0.4), 14, 2, 0.7);
 
     const rows = this.rows;
-    const rowH = 20;
+    if (this.index >= rows.length) this.index = rows.length - 1;
+    const rowH = 40;
+    const rowX = 48;
+    const rowW = 864;
+    const valRight = 884;
     rows.forEach((row, i) => {
-      const y = 102 + i * rowH;
+      const y = 178 + i * rowH;
       const on = i === this.index;
       if (on) {
-        const grd = g.createLinearGradient(238, 0, 742, 0);
+        const grd = g.createLinearGradient(rowX, 0, rowX + rowW, 0);
         grd.addColorStop(0, rgba(C.accent, 0.24));
         grd.addColorStop(0.7, rgba(C.accent, 0.08));
         grd.addColorStop(1, rgba(C.accent, 0.16));
         g.fillStyle = grd;
-        rr(g, 238, y - 5, 504, rowH, 4);
+        rr(g, rowX, y - 9, rowW, rowH - 4, 5);
         g.fill();
         g.strokeStyle = rgba(C.accent, 0.5);
         g.lineWidth = 1;
-        rr(g, 238.5, y - 4.5, 503, rowH - 1, 4);
+        rr(g, rowX + 0.5, y - 8.5, rowW - 1, rowH - 5, 5);
         g.stroke();
         g.fillStyle = C.accent;
-        g.fillRect(238, y - 5, 4, rowH);
+        g.fillRect(rowX, y - 9, 4, rowH - 4);
       }
-      label(g, row, 264, y, { scale: 2, color: on ? C.accent : C.text });
+      label(g, row, rowX + 22, y, { scale: 2, color: on ? C.accent : C.text });
       if (row !== 'BACK') {
-        label(g, this.value(game, row), 700, y, { scale: 2, align: 'right', color: on ? C.text : C.dim });
+        const val = this.value(game, row);
+        label(g, val, valRight, y, { scale: 2, align: 'right', color: on ? C.text : C.dim });
         if (on) {
           const k = 0.65 + 0.35 * Math.sin(t * 0.12);
-          label(g, '<', 566, y, { scale: 2, align: 'right', color: rgba(C.accent, k) });
-          label(g, '>', 718, y, { scale: 2, color: rgba(C.accent, k) });
+          const arrowX = valRight - textWidth(val, 2) - 16;
+          label(g, '<', arrowX, y, { scale: 2, align: 'right', color: rgba(C.accent, k) });
+          label(g, '>', valRight + 18, y, { scale: 2, color: rgba(C.accent, k) });
         }
       } else if (on) {
-        label(g, 'K', 700, y, { scale: 2, align: 'right', color: C.dim });
+        label(g, 'K', valRight, y, { scale: 2, align: 'right', color: C.dim });
       }
       if (i < rows.length - 1) {
         g.fillStyle = rgba(C.edge, 0.7);
-        g.fillRect(264, y + 15, 436, 1);
+        g.fillRect(rowX + 22, y + 18, rowW - 44, 1);
       }
-      this.hits.push({ x: 238, y: y - 5, w: 504, h: rowH, i });
+      this.hits.push({ x: rowX, y: y - 9, w: rowW, h: rowH - 4, i, kind: 'row' });
     });
 
+    // One-line note for the selected row, under a divider.
     const row = rows[this.index];
+    g.fillStyle = rgba(C.edge, 0.85);
+    g.fillRect(56, 448, 848, 1);
+    hFadeLine(g, 56, 449, 848, C.accent, 0.3);
     const colorRow = row === 'P1 COLOR' || row === 'P2 COLOR';
-    let note = '';
+    let note = OPTION_NOTES[row] || '';
+    let sideNote = '';
     if (colorRow) {
       const s = game.settings || {};
       const sideChar = game.charById(row === 'P1 COLOR' ? s.p1Char : s.p2Char) || charOf(game);
       const sidePal = row === 'P1 COLOR' ? s.p1Color : s.p2Color;
-      note = paletteSubLine(paletteInfoOf(sideChar, sidePal)) || 'J OPENS THE PALETTE EDITOR';
+      sideNote = paletteSubLine(paletteInfoOf(sideChar, sidePal)) || 'J OPENS THE PALETTE EDITOR';
     }
+    label(g, note, 60, 460, { scale: 1, color: C.dim });
+    if (sideNote) label(g, sideNote, 900, 460, { scale: 1, align: 'right', color: C.accent2 });
     bottomBar(
       g,
-      [['ARROWS', 'CHANGE'], ['J', colorRow ? 'EDIT SLOTS' : 'APPLY'], ['K', 'BACK']],
-      note
+      [['Q / E', 'TAB'], ['ARROWS', 'CHANGE'], ['J', colorRow ? 'EDIT SLOTS' : 'APPLY'], ['K', 'BACK']],
+      `${this.tab + 1} / ${OPTION_TABS.length}`
     );
   }
 }
@@ -4388,6 +4606,7 @@ export class AboutScreen {
     label(g, ch.name || 'FIGHTER', px + 128, y + 4, { scale: 3, color: C.text });
     if (ch.tag) label(g, ch.tag, px + 130, y + 36, { scale: 1, color: C.dim });
     if (ch.style) label(g, ch.style, px + 130, y + 52, { scale: 1, color: C.accent2 });
+    if (ch.series) drawSeriesLogo(g, ch.series, right, y + 12, { h: 16, align: 'right' });
     g.fillStyle = rgba(C.edge, 0.85);
     g.fillRect(px, y + 126, rightW, 1);
     const lore = ch.lore || ch.signature || 'NO LORE YET.';
@@ -4420,8 +4639,19 @@ const CHANGELOG_PAGES = [
     {
       name: 'ROSTER',
       items: [
-        'Eleven fighters so far, all from Gensokyo: Reimu, Marisa, Patchouli, Cirno, Alice, Remilia, Youmu, Meiling, Yuuka, Suika and Reisen.',
+        'Twelve fighters: eleven from Gensokyo (Reimu, Marisa, Patchouli, Cirno, Alice, Remilia, Youmu, Meiling, Yuuka, Suika, Reisen) and Twilight Sparkle from My Little Pony.',
         'Each has her own moves, mechanics, supers, voices and lore.',
+      ],
+    },
+    {
+      name: 'NEW FIGHTER: TWILIGHT SPARKLE',
+      items: [
+        'Student of Magic: a studious mage-zoner with a floating spellbook that is always with her.',
+        'Mana gauge (100): regens 0.3 a frame, 0.12 while blocking, 0 for 40 frames after a cast. At 0 she is DRAINED for 60 frames.',
+        'Specials: 236S MAGIC MISSILE (hold S to charge), 214S TELEPORT, 623S LEVITATE (airborne foes only), 412S ARCANE BARRIER.',
+        'VANISH is ARCANE STEP; BURST is MANA PULSE. Supers: STAR BARRAGE, GRAVITY WELL and STARLIGHT CONVERGENCE.',
+        'STARLIGHT CONVERGENCE is a live Level 3 beam: it plays in real time with the HUD and timer on. 20 flash, 50 charge, 12 telegraph, 140 beam, 36 recovery.',
+        'A live beam debug lab steps through its phases and lets you choose the foe behavior.',
       ],
     },
     {
@@ -4445,7 +4675,7 @@ const CHANGELOG_PAGES = [
     {
       name: 'SCREENS',
       items: [
-        'Character select: a new shard layout with large side art, series sections, palette details and a RANDOM FIGHTER button (R).',
+        'Character select: new shard layout, side art, palettes and a RANDOM FIGHTER button (R).',
         'About: game lore, character lore and future plans.',
         'Changelog: this list, plus a tease of the next fighter.',
       ],
@@ -4453,7 +4683,7 @@ const CHANGELOG_PAGES = [
     {
       name: 'MODES',
       items: [
-        'Arcade: beat every rival on her home stage, with a score and continues.',
+        'Arcade: a fully random run of rivals, stages and rival colours. Set the match count from 1 to 20 in Options.',
         'Versus CPU, Versus 2P, Training, How To Play and Character Lessons.',
         'Training: dummy modes, infinite meter and health, input history, combo trials.',
         'Character Lesson: each fighter teaches her own specials and supers.',
@@ -4462,9 +4692,8 @@ const CHANGELOG_PAGES = [
     {
       name: 'STAGES & SOUND',
       items: [
-        'Eight stages, each with its own look and music loop.',
-        "New stage: Fiesta's Hub. Fight on a giant pink whale above the neon city nightlife.",
-        "Deep Forest, Sky Deck, Bamboo Dusk, Shrine Night, Misty Lake, Scarlet Library, Fiesta's Hub and Training Grid.",
+        'Nine stages, each with its own look and music loop.',
+        'New stage: Ponyville. A pastel town square with a pony statue fountain and thatched cottages.',
       ],
     },
   ],
@@ -4474,6 +4703,8 @@ const CHANGELOG_PAGES = [
       items: [
         'Dynamic lighting on every stage: ambient light, lamps, fog, light shafts and rim light.',
         'Lighting quality: Off, Low, High or Ultra. Reduce Flashing is also in Options.',
+        'VFX quality: High, Medium or Low for companion trails and live beams. High keeps the nebula ribbon, sparkles and constellations; Low is a plain gradient.',
+        'Cosmic trail and star-burst hit effects follow the spellbook; the book casts a faint purple point light.',
       ],
     },
     {
@@ -4548,8 +4779,8 @@ const CHANGELOG_PAGES = [
 const CHANGELOG_NEXT = [
   'One last fighter from Gensokyo is on her way. She closes the Touhou chapter of FIESTA.',
   'She has walked through fire for a very long time, and she does not stay down.',
-  'After her arrival, FIESTA leaves Touhou behind. New fighters will join from other series, each group in its own section of the roster.',
-  'Keep practicing. The final Touhou arrival is not far behind.',
+  'MY LITTLE PONY is here: Twilight Sparkle joins the roster with Ponyville as her home stage.',
+  'The rest of the Mane 6 are on the way. Six ponies, six very different lessons. Keep practicing.',
 ];
 
 export class ChangelogScreen {
@@ -4685,7 +4916,8 @@ export class ChangelogScreen {
     slantText(g, 'MORE TO COME', x, y + 14, { scale: 6, color: C.accent2, shadow: '#000000' });
     // The roadmap tag: the coming fighter is teased, never named.
     label(g, 'THE FINAL TOUHOU CHALLENGER', right, y + 18, { scale: 2, align: 'right', color: C.hot2 });
-    label(g, 'COMING SOON', right, y + 42, { scale: 1, align: 'right', color: C.dim });
+    label(g, 'NEXT SERIES: MY LITTLE PONY', right, y + 42, { scale: 2, align: 'right', color: C.accent2 });
+    label(g, 'COMING SOON', right, y + 64, { scale: 1, align: 'right', color: C.dim });
     let cy = y + 102;
     for (const para of CHANGELOG_NEXT) {
       for (const line of wrapText(para, w, 2)) {

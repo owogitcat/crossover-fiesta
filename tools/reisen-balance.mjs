@@ -13,7 +13,7 @@ import { mulberry32 } from '../src/util.js';
 import { trace } from '../src/debug.js';
 
 const REISEN = loadPack('reisen');
-const raw = JSON.parse(fs.readFileSync('characters/reisen/character.json', 'utf8'));
+const raw = JSON.parse(fs.readFileSync('characters/touhou/reisen/character.json', 'utf8'));
 const INDEX = JSON.parse(fs.readFileSync('characters/index.json', 'utf8')).characters;
 const ROSTER = INDEX.filter((id) => id !== 'reisen');
 const SEEDS = [101, 211, 307, 401];
@@ -405,7 +405,7 @@ fs.writeFileSync('docs/reisen-balance.md', md.join('\n'));
 const mv = [];
 mv.push('# Reisen move table');
 mv.push('');
-mv.push('Generated from `characters/reisen/character.json` by `tools/reisen-balance.mjs`. Frame data is startup/active/recovery at 60 fps. Melee advantage uses the engine validator rule (`stun - (total - startup)`, TUNE hitstunBonus 7 and decay 0.04); projectile values marked "point blank" use `stun - recovery` for a bullet that hits on the first active frame. "pb" = point blank, so a shot that travels is safer on block and slower to hit.');
+mv.push('Generated from `characters/touhou/reisen/character.json` by `tools/reisen-balance.mjs`. Frame data is startup/active/recovery at 60 fps. Melee advantage uses the engine validator rule (`stun - (total - startup)`, TUNE hitstunBonus 7 and decay 0.04); projectile values marked "point blank" use `stun - recovery` for a bullet that hits on the first active frame. "pb" = point blank, so a shot that travels is safer on block and slower to hit.');
 mv.push('');
 for (const l of moveLines) mv.push(l);
 mv.push('');

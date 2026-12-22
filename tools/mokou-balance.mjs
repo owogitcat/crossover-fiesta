@@ -13,7 +13,7 @@ import { mulberry32 } from '../src/util.js';
 import { armStates, tryActivateState } from '../src/charstate.js';
 
 const MOKOU = loadPack('mokou');
-const raw = JSON.parse(fs.readFileSync('characters/mokou/character.json', 'utf8'));
+const raw = JSON.parse(fs.readFileSync('characters/touhou/mokou/character.json', 'utf8'));
 const INDEX = JSON.parse(fs.readFileSync('characters/index.json', 'utf8')).characters;
 const ROSTER = INDEX.filter((id) => id !== 'mokou');
 const SEEDS = (process.env.MOKOU_SEEDS || '101,211,307,409,503').split(',').map(Number);
@@ -481,7 +481,7 @@ add(`Added scaling is the parkour combo-scaling step (\`parkour.comboScaleStep\`
 add('');
 add('## Frame-cost report');
 add('');
-add('Frame data is startup/active/recovery at 60 fps from `characters/mokou/character.json` (engine-normalized: same numbers as the move list). Advantage uses the engine rule: hit advantage = hitstun + TUNE.hitstunBonus (' + TUNE.hitstunBonus + ') - (total - startup); block advantage = blockstun - (total - startup); KD = knockdown on hit; "—" = utility move with no hit.');
+add('Frame data is startup/active/recovery at 60 fps from `characters/touhou/mokou/character.json` (engine-normalized: same numbers as the move list). Advantage uses the engine rule: hit advantage = hitstun + TUNE.hitstunBonus (' + TUNE.hitstunBonus + ') - (total - startup); block advantage = blockstun - (total - startup); KD = knockdown on hit; "—" = utility move with no hit.');
 add('');
 add('| Move | Frames (S/A/R) | Total | Hit adv | Block adv | Dmg |');
 add('|---|---|---:|---:|---:|---:|');
@@ -496,7 +496,7 @@ for (const id of MOVE_ORDER) {
 add('');
 add('## Tuning changes (applied)');
 add('');
-add('Values come from `tools/mokou-pack.py` (run `python3 tools/mokou-pack.py` to rebuild `characters/mokou/character.json`).');
+add('Values come from `tools/mokou-pack.py` (run `python3 tools/mokou-pack.py` to rebuild `characters/touhou/mokou/character.json`).');
 add('');
 add('| Area | Parameter | Before | After | Why |');
 add('|---|---|---|---|---|');
@@ -530,7 +530,7 @@ fs.writeFileSync('docs/mokou-balance.md', md.join('\n'));
 const mv = [];
 mv.push('# Mokou move table and flow tree');
 mv.push('');
-mv.push('Generated from `characters/mokou/character.json` by `tools/mokou-balance.mjs`. Frame data is startup/active/recovery at 60 fps. Advantage uses the engine rule (`hitstun + TUNE.hitstunBonus - (total - startup)` / `blockstun - (total - startup)`); KD = knockdown on hit; "—" = utility move with no hit.');
+mv.push('Generated from `characters/touhou/mokou/character.json` by `tools/mokou-balance.mjs`. Frame data is startup/active/recovery at 60 fps. Advantage uses the engine rule (`hitstun + TUNE.hitstunBonus - (total - startup)` / `blockstun - (total - startup)`); KD = knockdown on hit; "—" = utility move with no hit.');
 mv.push('');
 for (const l of moveLines) mv.push(l);
 mv.push('');

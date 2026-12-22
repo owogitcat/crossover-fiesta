@@ -3,7 +3,7 @@
 from PIL import Image, ImageDraw
 import glob, os
 
-files = sorted(glob.glob('characters/reimu*.gif'))
+files = sorted(glob.glob('characters/touhou/reimu/*.gif'))
 rows = []
 for path in files:
     im = Image.open(path)

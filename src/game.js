@@ -10,6 +10,7 @@ import { installFire } from './fire-vfx.js';
 import { Lighting, makeLightsOff } from './lighting.js';
 import { HUD } from './ui.js';
 import { C, SCREEN, panel, label, rgba, charBust, slantBar, slantText, cornerMarks, hFadeLine, diamond, vignette, sparkle } from './theme.js';
+import { drawSeriesLogo, seriesLogoWidth, seriesLogoKind } from './logos.js';
 import {
   MainMenu,
   SelectScreen,
@@ -32,6 +33,7 @@ import { Fighter } from './fighter.js';
 import { resolveCombat, Projectile } from './combat.js';
 import { seedFamiliars, updateFamiliars, drawFamiliars } from './familiar.js';
 import { updateEntities, drawEntities, clearEntities } from './entities.js';
+import { updateFields, clearFields, drawFields } from './field.js';
 import { updateMirageSystem, drawMiragesWorld, clearMirages } from './mirage.js';
 import { updateDecoys, drawDecoysWorld, clearDecoys } from './decoy.js';
 import { snapshotRoundAmmo, roundStartAmmo } from './ammo.js';
@@ -89,7 +91,7 @@ export class Game {
 
     this.stageIndex = 0;
     this.stage = createStage('forest');
-    this.stages = ['forest', 'sky', 'bamboo', 'shrine', 'lake', 'library', 'hub', 'training'];
+    this.stages = ['forest', 'sky', 'bamboo', 'shrine', 'lake', 'library', 'hub', 'ponyville', 'training'];
     // If the light buffers cannot be created, the game keeps the old renderer.
     try {
       this.lighting = new Lighting(this);
@@ -102,6 +104,7 @@ export class Game {
     this.p2 = null;
     this.projectiles = [];
     this.traps = [];
+    this.fields = [];
     clearDecoys(this);
     this.liveSupers = new LiveSupers();
     this.decals = new Decals();
@@ -163,11 +166,15 @@ export class Game {
       // Versus CPU skill (1 normal, 2 hard, 3 expert) and round clock seconds.
       cpuLevel: 1,
       roundTime: 99,
+      // Number of fights in one random arcade run (1..20).
+      arcadeMatches: 5,
       // Combo counter card on the HUD.
       combo: true,
       // Lighting quality: off, low, high or ultra. Reduce flashing dims and
       // rate limits every full-screen flash.
       lighting: 'high',
+      // VFX quality for companion trails and live beams: high, medium or low.
+      vfxQuality: 'high',
       reduceFlash: false,
       // A pack with a magazine keeps its rounds between rounds only when on.
       ammoPersist: false,
@@ -176,9 +183,10 @@ export class Game {
     this.showTrials = true;
     this.tut = {};
     this.tutor = null;
-    // Arcade run: a ladder of rivals, a score, and a continue on a loss.
+    // Arcade run: a random list of rivals, a score, and a continue on a loss.
     this.arcadeLevel = 1;
     this.arcadeLadder = [];
+    this.arcadePreview = null;
     this.arcade = { score: 0, continues: 0, over: false, clear: false, timer: 0, gain: 0 };
     this.dummyInput = null;
     this.screen = null;
@@ -258,6 +266,7 @@ export class Game {
     this.doubleKO = false;
     // Plants are cleared at the end of every round.
     clearEntities(this);
+    clearFields(this);
     this.finalBlow = null;
     this.combo = { hits: 0, damage: 0, side: 'p1', timer: 0, chain: 0, flowerHits: 0 };
     this.frozen = false;
@@ -352,41 +361,88 @@ export class Game {
 
   // ------------------------------------------------------------------ arcade
 
-  // The rivals of a run, weakest first. A pack carries its place in the ladder
-  // and its home stage as data; a pack without them keeps the roster order.
-  arcadeLadderFor(p1Id) {
-    const rank = (c) => (c && c.arcade && c.arcade.rank) || 99;
-    return this.roster
-      .filter((c) => c && c.id !== p1Id)
-      .slice()
-      .sort((a, b) => rank(a) - rank(b))
-      .map((c) => c.id);
+  // Arcade is fully random: every run rolls its own rivals, stage order and
+  // rival colours. The player sets the number of matches in Options (1..20).
+  arcadePickCount() {
+    const raw = Number(this.settings && this.settings.arcadeMatches);
+    const n = Number.isFinite(raw) ? Math.round(raw) : 5;
+    return Math.max(1, Math.min(20, n));
   }
 
+  // Roll a rival that is not the player and not the rival just fought.
+  arcadeRollRival(p1Id, avoidId = null) {
+    const others = (this.roster || []).filter((c) => c && c.id && c.id !== p1Id);
+    const fresh = others.filter((c) => c.id !== avoidId);
+    const src = fresh.length ? fresh : others;
+    if (!src.length) return p1Id || null;
+    const hit = src[Math.floor(Math.random() * src.length)];
+    return (hit && hit.id) || p1Id || null;
+  }
+
+  // Roll any real stage except the one just played. Training is left out.
+  arcadeRollStage(avoidStage = null) {
+    const all = (this.stages || []).filter((s) => s && s !== 'training');
+    const fresh = all.filter((s) => s !== avoidStage);
+    const src = fresh.length ? fresh : all;
+    if (!src.length) return 'forest';
+    return src[Math.floor(Math.random() * src.length)];
+  }
+
+  arcadeRollColor(id) {
+    const n = Math.max(1, paletteCountOf(this.charById(id)) || 1);
+    return Math.floor(Math.random() * n);
+  }
+
+  // Rival one is rolled on the select screen, so its preview is the real
+  // first fight of the run.
   arcadeFirstRival(p1Id) {
-    return this.arcadeLadderFor(p1Id)[0] || null;
+    const id = this.arcadeRollRival(p1Id);
+    this.arcadePreview = { p1: p1Id || null, id };
+    return id;
   }
 
   arcadeTotal() {
     return Math.max(1, this.arcadeLadder.length);
   }
 
-  // A new run: build the ladder, clear the score, put rival one up.
+  // Build the random list for one run: { id, stage, color } per match.
+  arcadeLadderFor(p1Id) {
+    const count = this.arcadePickCount();
+    const preview = this.arcadePreview && this.arcadePreview.p1 === p1Id ? this.arcadePreview.id : null;
+    const out = [];
+    let lastId = null;
+    let lastStage = null;
+    for (let i = 0; i < count; i++) {
+      const id = i === 0 && preview && preview !== p1Id ? preview : this.arcadeRollRival(p1Id, lastId);
+      const stage = this.arcadeRollStage(lastStage);
+      out.push({ id, stage, color: this.arcadeRollColor(id) });
+      lastId = id;
+      lastStage = stage;
+    }
+    return out;
+  }
+
+  // A new run: build the random list, clear the score, put rival one up.
   startArcade() {
     this.arcadeLadder = this.arcadeLadderFor(this.settings.p1Char);
+    this.arcadePreview = null;
     this.arcade = { score: 0, continues: 0, over: false, clear: false, timer: 0, gain: 0 };
     this.arcadeLevel = 1;
     this.arcadeSetup();
     this.showVs();
   }
 
-  // Put the current rival on the card, on her own stage.
+  // Put the current rival on the card with the rolled stage and colour.
   arcadeSetup() {
-    const id = this.arcadeLadder[this.arcadeLevel - 1] || this.settings.p2Char;
+    const step = this.arcadeLadder[this.arcadeLevel - 1];
+    const p1Id = this.settings.p1Char;
+    const id = (step && step.id) || (step ? this.arcadeRollRival(p1Id) : this.settings.p2Char) || p1Id;
     if (id) this.settings.p2Char = id;
-    const pack = this.charById(this.settings.p2Char);
-    const home = pack && pack.arcade && pack.arcade.stage;
-    if (home && this.stages.includes(home)) this.settings.stage = home;
+    const stage = (step && step.stage) || this.arcadeRollStage();
+    if (this.stages.includes(stage)) this.settings.stage = stage;
+    const n = Math.max(1, paletteCountOf(this.charById(this.settings.p2Char)) || 1);
+    const color = step && Number.isFinite(step.color) ? step.color : this.arcadeRollColor(this.settings.p2Char);
+    this.settings.p2Color = ((color % n) + n) % n;
     this.applySettings();
   }
 
@@ -873,6 +929,7 @@ export class Game {
     updateDecoys(this, frozen);
     updateProfileVfx(this, frozen);
     updateEntities(this, frozen);
+    updateFields(this, frozen);
     resolveCombat(this, frozen);
     this.liveSupers.update(this, frozen);
     if (!frozen) this.decals.update();
@@ -1428,6 +1485,7 @@ export class Game {
         drawMiragesWorld(wg, this);
         drawDecoysWorld(wg, this);
         drawEntities(this, wg);
+        drawFields(wg, this);
 
         const order = [this.p1, this.p2].sort((a, b) => a.y - b.y);
         for (const f of order) f.render(wg);
@@ -1458,6 +1516,7 @@ export class Game {
         drawMiragesWorld(wg, this);
         drawDecoysWorld(wg, this);
         drawEntities(this, wg);
+        drawFields(wg, this);
         wg.restore();
 
         try {
@@ -1775,6 +1834,41 @@ export class Game {
     g.shadowBlur = 12;
     diamond(g, W / 2, 227, 7, C.accent, 1);
     g.restore();
+    // Featured series wordmarks, one per series in the roster.
+    const featured = [];
+    for (const ch of this.roster || []) {
+      const s = ch && typeof ch.series === 'string' ? ch.series.trim().toUpperCase() : '';
+      if (s && !featured.includes(s)) featured.push(s);
+    }
+    if (featured.length) {
+      const gap = 30;
+      // The two-line Touhou mark needs a little more height to read as big
+      // as the wide one-line Pony mark.
+      const baseH = featured.map((s) => (seriesLogoKind(s) === 'touhou' ? 28 : 23));
+      let widths = featured.map((s, i) => seriesLogoWidth(s, baseH[i]));
+      let total = widths.reduce((a, b) => a + b, 0) + gap * (featured.length - 1);
+      const maxW = W - 160;
+      const fit = total > maxW ? maxW / total : 1;
+      if (fit < 1) {
+        widths = featured.map((s, i) => seriesLogoWidth(s, baseH[i] * fit));
+        total = widths.reduce((a, b) => a + b, 0) + gap * (featured.length - 1);
+      }
+      drawText(g, 'FEATURED SERIES', W / 2, 236, {
+        scale: 1.2,
+        align: 'center',
+        color: rgba(C.accent2, 0.8),
+      });
+      let lx = W / 2 - total / 2;
+      const logY = 264;
+      featured.forEach((s, i) => {
+        drawSeriesLogo(g, s, lx, logY, { h: baseH[i] * fit });
+        lx += widths[i];
+        if (i < featured.length - 1) {
+          diamond(g, lx + gap / 2, logY, 4, C.accent, 0.9);
+          lx += gap;
+        }
+      });
+    }
     // Small glints around the logo.
     for (let i = 0; i < 6; i++) {
       const sx = W / 2 + (i - 2.5) * 116 + Math.sin(t * 0.02 + i * 2) * 14;

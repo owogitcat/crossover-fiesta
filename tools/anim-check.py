@@ -72,9 +72,9 @@ def body_center(img):
 
 
 def main():
-    pack = json.load(open('characters/reimu/character.json'))
+    pack = json.load(open('characters/touhou/reimu/character.json'))
     pivot = pack['sprite']['pivot']
-    sheet = Image.open('characters/reimu/sheet.png').convert('RGBA')
+    sheet = Image.open('characters/touhou/reimu/sheet.png').convert('RGBA')
     cols = sheet.width // FW
     anims = pack['sprite']['animations']
     moves = pack['moves']

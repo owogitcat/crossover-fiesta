@@ -1,6 +1,6 @@
 # Mokou move table and flow tree
 
-Generated from `characters/mokou/character.json` by `tools/mokou-balance.mjs`. Frame data is startup/active/recovery at 60 fps. Advantage uses the engine rule (`hitstun + TUNE.hitstunBonus - (total - startup)` / `blockstun - (total - startup)`); KD = knockdown on hit; "—" = utility move with no hit.
+Generated from `characters/touhou/mokou/character.json` by `tools/mokou-balance.mjs`. Frame data is startup/active/recovery at 60 fps. Advantage uses the engine rule (`hitstun + TUNE.hitstunBonus - (total - startup)` / `blockstun - (total - startup)`); KD = knockdown on hit; "—" = utility move with no hit.
 
 | Move | Name | Cmd | Startup/Active/Recovery (total) | Dmg | Hit adv | Block adv | Cancels / Flow | Purpose |
 |---|---|---|---|---:|---:|---:|---|---|

@@ -11,6 +11,8 @@ import { mirageBait, mirageOnNormalHit } from './mirage.js';
 import { profileEvent } from './vfx-profile.js';
 import { hurtboxOf, strikeBox, noteStrikeFired, destroyEntity } from './entities.js';
 import { throwTechBreak } from './throw-util.js';
+import { absorbBarrier } from './spells.js';
+import { fieldProjMul } from './field.js';
 
 // A snowman drawn on the game's 1-unit pixel grid, so it matches the stage art
 // at any screen size. baseY is the bottom row; the figure is 56 pixels tall.
@@ -128,12 +130,24 @@ export class Projectile {
       : !!(owner && owner.state === 'attack' && owner.move && moveIsSuper(owner.move));
     this.x = owner.x + owner.facing * (def.offsetX === undefined ? 30 : def.offsetX);
     this.y = owner.y + (def.spawnY || 60);
+    // A shot launched from a pack's companion entity starts at the companion.
+    if (def.fromCompanion && owner.companion) {
+      this.x = owner.x + owner.facing * owner.companion.dx;
+      this.y = owner.y + owner.companion.dy;
+    }
+    // Initial velocity override (a rising ring of stars, a fan).
+    if (def.vx !== undefined) this.vxDir = def.vx;
+    else this.vxDir = def.speed === undefined ? 8 : def.speed;
     // Absolute placement, for a burst that must appear where a wall stood.
     if (def.absX !== undefined) this.x = def.absX;
     if (def.absY !== undefined) this.y = def.absY;
     this.speed = def.speed === undefined ? 8 : Math.abs(def.speed);
-    this.vx = (def.speed === undefined ? 8 : def.speed) * owner.facing;
+    this.vx = (def.vx === undefined ? (def.speed === undefined ? 8 : def.speed) : def.vx) * owner.facing;
     this.vy = def.vy || 0;
+    this.pierceGuard = !!def.pierceGuard;
+    // Blockers already chipped by a guard-piercing shot are skipped afterwards.
+    this.guardPierced = null;
+    this.breakShots = def.breakShots || 0;
     // A homing star steers toward the foe for its whole life.
     this.homing = !!def.homing;
     this.homeTurn = def.homeTurn || 0.12;
@@ -1312,6 +1326,8 @@ function tryHit(attacker, defender, game) {
   }
   const box = attacker.boxToWorld(hit.box);
   if (defender.invulnTimer > 0) return;
+  // An air-only hit (a levitation grab) cannot touch a grounded foe.
+  if (hit.airOnly && defender.grounded) return;
   // A melee swing that touches a decoy breaks the decoy and nothing else.
   // Shots pass through: only a body swing can pop a mirage.
   if (mirageBait(game, defender, box)) {
@@ -1365,6 +1381,8 @@ function tryHit(attacker, defender, game) {
     return;
   }
   const blocked = wantsBlock(defender, hit, attacker, game);
+  // A barrier shell (move.barrier) eats one melee hit before block and hit rules.
+  if (defender.barrier && absorbBarrier(defender, hit, attacker, game)) return;
   // This hit reached the defender (it lands or is blocked): remember it, so a
   // later hit or finisher with `afterHit` can require it.
   if (attacker.hitDone) attacker.hitDone.add(hit.id);
@@ -1813,6 +1831,8 @@ function resolveProjectiles(game) {
       }
       continue;
     }
+    // A guard-piercing shot chips a blocker once and then passes through.
+    if (proj.guardPierced && proj.guardPierced.has(target.side)) continue;
     // A lingering shot hits on a timer instead of once.
     if (proj.rehit || proj.pierce) {
       if (!proj.lastHit) proj.lastHit = new Map();
@@ -1830,7 +1850,7 @@ function resolveProjectiles(game) {
       continue;
     }
     const hit = {
-      dmg: proj.def.dmg,
+      dmg: Math.max(1, Math.round(proj.def.dmg * fieldProjMul(proj, game))),
       hitstun: proj.def.hitstun,
       blockstun: proj.def.blockstun,
       hitstop: proj.def.hitstop,
@@ -1848,6 +1868,11 @@ function resolveProjectiles(game) {
       chipMul: proj.def.chipMul,
     };
     const blocked = wantsBlock(target, hit, proj.owner, game);
+    // A barrier shell eats one projectile hit and breaks.
+    if (target.barrier && absorbBarrier(target, hit, proj.owner, game)) {
+      if (proj.def.kind !== 'beam' && !proj.def.l3) proj.dead = true;
+      continue;
+    }
     if (!target.takeHit(hit, proj.owner, blocked)) continue;
     if (proj.owner.noteStanceContact) proj.owner.noteStanceContact(blocked);
     if (!blocked) addStatus(target, hit.status, game, proj.owner.char.statuses, proj.owner);
@@ -1883,7 +1908,28 @@ function resolveProjectiles(game) {
       game.vfx[proj.def.onHitFx](target.x, 54, proj.owner.facing, proj.def.color || '#e5384f');
     }
     if (proj.rehit || proj.pierce) proj.lastHit.set(target.side, proj.age);
-    if (!proj.pierce && !proj.rehit) proj.dead = true;
+    // A guard-piercing shot keeps flying after it chips a blocker.
+    if (blocked && proj.pierceGuard) {
+      if (!proj.guardPierced) proj.guardPierced = new Set();
+      proj.guardPierced.add(target.side);
+    }
+    if (!proj.pierce && !proj.rehit && !(blocked && proj.pierceGuard)) proj.dead = true;
+  }
+  // A shot with breakShots destroys one enemy projectile it touches.
+  for (const a of game.projectiles) {
+    if (a.dead || !a.breakShots) continue;
+    const ab = a.box();
+    for (const b of game.projectiles) {
+      if (b === a || b.dead || b.owner === a.owner) continue;
+      if (!aabb(ab, b.box())) continue;
+      b.dead = true;
+      a.breakShots--;
+      if (game.vfx) {
+        game.vfx.burst(b.x, b.y, 10, a.def.color || '#ffffff');
+        game.vfx.ring(b.x, b.y, a.def.color || '#ffffff', 22);
+      }
+      break;
+    }
   }
   game.projectiles = game.projectiles.filter((p) => !p.dead);
 }

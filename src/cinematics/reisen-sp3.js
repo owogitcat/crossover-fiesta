@@ -6,7 +6,7 @@
 // the whole scene in a wavelength ripple.
 //
 // Voice lines are `subtitle` events with a `voice` id that matches the pack's
-// voice map (characters/reisen/character.json).
+// voice map (characters/touhou/reisen/character.json).
 
 const RED = '#ff2b45';
 const DEEP = '#b04dff';

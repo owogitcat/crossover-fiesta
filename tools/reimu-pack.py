@@ -11,7 +11,7 @@
 # (a turnaround, a stray frame) can be left out.
 #
 # This tool writes the sprite block and the palette sheets only. Moves, intro
-# lines and character colours stay in characters/<id>/character.json, so a
+# lines and character colours stay in characters/touhou/<id>/character.json, so a
 # repack never overwrites hand-worked game data.
 
 import colorsys
@@ -20,9 +20,9 @@ import math
 import os
 from PIL import Image
 
-CHAR = 'characters/reimu'
+CHAR = 'characters/touhou/reimu'
 CHAR_JSON = os.path.join(CHAR, 'character.json')
-SRC = 'characters'
+SRC = CHAR
 CELL_W, CELL_H = 168, 176
 TARGET_H = 96.0          # idle head-to-toe height in world pixels
 

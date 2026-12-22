@@ -13,6 +13,7 @@ import { sfx } from './audio.js';
 import { trace } from './debug.js';
 import { drawSpiritOrb, drawTargetRing } from './vfx.js';
 import { wantsBlock } from './combat.js';
+import { LiveBeam, makeBeamDef } from './live-beam.js';
 
 const DEFAULTS = {
   flashFrames: 20,
@@ -63,6 +64,15 @@ export class LiveSupers {
   }
 
   start(owner, move) {
+    // A live beam is a different shape of live super: data says kind: 'beam'.
+    if (move.liveSuper && move.liveSuper.kind === 'beam') {
+      const bdef = makeBeamDef(move.liveSuper);
+      const beam = new LiveBeam(this, owner, move, bdef);
+      this.items.push(beam);
+      beam.begin();
+      trace.log('LIVE', `${owner.side} ${move.id || 'beam'} beam ${bdef.flashFrames}+${bdef.chargeFrames}+${bdef.telegraphFrames}+${bdef.beamFrames}+${bdef.recoveryFrames}f`);
+      return beam;
+    }
     const def = { ...DEFAULTS, ...(move.liveSuper || {}), hit: { ...DEFAULTS.hit, ...((move.liveSuper && move.liveSuper.hit) || {}) } };
     const ls = new LiveSuper(this, owner, move, def);
     this.items.push(ls);
@@ -89,11 +99,30 @@ export class LiveSupers {
 
   // An orb that is already in the air or falling. The round clock waits for it.
   pendingRound() {
-    return this.items.some((ls) => !ls.done && (ls.phase === 'air' || ls.phase === 'tracking' || ls.phase === 'impact'));
+    return this.items.some((ls) => {
+      if (ls.done) return false;
+      if (ls.isBeam) return ls.pendingRound();
+      return ls.phase === 'air' || ls.phase === 'tracking' || ls.phase === 'impact';
+    });
+  }
+
+  // Zoom-out factor for the live beam: the camera pulls back a little so the
+  // whole band stays visible. 1 when no beam is active.
+  get beamZoom() {
+    for (const ls of this.items) {
+      if (ls && ls.isBeam && !ls.done && (ls.phase === 'charge' || ls.phase === 'telegraph' || ls.phase === 'beam')) {
+        return (ls.def.camera && ls.def.camera.zoomOut) || 0.86;
+      }
+    }
+    return 1;
   }
 
   drawFloor(g) {
     for (const ls of this.items) ls.drawFloor(g);
+  }
+
+  anyBeamLive() {
+    return this.items.some((ls) => ls && ls.isBeam && !ls.done);
   }
 
   draw(g) {

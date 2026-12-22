@@ -23,9 +23,9 @@ const BUFFER = tune.bufferFrames;
 // Without --char the audit reads the base moveset. With it, the pack's moves.
 let moves = BASE_MOVES;
 if (charId) {
-  const pack = JSON.parse(fs.readFileSync(`characters/${charId}/character.json`, 'utf8'));
+  const pack = JSON.parse(fs.readFileSync(`characters/touhou/${charId}/character.json`, 'utf8'));
   moves = buildMoveset(pack.moves || {});
-  console.log(`PACK: ${pack.name || charId} (characters/${charId}/character.json)`);
+  console.log(`PACK: ${pack.name || charId} (characters/touhou/${charId}/character.json)`);
 }
 
 const ids = Object.keys(moves);
