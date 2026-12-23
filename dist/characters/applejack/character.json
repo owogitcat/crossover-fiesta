@@ -568,7 +568,7 @@
   },
   "sprite": {
     "type": "gif",
-    "scale": 0.23,
+    "scale": 0.25,
     "flip": true,
     "portrait": [
       86,
