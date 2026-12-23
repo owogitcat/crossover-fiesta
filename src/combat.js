@@ -164,6 +164,11 @@ export class Projectile {
     // Gravity and bounce: a thrown saw falls and skips off the floor.
     this.grav = def.gravity || 0;
     this.bounce = def.bounce || 0;
+    // Bounce count and squash timer. `bounceMax` caps the bounces; a shot that
+    // has used them all is spent on the next floor contact.
+    this.bounces = 0;
+    this.bounceFlash = 0;
+    this.spent = false;
     if (def.kind === 'beam') {
       // A beam stays attached to the caster and reaches across the stage.
       this.x = owner.x;
@@ -196,6 +201,7 @@ export class Projectile {
   update(game) {
     this.age++;
     this.spin += 0.35;
+    if (this.bounceFlash > 0) this.bounceFlash--;
     if (this.def.kind === 'beam') {
       // The beam follows her for its short life. No travel, no trail.
       this.x = this.owner.x;
@@ -236,6 +242,18 @@ export class Projectile {
       if (this.y <= floor) {
         this.y = floor;
         if (this.bounce) {
+          const maxB = this.def.bounceMax === undefined ? Infinity : this.def.bounceMax;
+          if (this.bounces >= maxB) {
+            // The last bounce is used up: the shot settles and is spent.
+            this.spent = true;
+            this.dead = true;
+            this.vy = 0;
+            this.vx = 0;
+            if (game.vfx && game.vfx.dust) game.vfx.dust(this.x, 0, 1, 4, this.def.color || '#ffffff');
+            return;
+          }
+          this.bounces++;
+          this.bounceFlash = 6;
           this.vy = Math.abs(this.vy) * this.bounce;
           this.vx *= 0.86;
           game.vfx.dust(this.x, 0, 1, 4, this.def.color || '#ffffff');
@@ -343,6 +361,50 @@ export class Projectile {
     }
     const col = this.def.color || '#c9a6f2';
     const sy = GROUND_LINE - y;
+    if (kind === 'apple') {
+      // A thrown apple: red body, leaf, stem and a squash on each bounce.
+      const cols = Array.isArray(this.def.colors) && this.def.colors.length ? this.def.colors : [col, '#7bc043', '#ffd34d'];
+      const r = Math.max(5, this.w / 2);
+      const bounceK = this.bounceFlash > 0 ? this.bounceFlash / 6 : 0;
+      const squash = bounceK > 0 ? 1 - 0.3 * bounceK : 1;
+      g.save();
+      g.globalAlpha = 0.22;
+      g.fillStyle = '#000000';
+      g.beginPath();
+      g.ellipse(Math.round(x), GROUND_LINE - 1, r * 0.9 * (1 - Math.min(0.6, y / 160)), 3, 0, 0, Math.PI * 2);
+      g.fill();
+      g.restore();
+      g.save();
+      g.translate(Math.round(x), Math.round(sy));
+      g.rotate((this.spin || 0) * 0.55);
+      g.scale(1 / squash, squash);
+      g.fillStyle = cols[0];
+      g.beginPath();
+      g.arc(0, 0, r, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = cols[2] || '#ffd34d';
+      g.globalAlpha = 0.32;
+      g.beginPath();
+      g.arc(r * 0.4, r * 0.34, r * 0.55, 0, Math.PI * 2);
+      g.fill();
+      g.globalAlpha = 1;
+      g.fillStyle = '#fff8e0';
+      g.beginPath();
+      g.ellipse(-r * 0.36, -r * 0.38, r * 0.2, r * 0.32, -0.6, 0, Math.PI * 2);
+      g.fill();
+      g.strokeStyle = '#5a3414';
+      g.lineWidth = Math.max(1.4, r * 0.2);
+      g.beginPath();
+      g.moveTo(0, -r * 0.9);
+      g.quadraticCurveTo(r * 0.1, -r * 1.32, r * 0.34, -r * 1.3);
+      g.stroke();
+      g.fillStyle = cols[1] || '#7bc043';
+      g.beginPath();
+      g.ellipse(r * 0.52, -r * 1.12, r * 0.44, r * 0.2, -0.5, 0, Math.PI * 2);
+      g.fill();
+      g.restore();
+      return;
+    }
     if (kind === 'beam') {
       const dir = this.owner.facing;
       const x0 = x + dir * 10;
@@ -1324,7 +1386,10 @@ function tryHit(attacker, defender, game) {
     const dx = (defender.x - attacker.x) * attacker.facing;
     throwInRange = dx >= -6 && dx <= reach;
   }
-  const box = attacker.boxToWorld(hit.box);
+  const front = attacker.boxToWorld(hit.box);
+  // A hit with `backBox` also checks the box behind the fighter (a rear kick).
+  const backBox = !hit.throw && hit.backBox && attacker.backBoxWorld ? attacker.backBoxWorld(hit.backBox) : null;
+  const box = backBox && !aabb(front, defender.hurtbox()) && aabb(backBox, defender.hurtbox()) ? backBox : front;
   if (defender.invulnTimer > 0) return;
   // An air-only hit (a levitation grab) cannot touch a grounded foe.
   if (hit.airOnly && defender.grounded) return;
@@ -1527,9 +1592,14 @@ function tryHit(attacker, defender, game) {
   } else {
     // The attacker slides forward with the hit, so long chains stay in range.
     if (hit.pull) {
-      // A hook pulls the victim in, so a rushdown string keeps its range.
-      defender.x -= attacker.facing * hit.pull * (defender.grounded ? 1 : 0.45);
-      defender.clampX();
+      if (hit.pullFrames && defender.startPull) {
+        // A lasso pull travels along the rope over a few frames.
+        defender.startPull(attacker, hit.pull, hit.pullFrames, game);
+      } else {
+        // A hook pulls the victim in, so a rushdown string keeps its range.
+        defender.x -= attacker.facing * hit.pull * (defender.grounded ? 1 : 0.45);
+        defender.clampX();
+      }
     }
     if (attacker.grounded) {
       attacker.x += attacker.facing * (hit.push || 0) * TUNE.pushSlide;
@@ -1564,6 +1634,7 @@ function tryHit(attacker, defender, game) {
       dir,
       foeX: defender.x,
       dmg: hit.dmg,
+      moveId: attacker.move ? attacker.move.id : null,
       heavy: hit.dmg >= 70 || !!hit.knockdown || !!hit.launch,
       knockdown: !!hit.knockdown,
       launch: !!hit.launch,
@@ -1761,6 +1832,8 @@ function resolveProjectiles(game) {
     if (proj.dead) continue;
     if (game.p1.state === 'ko' || game.p2.state === 'ko') return;
     proj.update(game);
+    // A shot that spent its last bounce on the floor is done.
+    if (proj.spent) continue;
     const target = proj.owner === game.p1 ? game.p2 : game.p1;
     if (target.state === 'ko' || target.invulnTimer > 0) continue;
     // Ground-hugging waves pass under a jumping or launched fighter.
@@ -1811,7 +1884,8 @@ function resolveProjectiles(game) {
     // A shot with no damage is scenery. It never trades and never vanishes on
     // contact; an object like a snowman waits to be struck.
     if (!proj.def.dmg) continue;
-    if (!aabb(proj.box(), target.hurtbox())) {
+    const thb = target.shotHurtbox ? target.shotHurtbox() : target.hurtbox();
+    if (!aabb(proj.box(), thb)) {
       // A shot that misses the fighter still breaks a doll or a planted
       // flower in its path.
       const pb = proj.box();
@@ -1849,8 +1923,10 @@ function resolveProjectiles(game) {
       if (!proj.pierce && !proj.rehit) proj.dead = true;
       continue;
     }
+    // A bounced shot deals its bounce damage (data: bounceDmg) when listed.
+    const hitBase = proj.bounces > 0 && proj.def.bounceDmg !== undefined ? proj.def.bounceDmg : proj.def.dmg;
     const hit = {
-      dmg: Math.max(1, Math.round(proj.def.dmg * fieldProjMul(proj, game))),
+      dmg: Math.max(1, Math.round(hitBase * fieldProjMul(proj, game))),
       hitstun: proj.def.hitstun,
       blockstun: proj.def.blockstun,
       hitstop: proj.def.hitstop,
@@ -1905,7 +1981,8 @@ function resolveProjectiles(game) {
     game.vfx.burst(hitX, proj.y, 14, proj.def.color || '#ffffff');
     // A shot may open a named effect when it lands: onHitFx: 'gates'.
     if (!blocked && proj.def.onHitFx && game.vfx && typeof game.vfx[proj.def.onHitFx] === 'function') {
-      game.vfx[proj.def.onHitFx](target.x, 54, proj.owner.facing, proj.def.color || '#e5384f');
+      const fxCol = Array.isArray(proj.def.colors) ? proj.def.colors : proj.def.color || '#e5384f';
+      game.vfx[proj.def.onHitFx](target.x, 54, proj.owner.facing, fxCol);
     }
     if (proj.rehit || proj.pierce) proj.lastHit.set(target.side, proj.age);
     // A guard-piercing shot keeps flying after it chips a blocker.

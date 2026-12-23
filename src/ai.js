@@ -166,6 +166,25 @@ export class AIInput {
     this.azDrainReactAt = 0;
     this.azTeleSeen = null;
     this.azTeleReactAt = 0;
+    // Brawler packs: a close-range brain for the CPU and reads for the
+    // opponent facing one. Both run only when a pack sets
+    // `ai.archetype === 'brawler'`, so every other matchup keeps its old flow.
+    this.brawler = !!(me && me.char && me.char.ai && me.char.ai.archetype === 'brawler');
+    this.foeBrawler = !!(foe && foe.char && foe.char.ai && foe.char.ai.archetype === 'brawler');
+    this.brawlCd = 0;
+    this.brawlLassoCd = 0;
+    this.brawlRangeCd = 0;
+    this.brawlNeedClose = false;
+    this.brawlTurtle = 0;
+    this.abShotSeen = null;
+    this.abShotReactAt = 0;
+    this.abShotJumped = false;
+    this.abTellMove = null;
+    this.abTellAt = 0;
+    this.abTellJumped = null;
+    this.abLassoSeen = null;
+    this.abLassoReactAt = 0;
+    this.abCd = 0;
   }
 
   note(text) {
@@ -685,7 +704,7 @@ export class AIInput {
       this.swingLive = true;
       this.swingMove = foe.move;
       this.swingReactAt = this.frame + Math.max(4, 9 - lvl * 2) + Math.floor(Math.random() * 5);
-      this.swingBlock = Math.random() < 0.5 + lvl * 0.15;
+      this.swingBlock = Math.random() < (ai.blockChance === undefined ? 0.5 + lvl * 0.15 : ai.blockChance);
     }
 
     const st = me.state;
@@ -1087,6 +1106,303 @@ export class AIInput {
     return false;
   }
 
+  // ---------------------------------------------------------------- brawler brain
+  // CPU for a pack with `ai.archetype === 'brawler'`: walk in behind strong
+  // normals, lasso a turtle, toss only with apples to spare, and use the rear
+  // kick against a cross-up. Packs without the archetype never enter here.
+  brawlerThink() {
+    const me = this.me;
+    const foe = this.foe;
+    const ai = me.char.ai || {};
+    const moves = me.char.moves || {};
+    const dir = foe.x >= me.x ? 1 : -1;
+    const fwd = dir > 0 ? 'right' : 'left';
+    const back = dir > 0 ? 'left' : 'right';
+    const dist = Math.abs(foe.x - me.x);
+    const hold = (k) => { if (k) this.held[k] = true; };
+    const lvl = this.level - 1;
+    if (this.brawlCd > 0) this.brawlCd--;
+    if (this.brawlLassoCd > 0) this.brawlLassoCd--;
+    if (this.brawlRangeCd > 0) this.brawlRangeCd--;
+    const st = me.state;
+    if (st === 'ko' || st === 'hitstun' || st === 'grabbed' || st === 'knockdown' || st === 'launched' || st === 'frozen' || st === 'cinematic' || st === 'seated' || st === 'jumpsquat' || st === 'dash' || st === 'dashback') return;
+    if (me.hitstop > 0) return;
+    const neutral = me.grounded && (st === 'idle' || st === 'walk' || st === 'crouch');
+    const keep = ai.keepResource === undefined ? 1 : ai.keepResource;
+    // How long the foe has been blocking (counted every frame, even while we
+    // are in a move, so a blocked lasso still reads as a turtle next time).
+    const blocking = foe.blockHeld || foe.autoBlock || foe.state === 'blockstun';
+    this.brawlTurtle = blocking ? (this.brawlTurtle || 0) + 1 : 0;
+    // After a ranged tool (toss or stomp) she closes the gap again before the
+    // next ranged tool, so she never camps at full-screen distance.
+    if (dist <= 135) this.brawlNeedClose = false;
+    // A held charge is building: do not press anything else until it lets go.
+    if (this.holdBut === 'S' && this.holdButTimer > 0) return;
+
+    // ---- react to a new enemy swing once, after a human-like delay.
+    const swing = foe.state === 'attack' && foe.move && foe.move.dmg > 0 && !foe.move.projectile;
+    if (!swing) {
+      this.swingLive = false;
+      this.swingMove = null;
+    } else if (!this.swingLive || foe.move !== this.swingMove) {
+      this.swingLive = true;
+      this.swingMove = foe.move;
+      this.swingReactAt = this.frame + Math.max(4, 9 - lvl * 2) + Math.floor(Math.random() * 5);
+      this.swingBlock = Math.random() < 0.5 + lvl * 0.15;
+    }
+    if (swing && this.frame >= this.swingReactAt && me.grounded && (neutral || st === 'blockstun') && (dist < 160 || st === 'blockstun')) {
+      if (this.swingBlock) {
+        if (foe.move.guard === 'low') hold('down');
+        hold(back);
+        return;
+      }
+    }
+
+    const attacking = st === 'attack' && me.move;
+    if (attacking) {
+      const m = me.move;
+      // A charged stomp lets go when its timer runs out; do not press into it.
+      if (m.charge) return;
+      const since = me.contactFrame >= 0 ? me.moveFrame - me.contactFrame : -1;
+      if (me.connected && !me.contactBlocked && since >= 3 && this.brawlCd <= 0) {
+        if (!me.grounded) {
+          if (m.id === 'jL' && moves.jM) { this.brawlCd = 4; this.press('M'); this.note('BRAWL AIR jL > jM'); return; }
+          if (m.id === 'jM' && moves.jH) { this.brawlCd = 4; this.press('H'); this.note('BRAWL AIR jM > jH'); return; }
+          return;
+        }
+        if (m.id === '5L' || m.id === '2L') { this.brawlCd = 4; this.press('M'); this.note(`BRAWL CHAIN ${m.id} > 5M`); return; }
+        if (m.id === '5M' || m.id === '2M') { this.brawlCd = 4; this.press('H'); this.note(`BRAWL CHAIN ${m.id} > 5H`); return; }
+        if (m.id === '5H' && moves['236S'] && me.resource >= 1 && dist < 240) {
+          this.brawlCd = 8;
+          this.press('S');
+          this.note(`BRAWL CHAIN 5H > 236S (APPLES ${Math.floor(me.resource)})`);
+          return;
+        }
+        if (m.id === '2H') {
+          this.brawlCd = 6;
+          this.press('up');
+          hold(fwd);
+          this.note('BRAWL CHASE JUMP');
+          return;
+        }
+      }
+      return;
+    }
+
+    // ---- air: a normal in range, else an apple drop with an apple to spare.
+    if (!me.grounded) {
+      if (dist < 96 && this.brawlCd <= 0) {
+        this.brawlCd = 6;
+        this.press(dist < 60 ? 'L' : 'H');
+        this.note(`BRAWL AIR NORMAL (DIST ${Math.round(dist)}PX)`);
+        return;
+      }
+      if (moves.jS && me.resource > keep && this.brawlCd <= 0) {
+        this.brawlCd = 16;
+        this.press('S');
+        this.note(`BRAWL jS APPLE DROP (APPLES ${Math.floor(me.resource)})`);
+        return;
+      }
+      return;
+    }
+
+    // ---- cross-up or jump-in: the rear kick (Back Buck) answers both.
+    const crossed = (foe.x - me.x) * me.facing < 0;
+    const aerial = !foe.grounded && foe.y > 18 && dist < 104;
+    const antiId = ai.antiCrossup && moves[ai.antiCrossup] ? ai.antiCrossup : ai.antiAir && moves[ai.antiAir] ? ai.antiAir : '2H';
+    if ((crossed || aerial) && dist < 108 && moves[antiId] && neutral && this.brawlCd <= 0) {
+      this.brawlCd = 14;
+      if (crossed) {
+        this.holdKeys('H', ['down'], 'down', 2);
+        this.note(`BACK BUCK ANTI-CROSSUP (${antiId} DIST ${Math.round(dist)}PX)`);
+      } else {
+        this.holdKeys('H', ['down'], 'down', 2);
+        this.note(`ANTI-AIR ${antiId} (DIST ${Math.round(dist)}PX)`);
+      }
+      return;
+    }
+
+    // ---- lasso: on a blocker's turtle, or to pull a foe just outside melee.
+    const lassoId = ai.lasso && moves[ai.lasso] ? ai.lasso : null;
+    if (lassoId && this.brawlLassoCd <= 0 && neutral && foe.grounded && foe.state !== 'ko' && foe.state !== 'knockdown') {
+      const lb = moves[lassoId].box || { x: 0, w: 120 };
+      const lassoRange = (lb.x || 0) + (lb.w || 0) + 18;
+      const turtle = this.brawlTurtle >= 6;
+      const gap = dist > 86 && dist <= lassoRange;
+      if (turtle || gap) {
+        this.brawlLassoCd = 34 + (ai.lassoGap || 0) + Math.floor(Math.random() * 22);
+        this.holdKeys('S', ['down'], 'down', 2);
+        this.note(turtle ? 'LASSO ON TURTLE' : `LASSO PULL-IN (DIST ${Math.round(dist)}PX)`);
+        return;
+      }
+    }
+
+    // ---- charged stomp from mid or far range. Never in a foe's face.
+    const stompId = ai.stomp && moves[ai.stomp] ? ai.stomp : null;
+    const stompMin = ai.stompMin === undefined ? 120 : ai.stompMin;
+    const stompMax = ai.stompMax === undefined ? 300 : ai.stompMax;
+    if (stompId && neutral && foe.grounded && foe.state !== 'ko' && foe.state !== 'knockdown' && this.brawlCd <= 0 && this.brawlRangeCd <= 0 && !this.brawlNeedClose && dist >= stompMin && dist <= stompMax && Math.random() < 0.45) {
+      let charge = 12 + Math.floor(Math.random() * 8);
+      if (dist > 250) charge = 38 + Math.floor(Math.random() * 6);
+      else if (dist > 160) charge = 24 + Math.floor(Math.random() * 10);
+      this.brawlCd = 46;
+      this.brawlRangeCd = 60;
+      this.brawlNeedClose = true;
+      this.holdKeys('S', [back], back, 2);
+      this.holdBut = 'S';
+      // Hold through the startup (the charge only counts once the move starts).
+      this.holdButTimer = charge + 12;
+      this.note(`CHARGED STOMP (HOLD ${charge}F, DIST ${Math.round(dist)}PX)`);
+      return;
+    }
+
+    // ---- supers: level 3 up close, level 2 at lasso range, level 1 in reach.
+    const cost1 = TUNE.superCost[1];
+    const cost2 = TUNE.superCost[2];
+    const cost3 = TUNE.superCost[3];
+    if (neutral && foe.state !== 'ko' && foe.state !== 'knockdown' && this.brawlCd <= 0) {
+      if (moves.SP3 && cost3 && me.meter >= cost3 && dist < 132) {
+        this.brawlCd = 20 + (ai.superGap || 0);
+        this.press('P');
+        this.press('H');
+        this.note('SUPER L3 SWEET APPLE ACRES STAMPEDE');
+        return;
+      }
+      if (moves.SP2 && cost2 && me.meter >= cost2 && dist >= 96 && dist <= 210) {
+        this.brawlCd = 20 + (ai.superGap || 0);
+        this.press('P');
+        this.press('M');
+        this.note('SUPER L2 ROUND-UP');
+        return;
+      }
+      if (moves.SP1 && cost1 && me.meter >= cost1 && dist <= 140) {
+        this.brawlCd = 20 + (ai.superGap || 0);
+        this.press('P');
+        this.press('L');
+        this.note('SUPER L1 APPLE HEADBUTT');
+        return;
+      }
+    }
+
+    // ---- apple toss from range: never spend the last apple at long range.
+    const tossId = ai.toss && moves[ai.toss] ? ai.toss : '236S';
+    if (moves[tossId] && neutral && dist > 170 && this.brawlCd <= 0 && this.brawlRangeCd <= 0 && !this.brawlNeedClose && me.resource >= keep + 1) {
+      this.brawlCd = 22 + Math.floor(Math.random() * 14);
+      this.brawlRangeCd = 45;
+      this.brawlNeedClose = true;
+      this.press('S');
+      this.note(`APPLE TOSS (APPLES ${Math.floor(me.resource)})`);
+      return;
+    }
+
+    // ---- footsies: close the gap, then start a chain.
+    const pref = Array.isArray(ai.preferredRange) ? ai.preferredRange : [32, 84];
+    const hi = pref[1] === undefined ? 84 : pref[1];
+    if (dist > hi) {
+      hold(fwd);
+      return;
+    }
+    if (this.brawlCd <= 0 && foe.state !== 'ko' && foe.state !== 'knockdown') {
+      this.brawlCd = 9 + (ai.attackGap || 0) + Math.floor(Math.random() * 7);
+      if (dist > 58) this.press('M');
+      else this.press('L');
+      this.note(`${dist > 58 ? 'HOOF HOOK' : 'HOOF JAB'} (DIST ${Math.round(dist)}PX)`);
+      return;
+    }
+  }
+
+  // Reads for any CPU facing a pack with `ai.archetype === 'brawler'`: jump
+  // an apple toss after a reaction delay and punish a whiffed lasso. Both reads
+  // work for any pack whose shot uses `kind: 'apple'` or bounce data and whose
+  // move carries `whiffHud`.
+  antiBrawlerThink(foeDist) {
+    const me = this.me;
+    const foe = this.foe;
+    const hold = (k) => { if (k) this.held[k] = true; };
+    const dir = foe.x >= me.x ? 1 : -1;
+    const fwd = dir > 0 ? 'right' : 'left';
+    const neutral = me.grounded && (me.state === 'idle' || me.state === 'walk' || me.state === 'crouch');
+    if (this.abCd > 0) this.abCd--;
+
+    // ---- apple toss wind-up: wait the reaction delay, then jump the shot.
+    const shots = (this.game.projectiles || []).filter(
+      (p) => !p.dead && p.owner === foe && p.def && (p.def.kind === 'apple' || p.def.bounceMax !== undefined || p.def.bounceDmg !== undefined)
+    );
+    const tell = foe.state === 'attack' && foe.grounded && foe.move && foe.move.projectile && !foe.connected && !shots.length &&
+      Math.abs(foe.x - me.x) > 90 && Math.abs(foe.x - me.x) < 330;
+    if (tell) {
+      if (this.abTellMove !== foe.move) {
+        this.abTellMove = foe.move;
+        this.abTellAt = this.frame + this.reactionOf(foe, 10, 16);
+        this.note(`APPLE TOSS WIND-UP (DIST ${Math.round(Math.abs(foe.x - me.x))}PX)`);
+      }
+      if (this.frame < this.abTellAt) return true;
+      if (neutral) {
+        this.abTellMove = null;
+        this.abTellJumped = foe.move;
+        this.press('up');
+        this.note('JUMP OVER APPLE TOSS');
+        return true;
+      }
+      return true;
+    }
+    if (this.abTellMove && !tell) this.abTellMove = null;
+
+    // ---- apple toss inbound: read, wait, jump over it.
+    const shot = shots.find((p) => (p.vx || 0) * (me.x - p.x) > 0 && Math.abs(p.x - me.x) < 190 && Math.abs(p.x - me.x) > 24);
+    if (!shot) {
+      this.abShotSeen = null;
+      this.abShotJumped = false;
+    } else {
+      if (this.abShotSeen !== shot) {
+        this.abShotSeen = shot;
+        this.abShotReactAt = this.frame + this.reactionOf(foe, 10, 16);
+        this.abShotJumped = false;
+        this.note(`APPLE TOSS INBOUND (DIST ${Math.round(Math.abs(shot.x - me.x))}PX)`);
+      }
+      if (!this.abShotJumped && Math.abs(shot.x - me.x) > 44) {
+        // Keep the frame while the read is cooking (or while our own move
+        // finishes): the generic brain must not wander off mid-read.
+        if (this.frame < this.abShotReactAt) return true;
+        if (neutral) {
+          this.abShotJumped = true;
+          this.press('up');
+          this.note('JUMP OVER APPLE TOSS');
+          return true;
+        }
+        return true;
+      }
+    }
+
+    // ---- whiffed lasso: wait for the reaction delay, then walk in and punish.
+    const lassoWhiff =
+      foe.state === 'attack' && foe.move && foe.move.whiffHud && !foe.connected &&
+      foe.moveFrame >= foe.move.startup + foe.move.active;
+    if (lassoWhiff) {
+      if (this.abLassoSeen !== foe.move) {
+        this.abLassoSeen = foe.move;
+        this.abLassoReactAt = this.frame + this.reactionOf(foe, 10, 16);
+        this.note(`LASSO WHIFF - REACT IN ${Math.max(0, this.abLassoReactAt - this.frame)}F`);
+      }
+      if (this.frame < this.abLassoReactAt) return true;
+      if (!neutral) return true;
+      if (foeDist > 96) {
+        hold(fwd);
+        return true;
+      }
+      if (this.abCd <= 0) {
+        this.abCd = 18;
+        this.press(foeDist < 64 ? 'L' : 'H');
+        this.note('PUNISH WHIFFED LASSO');
+        return true;
+      }
+      return true;
+    } else if (this.abLassoSeen) {
+      this.abLassoSeen = null;
+    }
+    return false;
+  }
+
   gateCatchMove() {
     const id = this.gateId;
     const me = this.me;
@@ -1482,6 +1798,11 @@ export class AIInput {
     const prevMeState = this.lastMeState || '';
     this.lastMeState = me.state;
 
+    // Brawler packs: close-range CPU brain and anti-brawler reads, data-gated.
+    // These run before the zoner/gunner/parkour reads so a brawler CPU always
+    // keeps its own brain, and any CPU facing her reads her toss and lasso.
+    if (this.brawler) return this.brawlerThink();
+    if (this.foeBrawler && this.antiBrawlerThink(foeDist)) return;
     // Magazine packs: the CPU gunner (or an opponent facing one) runs its own
     // read. Packs without `ammo` never enter here and keep the old flow.
     if (this.gunner) return this.gunnerThink();

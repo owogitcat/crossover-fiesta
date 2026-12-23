@@ -222,6 +222,13 @@ export class Fighter {
     this.airFloat = 0;
     // Frame of the last connected hit, used for the cancel window.
     this.contactFrame = -1;
+    // Charge build, whiff-HUD cooldown and pull-travel state. Packs that do
+    // not use the matching move data keep these at rest.
+    this.chargeFrames = 0;
+    this.chargeLevel = 0;
+    this.charging = false;
+    this.moveCd = {};
+    this.pullTravel = null;
     // Normals already used in the current combo. Blocks the same-move loop.
     this.comboUsed = [];
     // Set when a chain or a chase jump is used, for the How To Play goals.
@@ -387,6 +394,7 @@ export class Fighter {
     if (this.dollCooldown > 0 && !game.frozen) this.dollCooldown--;
     if (!game.frozen) {
       for (const k in this.cooldowns) if (this.cooldowns[k] > 0) this.cooldowns[k]--;
+      for (const k in this.moveCd) if (this.moveCd[k] > 0) this.moveCd[k]--;
       if (this.decoyCd > 0) this.decoyCd--;
       if (this.dashCd > 0) this.dashCd--;
       if (this.mirageDashCd > 0) this.mirageDashCd--;
@@ -1616,6 +1624,15 @@ export class Fighter {
     if (rep && this.char.moves[rep]) id = rep;
     let move = this.char.moves[id];
     if (!move) return false;
+    // An empty resource basket: a move with `manaCost` and `emptyVariant` comes
+    // out as its harmless fallback instead of being denied.
+    if (move.manaCost > 0 && move.emptyVariant && this.resource < move.manaCost) {
+      const em = this.char.moves[move.emptyVariant];
+      if (em) {
+        id = move.emptyVariant;
+        move = em;
+      }
+    }
     // A moved special can shorten itself when it is cancelled from a
     // hit-confirmed normal at a high enough resource tier (Gourd Swig).
     if (move.tierShorten && opts.hitConfirmed && this.tierIndex() >= (move.tierShorten.minTier || 0)) {
@@ -1749,6 +1766,10 @@ export class Fighter {
     this.stateFrame = 0;
     this.move = move;
     this.moveFrame = 0;
+    this.chargeFrames = 0;
+    this.chargeLevel = 0;
+    this.charging = false;
+    this.plungeDone = false;
     // Capture the copy after the pose changes, so it holds the first frame of
     // the move rather than the idle she left behind.
     if (move.mirage) mirageOnMoveStart(this.game, this, move, id);
@@ -1936,6 +1957,13 @@ export class Fighter {
     if (m.catch && this.moveFrame === m.startup + m.active) {
       profileEvent(game, this, 'catchWhiff', { x: this.x, y: this.y, dir: this.facing, move: m });
     }
+    // A move may raise a short HUD icon when its active frames end with no
+    // contact at all (data: move.whiffHud).
+    if (m.whiffHud && !this.connected && this.moveFrame === m.startup + m.active) {
+      if (!this.moveCd) this.moveCd = {};
+      this.moveCd[m.id] = m.whiffHud.frames === undefined ? 30 : m.whiffHud.frames;
+      profileEvent(game, this, 'whiff', { x: this.x, y: this.y, dir: this.facing, move: m });
+    }
     // Her theme leaves a small swarm behind every swing.
     if (this.char.theme && this.char.theme.bats && m.startup > 0 && this.moveFrame % 6 === 0) {
       game.vfx.bats(this.x - this.facing * 18, this.y + 34 + (this.moveFrame % 12), 2, {
@@ -1978,6 +2006,14 @@ export class Fighter {
     }
     if (m.riseSelf && this.moveFrame === m.startup) {
       this.vy = m.riseSelf;
+      this.y = Math.max(this.y, 0.01);
+    }
+    // A plunging air move drives her down at a chosen frame (data: move.plunge),
+    // so a downward stomp lands quickly and recovers on the floor.
+    if (m.plunge && !this.plungeDone && this.moveFrame >= (m.plunge.at === undefined ? m.startup : m.plunge.at)) {
+      this.plungeDone = true;
+      this.vy = -Math.abs(m.plunge.vy === undefined ? 10 : m.plunge.vy);
+      this.vx = this.facing * (m.plunge.vx === undefined ? 0 : m.plunge.vx);
       this.y = Math.max(this.y, 0.01);
     }
     if (m.warp && this.moveFrame === m.startup) {
@@ -2388,9 +2424,39 @@ export class Fighter {
       }
     }
 
+    // CHARGE RELEASE (data: move.charge). While the charge button is held at
+    // the charge frame the move clock stands still and the charge builds; the
+    // release frame (or the cap) lets the move go on at the level reached.
+    let holdCharge = false;
+    const ch = m.charge;
+    if (ch && this.moveFrame === (ch.at === undefined ? m.startup : ch.at)) {
+      const held = input ? this.heldFrames(input, ch.button || 'S') : 0;
+      const maxC = ch.max === undefined ? 30 : ch.max;
+      if (held > 0 && this.chargeFrames < maxC) {
+        this.chargeFrames++;
+        let lv = 0;
+        const lvls = Array.isArray(ch.levels) ? ch.levels : [];
+        for (let i = 0; i < lvls.length; i++) {
+          if (this.chargeFrames >= (lvls[i].at === undefined ? 0 : lvls[i].at)) lv = i;
+        }
+        this.chargeLevel = lv;
+        this.charging = true;
+        holdCharge = true;
+        profileEvent(game, this, 'chargeTick', {
+          x: this.x, y: this.y, dir: this.facing, move: m,
+          frame: this.chargeFrames, level: lv, duration: maxC,
+        });
+      } else if (this.charging) {
+        this.charging = false;
+        profileEvent(game, this, 'chargeRelease', {
+          x: this.x, y: this.y, dir: this.facing, move: m,
+          frame: this.chargeFrames, level: this.chargeLevel,
+        });
+      }
+    }
     // A held special waits on its last startup frame until the hold resolves;
     // a tap has already released and advances at full speed.
-    if (!this.holdPending) this.moveFrame++;
+    if (!this.holdPending && !holdCharge) this.moveFrame++;
     // A travel move and a wall rebound may keep the move alive past `total`.
     const endAt = Math.max(
       m.total,
@@ -2974,8 +3040,26 @@ export class Fighter {
       if (game && game.camera) game.camera.shake(3, 8);
     }
     if (ev.wave) {
-      this.spawnWave(ev.wave, game);
-      this.stompFeedback(game, ev.wave, this.x + this.facing * (ev.wave.offsetX === undefined ? 22 : ev.wave.offsetX));
+      // A charge move swaps in the numbers of the level reached (data:
+      // charge.levels[].wave). A plain wave uses the event exactly as written.
+      const ch = this.move && this.move.charge;
+      const lv = ch && this.chargeLevel > 0 && ch.levels ? ch.levels[this.chargeLevel] : null;
+      const wv = lv && lv.wave ? { ...ev.wave, ...lv.wave } : ev.wave;
+      this.spawnWave(wv, game);
+      const wx = this.x + this.facing * (wv.offsetX === undefined ? 22 : wv.offsetX);
+      if (ev.stomp && this.char.vfxProfile && this.char.vfxProfile.farm) {
+        // Farm packs draw their own dust trail, shock ring and fire palette.
+        profileEvent(game, this, 'stomp', {
+          x: this.x, y: this.y, dir: this.facing, move: this.move,
+          level: this.chargeLevel || 0, wave: wv, range: wv.range || 120,
+        });
+        this.stompSquash = 12;
+        this.squashTimer = 10;
+        if (game.camera) game.camera.shake(4 + (this.chargeLevel || 0) * 1.5, 10);
+        sfx.special('stompCue', this);
+      } else {
+        this.stompFeedback(game, wv, wx);
+      }
     }
     if (ev.pillar) {
       const p = ev.pillar;
@@ -3515,6 +3599,8 @@ export class Fighter {
   // ------------------------------------------------------------------ damage / stun
 
   stunTick(opp, input, game) {
+    // A lasso pull travels one step along the rope each stunned frame.
+    if (this.pullTravel) this.tickPull();
     // DRIVE REVERSAL: DRIVE while guarding spends two bars to break the
     // pressure. It strikes the attacker, launches on hit and pushes on whiff.
     if (this.state === 'blockstun' && this.grounded && input && this.inputEnabled && input.pressed('D')) {
@@ -3794,6 +3880,8 @@ export class Fighter {
       return true;
     }
 
+    // A new hit cancels any pull in progress; the new knockback takes over.
+    this.pullTravel = null;
     // A hit only continues a combo when this fighter was still in stun. Damage
     // scaling and hitstun decay read this flag, not the on-screen counter.
     const chained =
@@ -4225,6 +4313,53 @@ export class Fighter {
     return { x: this.x - w / 2, y: this.y, w, h };
   }
 
+  // Projectiles test against this box instead of the true hurtbox. A body
+  // block may set `shotH` so shots tuned for the mannequin still connect;
+  // without it the true hurtbox is used, so other packs are unchanged.
+  shotHurtbox() {
+    const hb = this.hurtbox();
+    const b = this.char && this.char.body;
+    if (!b || b.shotH === undefined) return hb;
+    return { x: hb.x, y: hb.y, w: hb.w, h: Math.max(hb.h, b.shotH) };
+  }
+
+  // Pull: drag this fighter toward the attacker over a few frames. The path
+  // stops short of the attacker's pushbox and never leaves the stage.
+  startPull(attacker, amount, frames, game) {
+    if (!attacker || !(amount > 0)) return;
+    const f = Math.max(1, Math.round(frames || 1));
+    const dir = attacker.x <= this.x ? -1 : 1; // travel direction toward the attacker
+    const pwA = attacker.pushbox ? attacker.pushbox().w : 34;
+    const pwD = this.pushbox ? this.pushbox().w : 34;
+    const gap = Math.max(44, (pwA + pwD) / 2 + 2);
+    const lo = WALL + pwD / 2 + 2;
+    const hi = STAGE_W - WALL - pwD / 2 - 2;
+    let target = this.x + dir * amount * (this.grounded ? 1 : 0.45);
+    if (dir < 0) target = Math.max(target, attacker.x + gap);
+    else target = Math.min(target, attacker.x - gap);
+    target = Math.min(hi, Math.max(lo, target));
+    this.pullTravel = { from: this.x, to: target, frames: f, t: 0, att: attacker };
+    if (game && game.vfx && game.vfx.lassoPull) game.vfx.lassoPull(attacker, this, f);
+  }
+
+  tickPull() {
+    const pt = this.pullTravel;
+    if (!pt) return;
+    pt.t++;
+    const k = Math.min(1, pt.t / pt.frames);
+    this.x = pt.from + (pt.to - pt.from) * k;
+    // Never cross the attacker or leave the stage, even if the attacker moves.
+    const pwD = this.pushbox ? this.pushbox().w : 34;
+    if (pt.att) {
+      const pwA = pt.att.pushbox ? pt.att.pushbox().w : 34;
+      const gap = Math.max(44, (pwA + pwD) / 2 + 2);
+      if (pt.att.x <= this.x) this.x = Math.max(this.x, pt.att.x + gap);
+      else this.x = Math.min(this.x, pt.att.x - gap);
+    }
+    this.x = Math.min(STAGE_W - WALL - pwD / 2 - 2, Math.max(WALL + pwD / 2 + 2, this.x));
+    if (pt.t >= pt.frames) this.pullTravel = null;
+  }
+
   pushbox() {
     const b = this.char && this.char.body;
     if (b) {
@@ -4237,6 +4372,13 @@ export class Fighter {
   boxToWorld(b) {
     if (b && b.absolute) return { x: b.x, y: b.y, w: b.w, h: b.h };
     const left = this.facing > 0 ? this.x + b.x : this.x - b.x - b.w;
+    return { x: left, y: this.y + b.y, w: b.w, h: b.h };
+  }
+
+  // A hitbox behind the fighter (a rear kick). It mirrors with the facing,
+  // exactly like the front box does.
+  backBoxWorld(b) {
+    const left = this.facing > 0 ? this.x - b.x - b.w : this.x + b.x;
     return { x: left, y: this.y + b.y, w: b.w, h: b.h };
   }
 
@@ -4305,6 +4447,17 @@ export class Fighter {
         // exactly as they do for a normal body hit.
         let out = h;
         if (h.origin) out = { ...h, box: this.proxyBox(h) };
+        // A charging move's live body hit takes the numbers of its level.
+        const cch = this.move.charge;
+        if (cch && this.chargeLevel > 0 && cch.levels && cch.levels[this.chargeLevel]) {
+          const cl = cch.levels[this.chargeLevel];
+          out = {
+            ...out,
+            dmg: cl.dmg !== undefined ? cl.dmg : out.dmg,
+            hitstun: cl.hitstun !== undefined ? cl.hitstun : out.hitstun,
+            blockstun: cl.blockstun !== undefined ? cl.blockstun : out.blockstun,
+          };
+        }
         // Resource tiers can widen normal reach and grow hitboxes.
         if ((mod.reach || mod.hitboxMul !== 1) && !h.origin && out.box) {
           const b = out.box;
@@ -4899,7 +5052,7 @@ export class Fighter {
     if (spr) {
       const f = this.assetFrame();
       if (f) {
-        const sc = spr.scale || 1;
+        const sc = (spr.scale || 1) * ((this.char.body && this.char.body.renderScale) || 1);
         // A GIF pack works out its own pivot per animation, because every file
         // is cropped differently.
         const piv = f.frame.pivot || spr.pivot;
@@ -5188,7 +5341,7 @@ export class Fighter {
     const fr = f.frame;
     const spr = f.spr;
     if (!fr || !fr.img) return null;
-    const sc = spr.scale || 1;
+    const sc = (spr.scale || 1) * ((this.char.body && this.char.body.renderScale) || 1);
     const piv = fr.pivot || spr.pivot || [0, 0];
     let cache = SPRITE_SNAPS.get(fr);
     if (!cache) {

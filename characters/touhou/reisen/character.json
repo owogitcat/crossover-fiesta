@@ -119,10 +119,10 @@
     "type": "gif",
     "scale": 0.3,
     "flip": true,
-    "portrait": [32, 24, 240, 240],
+    "portrait": [68, 65, 218, 218],
     "portraitStates": {
-      "sweet": { "anim": "idle", "rect": [32, 24, 240, 240] },
-      "wicked": { "anim": "SP3", "rect": [24, 16, 250, 250] }
+      "sweet": { "anim": "idle", "rect": [68, 65, 218, 218] },
+      "wicked": { "anim": "SP3", "rect": [98, 116, 218, 218] }
     },
     "sources": {
       "idle": { "src": "reisenidle.gif", "pivot": [152, 458], "fps": 10 },

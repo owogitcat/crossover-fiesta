@@ -22,6 +22,24 @@ import { get as getBackdrop, NO_PARAMS } from './backdrops.js';
 const TAU = Math.PI * 2;
 const NO_LIST = [];
 
+// A radial gradient centred on the origin, cached per canvas like the
+// backdrop gradients. Callers translate it into place before they fill.
+const RADIALS = new WeakMap();
+function radial(g, key, r0, r1, stops) {
+  let m = RADIALS.get(g);
+  if (!m) {
+    m = new Map();
+    RADIALS.set(g, m);
+  }
+  let v = m.get(key);
+  if (!v) {
+    v = g.createRadialGradient(0, 0, r0, 0, 0, r1);
+    for (let i = 0; i + 1 < stops.length; i += 2) v.addColorStop(stops[i], stops[i + 1]);
+    m.set(key, v);
+  }
+  return v;
+}
+
 // Red, orange, yellow, green, cyan, blue, purple, white.
 export const ORB_COLORS = [
   '#ff3b30',
@@ -1218,6 +1236,183 @@ export class ShotPlayer {
           g.arc(bx, by, br * 0.2, 0, Math.PI * 2);
           g.fill();
         }
+      } else if (p.kind === 'appleRain') {
+        // Apples falling from a shaken tree. `slowFrom`/`slowTo` pin a slow
+        // motion window: full speed before it, a slow drift inside it. An
+        // apple that reaches the floor lies there with a little squash.
+        const n = p.n || 24;
+        const cols = p.colors || ['#e5382e', '#7bc043', '#ffd34d'];
+        const spread = p.spread || 150;
+        const slowF = p.slowFrom === undefined ? from : p.slowFrom;
+        const slowT = p.slowTo === undefined ? to : p.slowTo;
+        const fast = Math.max(0, Math.min(t, slowF) - from);
+        const slow = Math.max(0, Math.min(t, slowT) - slowF);
+        const fall = fast * 8 + slow * 3;
+        for (let k = 0; k < n; k++) {
+          const seed = (k * 53) % 97;
+          const start = -30 - (seed % 70);
+          const land = ground - 8 - (k % 3) * 6;
+          const y = Math.min(land, start + fall * (0.82 + (k % 5) * 0.06));
+          const landed = y >= land - 0.01;
+          const ax = px + ((k * 37) % (2 * spread)) - spread + Math.sin(t * 0.03 + k) * 4;
+          const r = 5 + (k % 3) * 0.7;
+          g.save();
+          g.translate(ax, y);
+          g.rotate(landed ? (k % 5) * 0.6 : (fall * 0.06 + k) * (k % 2 ? 1 : -1));
+          if (landed) g.scale(1.16, 0.8);
+          g.fillStyle = cols[k % cols.length];
+          g.beginPath();
+          g.arc(0, 0, r, 0, Math.PI * 2);
+          g.fill();
+          g.fillStyle = 'rgba(0,0,0,0.22)';
+          g.beginPath();
+          g.arc(r * 0.28, r * 0.3, r * 0.62, 0, Math.PI * 2);
+          g.fill();
+          g.fillStyle = 'rgba(255,255,255,0.62)';
+          g.beginPath();
+          g.ellipse(-r * 0.34, -r * 0.36, r * 0.26, r * 0.17, -0.6, 0, Math.PI * 2);
+          g.fill();
+          g.strokeStyle = '#5a3a22';
+          g.lineWidth = 1.2;
+          g.beginPath();
+          g.moveTo(0, -r * 0.85);
+          g.lineTo(1.6, -r * 1.35);
+          g.stroke();
+          g.fillStyle = '#7bc043';
+          g.beginPath();
+          g.ellipse(3.4, -r * 1.15, r * 0.42, r * 0.2, -0.5, 0, Math.PI * 2);
+          g.fill();
+          g.restore();
+        }
+      } else if (p.kind === 'stampede') {
+        // Wooden apple carts and barrels rolling left across the floor, with a
+        // dust cloud behind the wheels. `x` is the lead cart's start position.
+        const n = p.n || 5;
+        const sp = p.speed || 3.2;
+        const sc = p.scale || 1;
+        const dustCol = p.dust || 'rgba(222,184,122,0.4)';
+        const cols = p.colors || ['#e5382e', '#7bc043', '#ffd34d'];
+        for (let k = 0; k < n; k++) {
+          const x = px - k * 32 - (k % 2) * 16 - age * sp * (0.86 + (k % 3) * 0.1);
+          const bob = Math.sin(age * 0.55 + k * 1.3) * 1.6 * sc;
+          const gy = ground - py + bob;
+          g.save();
+          g.translate(x, gy);
+          g.scale(sc, sc);
+          g.fillStyle = dustCol;
+          for (let m = 0; m < 3; m++) {
+            g.beginPath();
+            g.ellipse(22 + m * 10, -4 - m * 2, 11 - m * 2, 6 - m, 0, 0, Math.PI * 2);
+            g.fill();
+          }
+          if (k % 3 === 2) {
+            // A barrel on its side, rolling.
+            g.rotate(-age * 0.3 - k);
+            g.fillStyle = '#8a5a2c';
+            g.fillRect(-13, -10, 26, 20);
+            g.fillStyle = '#5a3a22';
+            g.fillRect(-13, -8, 26, 2.4);
+            g.fillRect(-13, 4, 26, 2.4);
+            g.fillStyle = '#b98a52';
+            g.beginPath();
+            g.ellipse(13, 0, 4, 10, 0, 0, Math.PI * 2);
+            g.fill();
+          } else {
+            // A cart: plank body, two wheels and a heap of apples.
+            g.fillStyle = '#a9682f';
+            g.fillRect(-24, -24, 48, 20);
+            g.fillStyle = '#7a4820';
+            for (let m = 0; m < 4; m++) g.fillRect(-22 + m * 12, -24, 2, 20);
+            g.fillRect(-26, -28, 52, 4);
+            for (let m = 0; m < 6; m++) {
+              g.fillStyle = cols[(m + k) % cols.length];
+              g.beginPath();
+              g.arc(-15 + m * 6.4, -30 - (m % 2) * 3, 4.6, 0, Math.PI * 2);
+              g.fill();
+            }
+            g.fillStyle = '#4a2f1e';
+            for (let s = -1; s <= 1; s += 2) {
+              g.beginPath();
+              g.arc(s * 13, -2, 7.5, 0, Math.PI * 2);
+              g.fill();
+              g.strokeStyle = '#c9a24a';
+              g.lineWidth = 1.3;
+              g.beginPath();
+              g.moveTo(s * 13 - 5 * Math.cos(age * 0.4), -2 - 5 * Math.sin(age * 0.4));
+              g.lineTo(s * 13 + 5 * Math.cos(age * 0.4), -2 + 5 * Math.sin(age * 0.4));
+              g.stroke();
+            }
+          }
+          g.restore();
+        }
+      } else if (p.kind === 'strawBurst') {
+        // Juice drops and straw strands thrown out from one point and falling.
+        const cols = p.colors || ['#e5382e', '#7bc043', '#ffd34d'];
+        const straw = p.straw || ['#f2d27a', '#e8c06a', '#c9a24a'];
+        const n = p.n || 26;
+        const k = clamp((t - from) / Math.max(1, to - from), 0, 1);
+        const ease = 1 - (1 - k) * (1 - k);
+        const ox = px;
+        const oy = ground - py;
+        for (let i = 0; i < n; i++) {
+          const ang = i * 2.399 + 0.4;
+          const sp = 34 + (i % 5) * 16;
+          const dx = Math.cos(ang) * sp * ease;
+          const dy = Math.sin(ang) * sp * ease * 0.8 - 20 * ease + 46 * k * k;
+          const a = Math.max(0, 1 - k);
+          if (i % 3 === 0) {
+            g.save();
+            g.translate(ox + dx, oy + dy);
+            g.rotate(ang + k * 3 * (i % 2 ? 1 : -1));
+            g.globalAlpha = Math.max(0, fade) * a;
+            g.strokeStyle = straw[i % straw.length];
+            g.lineWidth = 2;
+            g.beginPath();
+            g.moveTo(-7, 0);
+            g.lineTo(7, 0);
+            g.stroke();
+            g.restore();
+            g.globalAlpha = Math.max(0, fade);
+          } else {
+            g.globalAlpha = Math.max(0, fade) * a;
+            g.fillStyle = cols[i % cols.length];
+            g.beginPath();
+            g.arc(ox + dx, oy + dy, 2 + (i % 3) * 1.2, 0, Math.PI * 2);
+            g.fill();
+            g.globalAlpha = Math.max(0, fade);
+          }
+        }
+      } else if (p.kind === 'glint') {
+        // A star-shaped hat-tip glint: four rays around a hot core.
+        const life = p.life || 16;
+        const k = clamp(age / life, 0, 1);
+        const s = (0.4 + Math.sin(k * Math.PI) * 0.9) * (p.size || 1);
+        const gx = px;
+        const gy = ground - py;
+        const c = p.color || '#fff3c4';
+        g.save();
+        g.globalCompositeOperation = 'lighter';
+        g.fillStyle = radial(g, 'propGlint|' + c, 0, 34 * s, [0, 'rgba(255,255,255,0.95)', 0.35, 'rgba(255,236,170,0.55)', 1, 'rgba(255,200,90,0)']);
+        g.translate(gx, gy);
+        g.fillRect(-34 * s, -34 * s, 68 * s, 68 * s);
+        g.fillStyle = '#ffffff';
+        g.globalAlpha = Math.max(0, 1 - k * 0.6);
+        for (let i = 0; i < 2; i++) {
+          const len = 22 * s;
+          const wid = 2.4 * s;
+          g.save();
+          g.rotate((i * Math.PI) / 2 + k * 0.5);
+          g.beginPath();
+          g.moveTo(-len, 0);
+          g.lineTo(0, -wid);
+          g.lineTo(len, 0);
+          g.lineTo(0, wid);
+          g.closePath();
+          g.fill();
+          g.restore();
+        }
+        g.restore();
+        g.globalAlpha = Math.max(0, fade);
       }
       g.restore();
     }

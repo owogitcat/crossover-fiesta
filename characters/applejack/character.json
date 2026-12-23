@@ -1,0 +1,1915 @@
+{
+  "id": "applejack",
+  "name": "APPLEJACK",
+  "shortName": "APPLEJACK",
+  "series": "MY LITTLE PONY",
+  "tag": "HONEST FARM PONY",
+  "style": "BRAWLER",
+  "signature": "A lasso that pulls the foe in, a charged stomp, a hard headbutt and three apples in a basket.",
+  "disclaimer": "My Little Pony: Fighting is Magic is used only as a flavor reference for role and move ideas. All frame data, engine code and procedural effects in this pack are original to this engine.",
+  "easeOfUse": {
+    "level": 1,
+    "of": 6,
+    "label": "HONEST BRAWLER"
+  },
+  "healthScale": 1.15,
+  "meterGain": 1,
+  "supers": "moves",
+  "airSpecial": "jS",
+  "cinematicVariant": "applejack-sp3",
+  "specialInput": {
+    "downForward": "236S",
+    "neutral": "236S",
+    "down": "214S",
+    "forward": "623S",
+    "back": "412S"
+  },
+  "driveCosts": {
+    "vanish": 100
+  },
+  "driveVanish": {
+    "color": "#ffb347",
+    "text": "HAT-TIP DODGE"
+  },
+  "palette": {
+    "body": "#ff8a1f",
+    "shade": "#c25a12",
+    "edge": "#3a1a08",
+    "joint": "#ffd34d",
+    "dark": "#6b2c0c",
+    "accent": "#fff3c4",
+    "ghost": "#ffd6a0"
+  },
+  "theme": {
+    "backdrop": "appleOrchard",
+    "glow": "#ff8a1f",
+    "accent": "#ffd34d",
+    "core": "#fff3c4",
+    "motif": "apple",
+    "rim": "#ffb347",
+    "driveRush": {
+      "main": "#ff8a1f",
+      "hot": "#ffd34d",
+      "deep": "#7a2e08",
+      "light": "#fff3c4",
+      "accent": "#e5382e",
+      "dark": "#3a1604"
+    },
+    "superTag": "SWEET APPLE ACRES STAMPEDE"
+  },
+  "palettes": [
+    {
+      "name": "HONEST",
+      "note": "Orange coat, straw-yellow mane, red apples and a brown hat.",
+      "rot": 0,
+      "sat": 1,
+      "val": 1
+    },
+    {
+      "name": "GRANNY SMITH",
+      "note": "Green apples and a cool mint coat.",
+      "rot": -110,
+      "sat": 0.92,
+      "val": 1.04
+    },
+    {
+      "name": "GALA",
+      "note": "Deep red coat with a golden mane.",
+      "rot": 62,
+      "sat": 1.02,
+      "val": 0.96
+    },
+    {
+      "name": "GOLDEN DELICIOUS",
+      "note": "Bright yellow coat with pale cream highlights.",
+      "rot": 14,
+      "sat": 0.86,
+      "val": 1.08
+    }
+  ],
+  "stats": {
+    "walk": 1,
+    "walkBack": 1,
+    "dash": 1,
+    "dashFrames": 18,
+    "dashRecover": 4,
+    "backdashFrames": 20,
+    "backdashSpeed": 1,
+    "jump": 1,
+    "airJumps": 0,
+    "airDash": 0,
+    "guardMax": 1.2,
+    "guardRegen": 1,
+    "hurtboxScale": 1
+  },
+  "body": {
+    "hurtW": 36,
+    "hurtH": 60,
+    "crouchH": 40,
+    "crouchAtkH": 42,
+    "airH": 54,
+    "downH": 22,
+    "hurtWCrouch": 42,
+    "hurtWDown": 44,
+    "pushW": 40,
+    "renderScale": 1,
+    "shotH": 84
+  },
+  "resource": {
+    "id": "apples",
+    "label": "APPLES",
+    "style": "basket",
+    "max": 3,
+    "start": 3,
+    "segments": 3,
+    "showNumber": false,
+    "colors": {
+      "fill": "#e5382e",
+      "leaf": "#7bc043",
+      "empty": "#3a2418",
+      "shine": "#ffd34d",
+      "label": "#ffd34d"
+    },
+    "emptyText": "NO APPLES",
+    "fullText": "BASKET FULL",
+    "gain": {
+      "onHit": 0,
+      "onHitTaken": 0,
+      "onBlock": 0,
+      "onSuper": 0
+    },
+    "loss": {
+      "onHitTaken": 0,
+      "onSuper": 0,
+      "onBlock": 0
+    },
+    "regen": {
+      "perFrame": 0.0066666667,
+      "blockPerFrame": 0.0066666667,
+      "castLockFrames": 0,
+      "hitstun": 0,
+      "castingStops": false
+    }
+  },
+  "vfxProfile": {
+    "petals": false,
+    "qiGlow": {
+      "colors": [
+        "#ff8a1f",
+        "#ffd34d",
+        "#e5382e",
+        "#fff3c4"
+      ]
+    },
+    "heavyHit": {
+      "dust": 10,
+      "burst": 12,
+      "color": "#ffb347",
+      "dustColor": "#e8c06a",
+      "crack": false
+    },
+    "blockRipple": {
+      "colors": [
+        "#ffd34d",
+        "#ffffff"
+      ]
+    },
+    "armor": {
+      "color": "#ffd34d"
+    },
+    "hit": {
+      "colors": [
+        "#ff8a1f",
+        "#ffd34d",
+        "#e5382e",
+        "#fff3c4"
+      ]
+    },
+    "farm": {
+      "hay": [
+        "#f2d27a",
+        "#e8c06a",
+        "#c9a24a"
+      ],
+      "juice": [
+        "#e02b2b",
+        "#7bc043",
+        "#ffd34d"
+      ],
+      "glint": "#fff3c4",
+      "dust": "#e8c06a",
+      "rope": "#e8c06a",
+      "rim": "#ffb347",
+      "hayMoves": [
+        "5H",
+        "2H",
+        "jH",
+        "623S",
+        "j623S",
+        "SP1",
+        "SP2"
+      ],
+      "fireMoves": [
+        "623S",
+        "j623S",
+        "412S",
+        "SP1",
+        "SP2"
+      ]
+    },
+    "fire": {
+      "palette": {
+        "core": "#fffbe8",
+        "gold": "#ffe08a",
+        "orange": "#ff9a3c",
+        "crimson": "#e8381f",
+        "ash": "#3a2a28",
+        "glow": "#ff9a3c"
+      },
+      "moveEvents": {
+        "623S": [
+          {
+            "frame": 8,
+            "fx": "pillar",
+            "dx": 30,
+            "dy": 0
+          }
+        ],
+        "j623S": [
+          {
+            "frame": 8,
+            "fx": "featherBurst",
+            "dx": 26,
+            "dy": 26,
+            "count": 8
+          }
+        ],
+        "412S": [
+          {
+            "frame": 10,
+            "fx": "groundFire",
+            "dx": 16,
+            "dy": 0
+          }
+        ],
+        "SP1": [
+          {
+            "frame": 4,
+            "fx": "rise",
+            "dx": 8,
+            "dy": 10
+          },
+          {
+            "frame": 8,
+            "fx": "pillar",
+            "dx": 54,
+            "dy": 0
+          }
+        ],
+        "SP2": [
+          {
+            "frame": 4,
+            "fx": "tell",
+            "dx": 10,
+            "dy": 8
+          },
+          {
+            "frame": 16,
+            "fx": "pillar",
+            "dx": 70,
+            "dy": 0
+          }
+        ]
+      }
+    },
+    "fxLab": [
+      {
+        "id": "HAY KICK (5H SWING)",
+        "kind": "profile",
+        "event": "slash",
+        "move": "5H",
+        "dx": 44,
+        "y": 34
+      },
+      {
+        "id": "HEAVY HIT + HAY + JUICE",
+        "kind": "profile",
+        "event": "hit",
+        "move": "5H",
+        "dx": 56,
+        "y": 38,
+        "heavy": true
+      },
+      {
+        "id": "APPLE JUICE SPLASH",
+        "kind": "vfx",
+        "call": "juiceSplash",
+        "dx": 70,
+        "y": 44
+      },
+      {
+        "id": "APPLE TOSS BOUNCE",
+        "kind": "move",
+        "move": "236S"
+      },
+      {
+        "id": "APPLE DROP (AIR)",
+        "kind": "vfx",
+        "call": "juiceSplash",
+        "dx": 40,
+        "y": 30
+      },
+      {
+        "id": "LASSO PULL ROPE",
+        "kind": "vfx",
+        "call": "lassoPull",
+        "dx": 110,
+        "y": 34,
+        "frames": 18
+      },
+      {
+        "id": "HAT-TIP GLINT",
+        "kind": "vfx",
+        "call": "hatGlint",
+        "dx": 16,
+        "y": 54
+      },
+      {
+        "id": "STOMP DUST + SHOCK",
+        "kind": "profile",
+        "event": "stomp",
+        "move": "412S",
+        "dx": 30,
+        "y": 0,
+        "range": 160,
+        "level": 2
+      },
+      {
+        "id": "CHARGE TICK",
+        "kind": "profile",
+        "event": "chargeTick",
+        "move": "412S",
+        "dx": 0,
+        "y": 0,
+        "frame": 24
+      },
+      {
+        "id": "CHARGE RELEASE",
+        "kind": "profile",
+        "event": "chargeRelease",
+        "move": "412S",
+        "dx": 0,
+        "y": 0,
+        "frame": 44
+      },
+      {
+        "id": "LASSO WHIFF ICON",
+        "kind": "profile",
+        "event": "whiff",
+        "move": "214S",
+        "dx": 40,
+        "y": 34
+      },
+      {
+        "id": "HEADBUTT FIRE (SP1)",
+        "kind": "move",
+        "move": "SP1"
+      },
+      {
+        "id": "ROUND-UP TELL + FIRE (SP2)",
+        "kind": "move",
+        "move": "SP2"
+      },
+      {
+        "id": "BASKET FULL",
+        "kind": "hud",
+        "action": "basketFull"
+      },
+      {
+        "id": "BASKET HALF",
+        "kind": "hud",
+        "action": "basketHalf"
+      },
+      {
+        "id": "BASKET EMPTY + GESTURE",
+        "kind": "hud",
+        "action": "basketEmpty"
+      },
+      {
+        "id": "ROPE COOLDOWN ICON",
+        "kind": "hud",
+        "action": "ropeCd"
+      },
+      {
+        "id": "WARM RIM LIGHT",
+        "kind": "hud",
+        "action": "warmRim"
+      },
+      {
+        "id": "LEVEL 3 CINEMATIC",
+        "kind": "sp3"
+      }
+    ]
+  },
+  "voice": {
+    "intro": [
+      "applejackvoicelines/lassostart/100000-93.wav",
+      "applejackvoicelines/lassostart/100000-94.wav"
+    ],
+    "win": [
+      "applejackvoicelines/win/100000-67.wav",
+      "applejackvoicelines/win/100000-69.wav",
+      "applejackvoicelines/win/100000-70.wav",
+      "applejackvoicelines/win/100000-71.wav",
+      "applejackvoicelines/win/100000-73.wav",
+      "applejackvoicelines/win/100000-75.wav"
+    ],
+    "lose": [
+      "applejackvoicelines/death/100000-31.wav"
+    ],
+    "draw": [
+      "applejackvoicelines/lassomiss/100000-58.wav",
+      "applejackvoicelines/lassomiss/100000-64.wav"
+    ],
+    "hurt": [
+      "applejackvoicelines/pain/100000-22.wav",
+      "applejackvoicelines/pain/100000-23.wav",
+      "applejackvoicelines/pain/100000-25.wav",
+      "applejackvoicelines/pain/100000-26.wav"
+    ],
+    "5L": [
+      "applejackvoicelines/lighteffort/100000-0.wav",
+      "applejackvoicelines/lighteffort/100000-1.wav"
+    ],
+    "2L": [
+      "applejackvoicelines/lighteffort/100000-2.wav",
+      "applejackvoicelines/lighteffort/100000-3.wav"
+    ],
+    "jL": [
+      "applejackvoicelines/lighteffort/100000-4.wav",
+      "applejackvoicelines/lighteffort/100000-5.wav"
+    ],
+    "5M": [
+      "applejackvoicelines/lighteffort/100000-5.wav",
+      "applejackvoicelines/lighteffort/100000-0.wav"
+    ],
+    "2M": [
+      "applejackvoicelines/lighteffort/100000-1.wav",
+      "applejackvoicelines/lighteffort/100000-2.wav"
+    ],
+    "jM": [
+      "applejackvoicelines/lighteffort/100000-3.wav",
+      "applejackvoicelines/lighteffort/100000-4.wav"
+    ],
+    "5H": [
+      "applejackvoicelines/heavyeffort/100000-15.wav",
+      "applejackvoicelines/heavyeffort/100000-16.wav"
+    ],
+    "2H": [
+      "applejackvoicelines/heavyeffort/100000-17.wav",
+      "applejackvoicelines/heavyeffort/100000-18.wav"
+    ],
+    "jH": [
+      "applejackvoicelines/heavyeffort/100000-15.wav",
+      "applejackvoicelines/heavyeffort/100000-17.wav"
+    ],
+    "236S": [
+      "applejackvoicelines/applebuck/100000-47.wav",
+      "applejackvoicelines/applebuck/100000-48.wav"
+    ],
+    "236S_EMPTY": [
+      "applejackvoicelines/lassomiss/100000-60.wav"
+    ],
+    "jS": [
+      "applejackvoicelines/applebuck/100000-48.wav",
+      "applejackvoicelines/applebuck/100000-49.wav"
+    ],
+    "214S": [
+      "applejackvoicelines/lassostart/100000-95.wav",
+      "applejackvoicelines/lassohit/100000-89.wav",
+      "applejackvoicelines/lassohit/100000-90.wav"
+    ],
+    "623S": [
+      "applejackvoicelines/headbuttstart/100000-50.wav",
+      "applejackvoicelines/headbuttstart/100000-51.wav"
+    ],
+    "j623S": [
+      "applejackvoicelines/headbuttstart/100000-52.wav",
+      "applejackvoicelines/headbuttstart/100000-53.wav"
+    ],
+    "412S": [
+      "applejackvoicelines/heavyeffort/100000-16.wav",
+      "applejackvoicelines/applebuck/100000-47.wav"
+    ],
+    "VANISH": [
+      "applejackvoicelines/applebuck/100000-49.wav"
+    ],
+    "BURST": [
+      "applejackvoicelines/applebuck/100000-48.wav"
+    ],
+    "DRIVE_IMPACT": [
+      "applejackvoicelines/applebuck/100000-47.wav"
+    ],
+    "SP1": [
+      "applejackvoicelines/supers/100000-80.wav",
+      "applejackvoicelines/supers/100000-81.wav"
+    ],
+    "SP2": [
+      "applejackvoicelines/supers/100000-82.wav",
+      "applejackvoicelines/supers/100000-83.wav"
+    ],
+    "SP3": [
+      "applejackvoicelines/level3super/100001-9999.wav",
+      "applejackvoicelines/supers/100000-84.wav"
+    ],
+    "aj-sp3-1": [
+      "applejackvoicelines/level3super/100001-9999.wav"
+    ],
+    "aj-sp3-2": [
+      "applejackvoicelines/lassostart/100000-96.wav"
+    ],
+    "aj-sp3-3": [
+      "applejackvoicelines/level3super/100001-9999.wav"
+    ]
+  },
+  "intro": {
+    "p1": [
+      {
+        "text": "NOW LISTEN HERE. NO FUNNY BUSINESS.",
+        "voice": "intro"
+      },
+      {
+        "text": "I'VE GOT CHORES AFTER THIS.",
+        "voice": "intro"
+      }
+    ],
+    "p2": [
+      {
+        "text": "IS THAT A CHALLENGE?",
+        "voice": "intro"
+      }
+    ],
+    "win": [
+      {
+        "text": "WELL, THAT WAS HONEST WORK.",
+        "voice": "win"
+      },
+      {
+        "text": "YA'LL COME BACK NOW, YA HEAR?",
+        "voice": "win"
+      }
+    ],
+    "draw": [
+      {
+        "text": "NOBODY WINS? WELL, THAT'S A WASTE OF A DAY.",
+        "voice": "draw"
+      }
+    ]
+  },
+  "sprite": {
+    "type": "gif",
+    "scale": 0.23,
+    "flip": true,
+    "portrait": [
+      86,
+      16,
+      156,
+      156
+    ],
+    "sources": {
+      "idle": {
+        "src": "applejackidle.gif",
+        "pivot": [
+          129,
+          300
+        ],
+        "fps": 10
+      },
+      "walk": {
+        "src": "applejackwalk.gif",
+        "pivot": [
+          144,
+          312
+        ],
+        "fps": 14
+      },
+      "walkback": {
+        "src": "applejackwalk.gif",
+        "pivot": [
+          144,
+          312
+        ],
+        "fps": 12
+      },
+      "crouch": {
+        "src": "applejackcrouch.gif",
+        "pivot": [
+          157,
+          164
+        ],
+        "fps": 8
+      },
+      "block": {
+        "src": "applejackguard.gif",
+        "pivot": [
+          94,
+          302
+        ],
+        "fps": 10
+      },
+      "crouchblock": {
+        "src": "applejackcrouch.gif",
+        "pivot": [
+          157,
+          164
+        ],
+        "fps": 8
+      },
+      "dash": {
+        "src": "applejackdash.gif",
+        "pivot": [
+          153,
+          326
+        ],
+        "fps": 18
+      },
+      "dashback": {
+        "src": "applejackdash.gif",
+        "pivot": [
+          153,
+          326
+        ],
+        "fps": 16
+      },
+      "jump": {
+        "src": "applejackjump.gif",
+        "pivot": [
+          153,
+          326
+        ],
+        "fps": 10
+      },
+      "fall": {
+        "src": "applejackfall.gif",
+        "pivot": [
+          120,
+          362
+        ],
+        "fps": 10
+      },
+      "hit": {
+        "src": "applejackpain.gif",
+        "pivot": [
+          109,
+          304
+        ],
+        "fps": 14,
+        "once": true
+      },
+      "launch": {
+        "src": "applejackknock.gif",
+        "pivot": [
+          146,
+          308
+        ],
+        "fps": 16,
+        "once": true
+      },
+      "knockdown": {
+        "src": "applejackdown.gif",
+        "pivot": [
+          183,
+          172
+        ],
+        "fps": 8
+      },
+      "getup": {
+        "src": "applejackknock.gif",
+        "pivot": [
+          146,
+          308
+        ],
+        "fps": 12,
+        "once": true
+      },
+      "ko": {
+        "src": "applejackdown.gif",
+        "pivot": [
+          183,
+          172
+        ],
+        "fps": 6
+      },
+      "intro": {
+        "src": "applejackintro.gif",
+        "pivot": [
+          154,
+          388
+        ],
+        "fps": 12,
+        "once": true
+      },
+      "win": {
+        "src": "applejackwin.gif",
+        "pivot": [
+          197,
+          346
+        ],
+        "fps": 12
+      },
+      "5L": {
+        "src": "applejacklght.gif",
+        "pivot": [
+          149,
+          308
+        ],
+        "fps": 24
+      },
+      "5M": {
+        "src": "applejackmed.gif",
+        "pivot": [
+          119,
+          310
+        ],
+        "fps": 22
+      },
+      "5H": {
+        "src": "applejackheavy.gif",
+        "pivot": [
+          171,
+          292
+        ],
+        "fps": 20
+      },
+      "2L": {
+        "src": "applejackcrouchlight.gif",
+        "pivot": [
+          147,
+          178
+        ],
+        "fps": 24
+      },
+      "2M": {
+        "src": "applejackcrouchmed.gif",
+        "pivot": [
+          148,
+          166
+        ],
+        "fps": 22
+      },
+      "2H": {
+        "src": "applejacklauncher.gif",
+        "pivot": [
+          210,
+          318
+        ],
+        "fps": 18
+      },
+      "jL": {
+        "src": "applejackairlight.gif",
+        "pivot": [
+          156,
+          334
+        ],
+        "fps": 24
+      },
+      "jM": {
+        "src": "applejackairmed.gif",
+        "pivot": [
+          158,
+          378
+        ],
+        "fps": 22
+      },
+      "jH": {
+        "src": "applejackairheavy.gif",
+        "pivot": [
+          195,
+          310
+        ],
+        "fps": 20
+      },
+      "jS": {
+        "src": "applejackapplebuck.gif",
+        "pivot": [
+          199,
+          348
+        ],
+        "fps": 22
+      },
+      "236S": {
+        "src": "applejackapplebuck.gif",
+        "pivot": [
+          199,
+          348
+        ],
+        "fps": 22
+      },
+      "236S_EMPTY": {
+        "src": "applejackapplebuck.gif",
+        "pivot": [
+          199,
+          348
+        ],
+        "fps": 16
+      },
+      "214S": {
+        "src": "applejacklasso.gif",
+        "pivot": [
+          166,
+          326
+        ],
+        "fps": 22
+      },
+      "623S": {
+        "src": "applejackairheadbutt.gif",
+        "pivot": [
+          181,
+          378
+        ],
+        "fps": 22
+      },
+      "j623S": {
+        "src": "applejackairheadbutt.gif",
+        "pivot": [
+          181,
+          378
+        ],
+        "fps": 22
+      },
+      "412S": {
+        "src": "applejackstomp.gif",
+        "pivot": [
+          122,
+          384
+        ],
+        "fps": 20
+      },
+      "SP1": {
+        "src": "applejackheadbuttsuper.gif",
+        "pivot": [
+          181,
+          378
+        ],
+        "fps": 24
+      },
+      "SP2": {
+        "src": "applejacklassograb.gif",
+        "pivot": [
+          449,
+          356
+        ],
+        "fps": 20
+      },
+      "SP3": {
+        "src": "applejacksupercombo.gif",
+        "pivot": [
+          277,
+          382
+        ],
+        "fps": 20
+      },
+      "VANISH": {
+        "src": "applejackdash.gif",
+        "pivot": [
+          153,
+          326
+        ],
+        "fps": 22
+      },
+      "BURST": {
+        "src": "applejackapplebuck.gif",
+        "pivot": [
+          199,
+          348
+        ],
+        "fps": 24
+      },
+      "DRIVE_IMPACT": {
+        "src": "applejackheavystomp.gif",
+        "pivot": [
+          122,
+          384
+        ],
+        "fps": 20
+      }
+    }
+  },
+  "ai": {
+    "archetype": "brawler",
+    "attackGap": 20,
+    "lassoGap": 60,
+    "superGap": 40,
+    "reaction": [
+      10,
+      16
+    ],
+    "preferredRange": [
+      32,
+      84
+    ],
+    "keepResource": 1,
+    "lasso": "214S",
+    "antiCrossup": "2H",
+    "antiAir": "2H",
+    "stomp": "412S",
+    "toss": "236S",
+    "jumpShot": true,
+    "punishWhiff": true
+  },
+  "moves": {
+    "5L": {
+      "name": "HOOF JAB",
+      "cmd": "L",
+      "note": "Fast hoof jab. Opens the light chain and cancels into anything stronger.",
+      "style": "punch",
+      "cancelWin": 24,
+      "startup": 5,
+      "active": 2,
+      "recovery": 8,
+      "dmg": 22,
+      "hitstun": 11,
+      "blockstun": 14,
+      "hitstop": 5,
+      "guard": "mid",
+      "box": {
+        "x": 10,
+        "y": 26,
+        "w": 38,
+        "h": 22
+      },
+      "push": 1.6,
+      "gatling": [
+        "5M",
+        "2M",
+        "5H",
+        "2H"
+      ],
+      "specialCancel": true,
+      "superCancel": true,
+      "meter": {
+        "hit": 8,
+        "block": 4,
+        "whiff": 2
+      },
+      "chain": []
+    },
+    "5M": {
+      "name": "HOOF HOOK",
+      "cmd": "M",
+      "note": "Longer hoof hook with a small forward step. Chains into heavy and launcher.",
+      "style": "punchHeavy",
+      "cancelWin": 24,
+      "startup": 7,
+      "active": 3,
+      "recovery": 12,
+      "dmg": 40,
+      "hitstun": 13,
+      "blockstun": 17,
+      "hitstop": 7,
+      "step": {
+        "vx": 1.6,
+        "frames": 3
+      },
+      "guard": "mid",
+      "box": {
+        "x": 12,
+        "y": 24,
+        "w": 52,
+        "h": 26
+      },
+      "push": 2.6,
+      "gatling": [
+        "5H",
+        "2H"
+      ],
+      "specialCancel": true,
+      "superCancel": true,
+      "meter": {
+        "hit": 12,
+        "block": 6,
+        "whiff": 3
+      },
+      "chain": []
+    },
+    "5H": {
+      "name": "HAYMAKER",
+      "cmd": "H",
+      "note": "Big haymaker. One-hit armor on startup frames 7 to 10: absorbs one single hit at half damage with no stun. Beaten by multi-hit moves, throws and supers.",
+      "style": "kick",
+      "cancelWin": 22,
+      "startup": 11,
+      "active": 4,
+      "recovery": 24,
+      "dmg": 72,
+      "hitstun": 22,
+      "blockstun": 19,
+      "hitstop": 10,
+      "step": {
+        "vx": 2,
+        "frames": 4
+      },
+      "guard": "mid",
+      "box": {
+        "x": 10,
+        "y": 20,
+        "w": 56,
+        "h": 42
+      },
+      "push": 4,
+      "armor": {
+        "hits": 1,
+        "from": 7,
+        "to": 11,
+        "damageScale": 0.5,
+        "excludes": [
+          "multi",
+          "super",
+          "throw"
+        ]
+      },
+      "gatling": [
+        "2H"
+      ],
+      "specialCancel": true,
+      "superCancel": true,
+      "jumpCancel": true,
+      "meter": {
+        "hit": 16,
+        "block": 8,
+        "whiff": 4
+      },
+      "chain": []
+    },
+    "2L": {
+      "name": "LOW JAB",
+      "cmd": "2 + L",
+      "note": "Low hoof jab. Block it crouching.",
+      "style": "low",
+      "cancelWin": 24,
+      "startup": 5,
+      "active": 2,
+      "recovery": 8,
+      "dmg": 19,
+      "hitstun": 10,
+      "blockstun": 12,
+      "hitstop": 5,
+      "guard": "low",
+      "box": {
+        "x": 8,
+        "y": 0,
+        "w": 36,
+        "h": 18
+      },
+      "push": 1.4,
+      "gatling": [
+        "2M",
+        "5M",
+        "2H"
+      ],
+      "specialCancel": true,
+      "superCancel": true,
+      "meter": {
+        "hit": 7,
+        "block": 4,
+        "whiff": 2
+      },
+      "chain": []
+    },
+    "2M": {
+      "name": "LOW BUCK",
+      "cmd": "2 + M",
+      "note": "Low bucking kick. Hits low and chains into the launcher.",
+      "style": "low",
+      "cancelWin": 24,
+      "startup": 7,
+      "active": 3,
+      "recovery": 12,
+      "dmg": 35,
+      "hitstun": 12,
+      "blockstun": 15,
+      "hitstop": 7,
+      "step": {
+        "vx": 1.2,
+        "frames": 3
+      },
+      "guard": "low",
+      "box": {
+        "x": 10,
+        "y": 0,
+        "w": 46,
+        "h": 20
+      },
+      "push": 2.2,
+      "gatling": [
+        "2H",
+        "5H"
+      ],
+      "specialCancel": true,
+      "superCancel": true,
+      "meter": {
+        "hit": 11,
+        "block": 6,
+        "whiff": 3
+      },
+      "chain": []
+    },
+    "2H": {
+      "name": "UPPER BUCK",
+      "cmd": "2 + H",
+      "note": "Launcher with a rear hoof: the back box (Back Buck) also hits a foe who jumped behind her. Hold UP to chase.",
+      "style": "launcher",
+      "cancelWin": 26,
+      "startup": 10,
+      "active": 4,
+      "recovery": 22,
+      "dmg": 58,
+      "hitstun": 22,
+      "blockstun": 18,
+      "hitstop": 8,
+      "step": {
+        "vx": 1.2,
+        "frames": 3
+      },
+      "guard": "mid",
+      "box": {
+        "x": 8,
+        "y": 22,
+        "w": 56,
+        "h": 52
+      },
+      "backBox": {
+        "x": 6,
+        "y": 10,
+        "w": 46,
+        "h": 42
+      },
+      "push": 1.5,
+      "launch": {
+        "x": 0.7,
+        "y": 13.2
+      },
+      "gatling": [],
+      "specialCancel": true,
+      "superCancel": true,
+      "jumpCancel": true,
+      "meter": {
+        "hit": 13,
+        "block": 7,
+        "whiff": 4
+      }
+    },
+    "jL": {
+      "name": "AIR HOOF",
+      "cmd": "AIR L",
+      "note": "Fast air poke.",
+      "style": "airPunch",
+      "cancelWin": 24,
+      "stance": "air",
+      "startup": 5,
+      "active": 3,
+      "recovery": 9,
+      "dmg": 21,
+      "hitstun": 16,
+      "blockstun": 12,
+      "hitstop": 5,
+      "guard": "high",
+      "box": {
+        "x": 8,
+        "y": 8,
+        "w": 36,
+        "h": 26
+      },
+      "push": 1.2,
+      "specialCancel": true,
+      "superCancel": true,
+      "meter": {
+        "hit": 7,
+        "block": 4,
+        "whiff": 2
+      },
+      "gatling": [
+        "jM",
+        "jH"
+      ]
+    },
+    "jM": {
+      "name": "AIR HOOK",
+      "cmd": "AIR M",
+      "note": "Air hoof hook. Good after a chase jump.",
+      "style": "airKick",
+      "cancelWin": 24,
+      "stance": "air",
+      "startup": 7,
+      "active": 3,
+      "recovery": 13,
+      "dmg": 34,
+      "hitstun": 18,
+      "blockstun": 14,
+      "hitstop": 7,
+      "guard": "high",
+      "box": {
+        "x": 8,
+        "y": 4,
+        "w": 46,
+        "h": 32
+      },
+      "push": 1.6,
+      "specialCancel": true,
+      "superCancel": true,
+      "meter": {
+        "hit": 11,
+        "block": 6,
+        "whiff": 3
+      },
+      "gatling": [
+        "jH"
+      ]
+    },
+    "jH": {
+      "name": "DOWNWARD HOOF",
+      "cmd": "AIR H",
+      "note": "Heavy downward hoof. A plunging air normal: at frame 11 she drops straight down fast, lands early and can follow with a ground special. Ends most air strings.",
+      "style": "airKick",
+      "cancelWin": 22,
+      "stance": "air",
+      "startup": 10,
+      "active": 4,
+      "recovery": 18,
+      "dmg": 56,
+      "hitstun": 22,
+      "blockstun": 16,
+      "hitstop": 9,
+      "guard": "high",
+      "box": {
+        "x": 6,
+        "y": -4,
+        "w": 50,
+        "h": 44
+      },
+      "push": 2.2,
+      "specialCancel": true,
+      "superCancel": true,
+      "meter": {
+        "hit": 15,
+        "block": 8,
+        "whiff": 3
+      },
+      "gatling": [],
+      "plunge": {
+        "at": 11,
+        "vy": 12
+      }
+    },
+    "jS": {
+      "name": "APPLE DROP",
+      "cmd": "AIR SPECIAL",
+      "note": "Throws one apple at a diagonal down angle. Costs 1 apple. With an empty basket nothing comes out.",
+      "style": "dive",
+      "stance": "air",
+      "startup": 8,
+      "active": 1,
+      "recovery": 14,
+      "dmg": 38,
+      "hitstun": 18,
+      "blockstun": 12,
+      "hitstop": 7,
+      "guard": "high",
+      "box": {
+        "x": 0,
+        "y": 0,
+        "w": 1,
+        "h": 1
+      },
+      "push": 0,
+      "manaCost": 1,
+      "projectile": {
+        "kind": "apple",
+        "speed": 5.2,
+        "vy": -4.2,
+        "gravity": 0.32,
+        "bounce": 0.3,
+        "spawnY": 30,
+        "offsetX": 20,
+        "w": 15,
+        "h": 15,
+        "dmg": 38,
+        "hitstun": 18,
+        "blockstun": 12,
+        "hitstop": 7,
+        "guard": "high",
+        "life": 80,
+        "chip": 4,
+        "push": 1.8,
+        "colors": [
+          "#e02b2b",
+          "#7bc043",
+          "#ffd34d"
+        ],
+        "onHitFx": "juiceSplash"
+      },
+      "gatling": [],
+      "specialCancel": false,
+      "superCancel": true,
+      "meter": {
+        "hit": 12,
+        "block": 6,
+        "whiff": 3
+      },
+      "dive": false,
+      "knockdown": false
+    },
+    "236S": {
+      "name": "APPLE TOSS",
+      "cmd": "SPECIAL",
+      "note": "Throws a flat-arc apple at speed 4.6 for 40 damage. It bounces once off the floor for a second hit of 20. Costs 1 apple. Empty basket: harmless gesture with 12-frame recovery.",
+      "style": "cast",
+      "cancelWin": 16,
+      "startup": 15,
+      "active": 1,
+      "recovery": 24,
+      "dmg": 40,
+      "hitstun": 20,
+      "blockstun": 12,
+      "hitstop": 7,
+      "guard": "mid",
+      "box": {
+        "x": 0,
+        "y": 0,
+        "w": 1,
+        "h": 1
+      },
+      "push": 0,
+      "manaCost": 1,
+      "emptyVariant": "236S_EMPTY",
+      "projectile": {
+        "kind": "apple",
+        "speed": 4.6,
+        "gravity": 0.16,
+        "bounce": 0.55,
+        "bounceMax": 1,
+        "bounceDmg": 20,
+        "spawnY": 40,
+        "offsetX": 22,
+        "w": 16,
+        "h": 16,
+        "dmg": 40,
+        "hitstun": 20,
+        "blockstun": 12,
+        "hitstop": 7,
+        "guard": "mid",
+        "life": 120,
+        "chip": 5,
+        "push": 2.2,
+        "colors": [
+          "#e02b2b",
+          "#7bc043",
+          "#ffd34d"
+        ],
+        "onHitFx": "juiceSplash"
+      },
+      "gatling": [],
+      "specialCancel": true,
+      "superCancel": true,
+      "meter": {
+        "hit": 12,
+        "block": 6,
+        "whiff": 4
+      }
+    },
+    "236S_EMPTY": {
+      "name": "EMPTY BASKET",
+      "cmd": "SPECIAL (NO APPLES)",
+      "note": "Harmless empty-basket gesture. 12 frames of recovery.",
+      "style": "cast",
+      "anim": "236S_EMPTY",
+      "startup": 4,
+      "active": 1,
+      "recovery": 12,
+      "dmg": 0,
+      "hitstun": 0,
+      "blockstun": 0,
+      "hitstop": 0,
+      "guard": "mid",
+      "box": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "push": 0,
+      "gatling": [],
+      "specialCancel": false,
+      "superCancel": false,
+      "meter": {
+        "hit": 0,
+        "block": 0,
+        "whiff": 0
+      }
+    },
+    "214S": {
+      "name": "LASSO",
+      "cmd": "DOWN + SPECIAL",
+      "note": "Throws the lasso 150 px for 30 damage. On hit it drags the foe 70 px in along a visible rope and leaves her +14, so 5M, 2H and 5H connect. A whiff leaves her open for a punish and shows the rope cooldown icon.",
+      "style": "rush",
+      "anim": "214S",
+      "cancelWin": 12,
+      "startup": 14,
+      "active": 3,
+      "recovery": 26,
+      "dmg": 30,
+      "hitstun": 36,
+      "blockstun": 22,
+      "hitstop": 8,
+      "guard": "mid",
+      "box": {
+        "x": 12,
+        "y": 22,
+        "w": 84,
+        "h": 38
+      },
+      "push": 1.2,
+      "pull": 70,
+      "pullFrames": 10,
+      "whiffHud": {
+        "frames": 45,
+        "icon": "rope",
+        "label": "LASSO"
+      },
+      "gatling": [],
+      "specialCancel": true,
+      "superCancel": true,
+      "meter": {
+        "hit": 14,
+        "block": 7,
+        "whiff": 5
+      },
+      "knockdown": false,
+      "moveSelf": null
+    },
+    "623S": {
+      "name": "AIR HEADBUTT",
+      "cmd": "FORWARD + SPECIAL",
+      "note": "Leaping headbutt that drives her far forward. The air version is j623S.",
+      "style": "dp",
+      "anim": "623S",
+      "cancelWin": 12,
+      "startup": 12,
+      "active": 6,
+      "recovery": 22,
+      "dmg": 80,
+      "hitstun": 24,
+      "blockstun": 16,
+      "hitstop": 9,
+      "guard": "mid",
+      "box": {
+        "x": 10,
+        "y": 24,
+        "w": 48,
+        "h": 34
+      },
+      "push": 3.2,
+      "moveSelf": {
+        "vx": 8.6,
+        "frames": 12,
+        "at": 4
+      },
+      "riseSelf": 3.2,
+      "gatling": [],
+      "specialCancel": true,
+      "superCancel": true,
+      "meter": {
+        "hit": 15,
+        "block": 8,
+        "whiff": 5
+      },
+      "launch": null,
+      "invuln": null,
+      "jumpCancel": false
+    },
+    "j623S": {
+      "name": "AIR HEADBUTT",
+      "cmd": "AIR FORWARD + SPECIAL",
+      "note": "Air headbutt that carries her very far forward. Use it after a chase jump or an apple drop.",
+      "style": "dive",
+      "anim": "623S",
+      "stance": "air",
+      "cancelWin": 12,
+      "startup": 10,
+      "active": 6,
+      "recovery": 20,
+      "dmg": 80,
+      "hitstun": 24,
+      "blockstun": 16,
+      "hitstop": 9,
+      "guard": "high",
+      "box": {
+        "x": 8,
+        "y": 14,
+        "w": 48,
+        "h": 36
+      },
+      "push": 3.2,
+      "moveSelf": {
+        "vx": 9.6,
+        "frames": 12,
+        "at": 2
+      },
+      "gatling": [],
+      "specialCancel": true,
+      "superCancel": true,
+      "meter": {
+        "hit": 15,
+        "block": 8,
+        "whiff": 5
+      }
+    },
+    "412S": {
+      "name": "STOMP",
+      "cmd": "BACK + SPECIAL (HOLD TO CHARGE)",
+      "note": "Hold SPECIAL to charge, then release. A tap stomps right around her; a full charge sends a shockwave across the screen. The wave is low and jumps can avoid it.",
+      "style": "kick",
+      "anim": "412S",
+      "startup": 10,
+      "active": 3,
+      "recovery": 22,
+      "dmg": 46,
+      "hitstun": 22,
+      "blockstun": 16,
+      "hitstop": 9,
+      "guard": "low",
+      "box": {
+        "x": 0,
+        "y": 0,
+        "w": 1,
+        "h": 1
+      },
+      "push": 0,
+      "cancelWin": 10,
+      "charge": {
+        "button": "S",
+        "at": 9,
+        "max": 44,
+        "levels": [
+          {
+            "at": 0,
+            "dmg": 46,
+            "hitstun": 20,
+            "blockstun": 14,
+            "wave": {
+              "range": 46,
+              "speed": 6,
+              "dmg": 46,
+              "hitstun": 20,
+              "blockstun": 14,
+              "push": 2.6,
+              "knockdown": true
+            }
+          },
+          {
+            "at": 12,
+            "dmg": 58,
+            "hitstun": 22,
+            "blockstun": 16,
+            "wave": {
+              "range": 130,
+              "speed": 7,
+              "dmg": 58,
+              "hitstun": 22,
+              "blockstun": 16,
+              "push": 3,
+              "knockdown": true
+            }
+          },
+          {
+            "at": 24,
+            "dmg": 72,
+            "hitstun": 24,
+            "blockstun": 18,
+            "wave": {
+              "range": 260,
+              "speed": 8,
+              "dmg": 72,
+              "hitstun": 24,
+              "blockstun": 18,
+              "push": 3.6,
+              "knockdown": true
+            }
+          },
+          {
+            "at": 38,
+            "dmg": 88,
+            "hitstun": 28,
+            "blockstun": 20,
+            "wave": {
+              "range": 700,
+              "speed": 11,
+              "dmg": 88,
+              "hitstun": 28,
+              "blockstun": 20,
+              "push": 5,
+              "knockdown": true,
+              "w": 46,
+              "h": 30,
+              "lifePad": 30
+            }
+          }
+        ]
+      },
+      "events": [
+        {
+          "frame": 10,
+          "stomp": {
+            "amp": 4,
+            "frames": 8
+          },
+          "wave": {
+            "range": 46,
+            "speed": 6,
+            "dmg": 46,
+            "hitstun": 20,
+            "blockstun": 14,
+            "hitstop": 9,
+            "guard": "low",
+            "push": 2.6,
+            "knockdown": true,
+            "w": 30,
+            "h": 20,
+            "spawnY": 10,
+            "offsetX": 14,
+            "cue": "stomp"
+          }
+        }
+      ],
+      "gatling": [],
+      "specialCancel": false,
+      "superCancel": true,
+      "meter": {
+        "hit": 14,
+        "block": 7,
+        "whiff": 4
+      }
+    },
+    "SP1": {
+      "name": "APPLE HEADBUTT",
+      "cmd": "SUPER + L",
+      "note": "Level 1. A massive headbutt that crosses the stage for 200 damage. Invulnerable on frames 0 to 8.",
+      "style": "super1",
+      "anim": "SP1",
+      "cancelWin": 10,
+      "startup": 8,
+      "active": 6,
+      "recovery": 32,
+      "dmg": 130,
+      "hitstun": 34,
+      "blockstun": 22,
+      "hitstop": 14,
+      "stop": "super",
+      "guard": "mid",
+      "box": {
+        "x": 6,
+        "y": 20,
+        "w": 76,
+        "h": 44
+      },
+      "push": 9,
+      "knockdown": true,
+      "moveSelf": {
+        "vx": 15,
+        "frames": 10,
+        "at": 8
+      },
+      "invuln": [
+        0,
+        8
+      ],
+      "superFreeze": 6,
+      "cost": 0,
+      "level": 1,
+      "gatling": [],
+      "superCancel": false,
+      "meter": {
+        "hit": 0,
+        "block": 0,
+        "whiff": 0
+      },
+      "multi": []
+    },
+    "SP2": {
+      "name": "ROUND-UP",
+      "cmd": "SUPER + M",
+      "note": "Level 2. Fast lasso dash with a 220 px reach and a clear wind-up tell. On contact it pulls the foe in, lands five heavy hits and launches. 260 damage. A whiff has 40 frames of recovery.",
+      "style": "super2",
+      "anim": "SP2",
+      "cancelWin": 10,
+      "startup": 16,
+      "active": 4,
+      "recovery": 40,
+      "dmg": 40,
+      "hitstun": 30,
+      "blockstun": 20,
+      "hitstop": 10,
+      "guard": "mid",
+      "box": {
+        "x": 10,
+        "y": 22,
+        "w": 214,
+        "h": 44
+      },
+      "push": 0,
+      "pull": 200,
+      "pullFrames": 10,
+      "moveSelf": {
+        "vx": 4.5,
+        "frames": 10,
+        "at": 14
+      },
+      "events": [
+        {
+          "frame": 4,
+          "tell": {
+            "text": "ROUND-UP!",
+            "color": "#ff8a1f"
+          }
+        }
+      ],
+      "multi": [
+        {
+          "at": 12,
+          "len": 3,
+          "dmg": 44,
+          "hitstun": 26,
+          "blockstun": 16,
+          "hitstop": 7,
+          "box": {
+            "x": 6,
+            "y": 18,
+            "w": 84,
+            "h": 50
+          },
+          "afterHit": true
+        },
+        {
+          "at": 18,
+          "len": 3,
+          "dmg": 44,
+          "hitstun": 24,
+          "blockstun": 16,
+          "hitstop": 7,
+          "box": {
+            "x": 6,
+            "y": 18,
+            "w": 84,
+            "h": 50
+          },
+          "afterHit": true
+        },
+        {
+          "at": 24,
+          "len": 3,
+          "dmg": 44,
+          "hitstun": 24,
+          "blockstun": 16,
+          "hitstop": 7,
+          "box": {
+            "x": 6,
+            "y": 16,
+            "w": 84,
+            "h": 52
+          },
+          "afterHit": true
+        },
+        {
+          "at": 30,
+          "len": 3,
+          "dmg": 44,
+          "hitstun": 26,
+          "blockstun": 16,
+          "hitstop": 7,
+          "box": {
+            "x": 6,
+            "y": 14,
+            "w": 84,
+            "h": 54
+          },
+          "afterHit": true
+        },
+        {
+          "at": 36,
+          "len": 4,
+          "dmg": 44,
+          "hitstun": 34,
+          "blockstun": 20,
+          "hitstop": 10,
+          "stop": "super",
+          "launch": {
+            "x": 3.6,
+            "y": 9.5
+          },
+          "box": {
+            "x": 6,
+            "y": 12,
+            "w": 88,
+            "h": 58
+          },
+          "afterHit": true
+        }
+      ],
+      "superFreeze": 8,
+      "cost": 0,
+      "level": 2,
+      "gatling": [],
+      "superCancel": false,
+      "meter": {
+        "hit": 0,
+        "block": 0,
+        "whiff": 0
+      },
+      "invuln": null
+    },
+    "SP3": {
+      "name": "SWEET APPLE ACRES STAMPEDE",
+      "cmd": "SUPER + H",
+      "note": "Level 3. The opening lasso-buck must connect: a blocked or whiffed opener does not start the cinematic. 3 bars, 300 damage, knockdown.",
+      "style": "super3",
+      "anim": "SP3",
+      "cinematicVariant": "applejack-sp3",
+      "startup": 12,
+      "active": 4,
+      "recovery": 24,
+      "dmg": 40,
+      "hitstun": 26,
+      "blockstun": 16,
+      "hitstop": 10,
+      "guard": "mid",
+      "box": {
+        "x": 8,
+        "y": 22,
+        "w": 150,
+        "h": 42
+      },
+      "push": 0,
+      "cost": 0,
+      "level": 3,
+      "cinematicOnHit": true,
+      "invuln": [
+        0,
+        16
+      ],
+      "gatling": [],
+      "superCancel": false,
+      "meter": {
+        "hit": 0,
+        "block": 0,
+        "whiff": 0
+      },
+      "cinematic": false,
+      "cinematicNoDamage": true
+    },
+    "VANISH": {
+      "name": "HAT-TIP DODGE",
+      "cmd": "BACK + DRIVE",
+      "note": "Quick sidestep warp with a hat-tip glint. Costs one drive bar.",
+      "anim": "VANISH",
+      "warp": {
+        "behind": false,
+        "away": 110,
+        "text": "HAT-TIP DODGE"
+      },
+      "invuln": [
+        0,
+        8
+      ]
+    },
+    "BURST": {
+      "name": "STAMPEDE SHOVE",
+      "cmd": "DRIVE (IN HITSTUN)",
+      "note": "Escape a combo with a shove of dust and straw. A super hit cannot be burst.",
+      "anim": "BURST",
+      "box": {
+        "x": -28,
+        "y": 10,
+        "w": 104,
+        "h": 64
+      }
+    },
+    "DRIVE_IMPACT": {
+      "name": "HARVEST RAM",
+      "cmd": "DOWN + DRIVE",
+      "note": "Armored charge. Costs two drive bars.",
+      "anim": "DRIVE_IMPACT",
+      "style": "rush",
+      "startup": 14,
+      "active": 5,
+      "recovery": 26,
+      "dmg": 100,
+      "guard": "mid",
+      "box": {
+        "x": 10,
+        "y": 14,
+        "w": 86,
+        "h": 52
+      }
+    }
+  }
+}

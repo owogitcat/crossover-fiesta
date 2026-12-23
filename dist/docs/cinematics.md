@@ -84,7 +84,11 @@ start at 0. `to` is exclusive.
 - `id` names a registered backdrop; `params` are its sliders. Registered:
   `starfield`, `toriiVoid`, `starTunnel`, `puppetTheater`, `frozenLake`,
   `libraryNight`, `redMoonNight`, `sunburst`, `scarletGate`, `cherryNight`,
-  `sunflowerMeadow`.
+  `sunflowerMeadow`, `moonBamboo`, `bambooPyre`, `appleOrchard`.
+  `appleOrchard` params: `dawn` (sky warmth, 0 to 1), `dust` (ochre stampede
+  haze over the far field) and `warm` (low sun wash). It draws a low sun, two
+  hill layers, a rail fence, grass and rows of apple trees in world x, so a
+  pan passes the trunks.
 - No `id` leaves the normal stage and only applies `dim` or `light`.
 - `light` (0 to 1) is a pale wash over the stage, for a daylight look.
 - `dim` (0 to 1) darkens the backdrop.
@@ -162,6 +166,24 @@ state, so the normal movement code never runs.
 
 Anchors (`x`) accept `attacker`, `defender`, `mid` or a number.
 
+### Generic shot props (`draw.props`, `draw.propsFront`)
+
+Each prop is `{ kind, x, y, from, to, ... }` and draws between `from` and
+`to` (inclusive) behind the actors (`props`) or over them (`propsFront`).
+Existing kinds: `birds`, `turnWave`, `vines`, `lilyRing`, `beamFan`,
+`firePillar`, `featherFall`, `burnLine`, `sealCircle`, `fireWings`, `phoenix`,
+`bloomPile`. These four are shared by any shot that wants them:
+
+- `appleRain`: `{ n, spread, colors, slowFrom, slowTo }` — apples fall from the
+  top at full speed until `slowFrom`, then drift in slow motion until `slowTo`
+  and settle on the floor with a small squash.
+- `stampede`: `{ n, speed, scale, colors, dust }` — wooden apple carts and
+  barrels rolling left from `x` with dust clouds behind the wheels.
+- `strawBurst`: `{ n, colors, straw }` — a burst of juice drops and straw
+  strands thrown out from `x`, `y` and falling under their own weight.
+- `glint`: `{ size, life, color }` — a four-ray star glint with a hot core, for
+  a hat-tip or a gleaming badge.
+
 ### Effects and display
 
 `fx` runs on one frame. Kinds: `impact`, `shake`, `ring`, `burst`, `text`,
@@ -236,6 +258,13 @@ Mannequin acting names: `idle`, `walk`, `hit`, `launch`, `block`, `win`, `bow`,
   drifting motes, optional warp ripple), an on-screen AMMO counter that ticks
   from 6 to 0 in shot 5, 5 subtitle events with voice ids, 5 x 40 + 100 = 300
   damage, knockdown on the last hit and a full magazine refill at the end.
+- `src/cinematics/applejack-sp3.js` — 280 frames, 5 shots (0-40, 40-90,
+  90-170, 170-230, 230-280), an `appleOrchard` dawn backdrop, the `glint`,
+  `appleRain`, `stampede` and `strawBurst` props, a 10-frame freeze frame at
+  frame 252 (`holdAt`/`holdLen`), 3 subtitle events with voice ids
+  (`aj-sp3-1`..`aj-sp3-3`, played because `voiceLines: true`), 4 x 45 + 120 =
+  300 damage (four apple-rain hits in shot 3, the knockdown stampede in shot
+  5).
 
 ## Adding a shot
 

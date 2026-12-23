@@ -54,7 +54,7 @@
     "type": "gif",
     "scale": 0.28,
     "flip": true,
-    "portrait": [6, 52, 208, 180],
+    "portrait": [3, 16, 198, 198],
     "sources": {
       "idle": { "src": "aliceidle.gif", "pivot": [108, 447], "fps": 10 },
       "walk": { "src": "alicewalk.gif", "pivot": [104, 447], "fps": 10 },

@@ -635,11 +635,13 @@ export class Lighting {
       kx /= kl;
       ky /= kl;
       // Rim on the side facing the key light: erase a copy shifted away from it.
+      // A pack may warm the rim light with its own colour (theme.rim).
       const ew = 2 * S;
       const strength = key.intensity === undefined ? 0.45 : key.intensity;
+      const rimCol = (f && f.char && f.char.theme && f.char.theme.rim) || key.color || '#ffffff';
       this.maskLayer(
         wg,
-        key.color || '#ffffff',
+        rimCol,
         0.28 + 0.24 * Math.min(1, strength),
         -kx * ew,
         -ky * ew,
