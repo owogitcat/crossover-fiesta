@@ -853,6 +853,89 @@ export class VFX {
     this.shells = [];
     this.shellCap = 12;
     this.shellsEnabled = true;
+    // Farm kit: pooled droplets, hay flecks, glints and live lasso ropes. They
+    // are fixed-size pools like petals, so a busy round makes no garbage.
+    this.farmBits = [];
+    for (let i = 0; i < 180; i++) {
+      this.farmBits.push({ on: false, x: 0, y: 0, vx: 0, vy: 0, g: 0.12, age: 0, life: 0, size: 2, color: '#ffffff', kind: 0, rot: 0, rotV: 0 });
+    }
+    this.farmCursor = 0;
+    this.farmActive = 0;
+    this.ropes = [];
+    this.glints = [];
+  }
+
+  // One pooled farm bit: kind 0 is a juice droplet, 1 a hay fleck, 2 a glint
+  // spark. Returns false when the pool is full.
+  spawnFarmBit(x, y, vx, vy, life, size, color, kind, g = 0.12, rotV = 0) {
+    const pool = this.farmBits;
+    for (let n = 0; n < pool.length; n++) {
+      const i = (this.farmCursor + n) % pool.length;
+      const b = pool[i];
+      if (b.on) continue;
+      b.on = true;
+      b.x = x; b.y = y; b.vx = vx; b.vy = vy; b.g = g;
+      b.age = 0; b.life = life; b.size = size; b.color = color; b.kind = kind;
+      b.rot = (i * 1.7) % 6.28; b.rotV = rotV;
+      this.farmCursor = (i + 1) % pool.length;
+      return true;
+    }
+    return false;
+  }
+
+  // Juice droplets in the pack's apple colours, with a quick ring and a glow.
+  juiceSplash(x, y, dir = 1, colors = null) {
+    const cols = colors && colors.length ? colors : ['#e02b2b', '#7bc043', '#ffd34d'];
+    const n = 14;
+    for (let i = 0; i < n; i++) {
+      const t = i / (n - 1);
+      const a = -0.5 + t * 2.2;
+      const sp = 1.6 + ((i * 7) % 5) * 0.5;
+      const vx = Math.cos(a) * sp * dir + ((i * 13) % 5 - 2) * 0.22;
+      const vy = Math.abs(Math.sin(a)) * sp + 1 + ((i * 5) % 4) * 0.3;
+      this.spawnFarmBit(x + (t - 0.5) * 8, y + ((i * 3) % 5), vx, vy, 16 + (i % 5) * 4, i % 4 === 0 ? 3 : 2, cols[i % cols.length], 0, 0.16, (i % 2 ? 1 : -1) * 0.2);
+    }
+    this.ring(x, y, cols[0], 22);
+    this.addLight(x, y, 32, cols[cols.length - 1], 0.55, 8);
+  }
+
+  // Hay and straw flecks kicked up by a heavy swing, with a soft dust puff.
+  hayKick(x, y, dir = 1, colors = null, count = 9) {
+    const cols = colors && colors.length ? colors : ['#f2d27a', '#e8c06a', '#c9a24a'];
+    const n = Math.max(1, count | 0);
+    for (let i = 0; i < n; i++) {
+      const a = -0.4 + (i / Math.max(1, n - 1)) * 1.9;
+      const sp = 1.2 + ((i * 5) % 4) * 0.55;
+      const vx = Math.cos(a) * sp * dir + ((i * 11) % 3 - 1) * 0.3;
+      const vy = Math.sin(a) * sp * 0.9 + 0.7;
+      this.spawnFarmBit(x, y + ((i * 7) % 6), vx, vy, 16 + (i % 5) * 4, 3 + (i % 3), cols[i % cols.length], 1, 0.09, dir * (0.1 + (i % 4) * 0.05));
+    }
+    this.dust(Math.max(0, x - dir * 6), Math.max(0, y - 22), dir, Math.max(3, Math.round(n * 0.5)), cols[1]);
+  }
+
+  // A warm four-point glint and halo, used for the hat-tip dodge.
+  hatGlint(x, y, color = '#fff3c4', dir = 1) {
+    this.glints.push({ x, y, color: color || '#fff3c4', dir, age: 0, dur: 20 });
+    if (this.glints.length > 14) this.glints.shift();
+    for (let i = 0; i < 7; i++) {
+      const a = (i / 7) * Math.PI * 2;
+      this.spawnFarmBit(x, y, Math.cos(a) * 1.5, Math.sin(a) * 1.2 + 0.4, 14 + i * 2, 2, color || '#fff3c4', 2, 0.04);
+    }
+    this.ring(x, y, color || '#fff3c4', 20);
+    this.addLight(x, y, 42, color || '#fff3c4', 0.85, 10);
+  }
+
+  // A taut lasso rope from the attacker to the dragged foe. The rope reads
+  // live positions every frame, so it stays attached while the foe travels.
+  // Both objects only need x, y (feet) and the attacker a facing.
+  lassoPull(attacker, defender, frames = 10) {
+    if (!attacker || !defender) return null;
+    const farm = (attacker.char && attacker.char.vfxProfile && attacker.char.vfxProfile.farm) || {};
+    const hold = Math.max(1, frames | 0);
+    const rope = { att: attacker, def: defender, ax: attacker.x + (attacker.facing || 1) * 26, ay: (attacker.y || 0) + 34, age: 0, hold, dur: hold + 6, color: farm.rope || '#e8c06a' };
+    this.ropes.push(rope);
+    if (this.ropes.length > 8) this.ropes.shift();
+    return rope;
   }
 
   // Quality follows the lighting setting. Off means no petals at all.
@@ -951,6 +1034,25 @@ export class VFX {
     this.paint = this.paint.filter((p) => p.age < p.dur);
     for (const r of this.rushes) r.age++;
     this.rushes = this.rushes.filter((r) => r.age < r.dur);
+    // Farm kit: pooled droplets, hay flecks, glints and live lasso ropes.
+    let farmLive = 0;
+    for (let i = 0; i < this.farmBits.length; i++) {
+      const b = this.farmBits[i];
+      if (!b.on) continue;
+      b.age++;
+      b.x += b.vx;
+      b.y += b.vy;
+      b.vy -= b.g;
+      b.vx *= 0.97;
+      b.rot += b.rotV;
+      if (b.age >= b.life || b.y < -8) b.on = false;
+      else farmLive++;
+    }
+    this.farmActive = farmLive;
+    for (const r of this.glints) r.age++;
+    this.glints = this.glints.filter((g) => g.age < g.dur);
+    for (const r of this.ropes) r.age++;
+    this.ropes = this.ropes.filter((r) => r.age < r.dur);
 
     for (const b of this.batSwarm) {
       b.age++;
@@ -2921,6 +3023,7 @@ export class VFX {
     this.drawShells(g);
     this.drawSakeDrops(g);
     this.drawClouds(g);
+    this.drawFarm(g);
 
     for (const t of this.texts) {
       const a = t.age > t.dur - 8 ? (t.dur - t.age) / 8 : 1;
@@ -2985,6 +3088,133 @@ export class VFX {
       g.beginPath();
       g.ellipse(x, y + 1, 1.6, 2.6, 0, 0, Math.PI * 2);
       g.fill();
+      g.restore();
+    }
+  }
+
+  // Farm kit: lasso ropes, hat-tip glints, then the pooled droplets, hay and
+  // glint sparks. Everything sits in ground coordinates (y up from the floor).
+  drawFarm(g) {
+    for (const r of this.ropes) {
+      const att = r.att || {};
+      const def = r.def || {};
+      const dir = att.facing || 1;
+      const ax = Math.round(r.ax);
+      const ay = Math.round(GROUND_LINE - r.ay);
+      let bx = Math.round(def.x === undefined ? r.ax + dir * 70 : def.x - dir * 4);
+      let by = Math.round(GROUND_LINE - ((def.y || 0) + 30));
+      // While the pull runs the rope snaps taut; after it goes slack and fades.
+      const taut = r.age <= r.hold ? 1 : 0;
+      const fade = r.age > r.hold ? Math.max(0, 1 - (r.age - r.hold) / Math.max(1, r.dur - r.hold)) : 1;
+      const mx = (ax + bx) / 2;
+      const my = (ay + by) / 2 + (taut ? 3 : 10 + Math.sin(r.age * 0.5) * 3);
+      g.save();
+      g.globalAlpha = fade;
+      g.lineCap = 'round';
+      softGlow(g, bx, by, 16, r.color, 0.2 * fade);
+      g.strokeStyle = '#3a2410';
+      g.lineWidth = 4;
+      g.beginPath();
+      g.moveTo(ax, ay);
+      g.quadraticCurveTo(mx, my, bx, by);
+      g.stroke();
+      g.strokeStyle = r.color;
+      g.lineWidth = 2;
+      g.beginPath();
+      g.moveTo(ax, ay);
+      g.quadraticCurveTo(mx, my, bx, by);
+      g.stroke();
+      g.strokeStyle = 'rgba(255,255,255,0.55)';
+      g.lineWidth = 0.8;
+      g.beginPath();
+      g.moveTo(ax, ay - 1);
+      g.quadraticCurveTo(mx, my - 1, bx, by - 1);
+      g.stroke();
+      // A small loop of rope closes on the foe.
+      g.strokeStyle = r.color;
+      g.lineWidth = 2;
+      g.beginPath();
+      g.ellipse(bx, by, 7, 5, 0, 0, Math.PI * 2);
+      g.stroke();
+      g.strokeStyle = '#3a2410';
+      g.lineWidth = 1;
+      g.beginPath();
+      g.ellipse(bx, by, 7, 5, 0, 0, Math.PI * 2);
+      g.stroke();
+      g.restore();
+    }
+    for (const s of this.glints) {
+      const k = s.age / s.dur;
+      const cx = Math.round(s.x);
+      const cy = Math.round(GROUND_LINE - s.y);
+      const grow = Math.sin(Math.min(1, k * 2) * Math.PI * 0.5);
+      const fade = 1 - Math.max(0, (k - 0.55) / 0.45);
+      softGlow(g, cx, cy, 20 * grow + 6, s.color, 0.45 * fade);
+      g.save();
+      g.globalCompositeOperation = 'lighter';
+      g.globalAlpha = Math.max(0, fade);
+      g.fillStyle = s.color;
+      // Four-point star: a long vertical ray and a shorter cross ray.
+      const R = 16 * grow + 3;
+      g.beginPath();
+      g.moveTo(cx, cy - R);
+      g.quadraticCurveTo(cx + 1.6, cy - 1.6, cx + R * 0.62, cy);
+      g.quadraticCurveTo(cx + 1.6, cy + 1.6, cx, cy + R);
+      g.quadraticCurveTo(cx - 1.6, cy + 1.6, cx - R * 0.62, cy);
+      g.quadraticCurveTo(cx - 1.6, cy - 1.6, cx, cy - R);
+      g.closePath();
+      g.fill();
+      g.fillStyle = '#ffffff';
+      g.globalAlpha = Math.max(0, fade) * 0.9;
+      g.beginPath();
+      g.arc(cx, cy, 2 + 1.5 * grow, 0, Math.PI * 2);
+      g.fill();
+      g.restore();
+    }
+    for (const b of this.farmBits) {
+      if (!b.on) continue;
+      const fade = Math.min(1, (b.life - b.age) / 5);
+      const cx = Math.round(b.x);
+      const cy = Math.round(GROUND_LINE - b.y);
+      g.save();
+      g.globalAlpha = Math.max(0, fade);
+      if (b.kind === 0) {
+        // Juice droplet: a round bead with a bright highlight.
+        g.fillStyle = b.color;
+        g.beginPath();
+        g.ellipse(cx, cy, b.size, b.size * 0.88, b.rot * 0.3, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = 'rgba(255,255,255,0.75)';
+        g.fillRect(cx - 1, cy - b.size + 1, 1, 1);
+      } else if (b.kind === 1) {
+        // Hay fleck: a short straw line that tumbles as it flies.
+        g.translate(cx, cy);
+        g.rotate(b.rot);
+        g.strokeStyle = b.color;
+        g.lineWidth = 2;
+        g.beginPath();
+        g.moveTo(-b.size, 0);
+        g.lineTo(b.size, 0);
+        g.stroke();
+        g.strokeStyle = 'rgba(255,250,220,0.6)';
+        g.lineWidth = 0.8;
+        g.beginPath();
+        g.moveTo(-b.size, -0.6);
+        g.lineTo(b.size, -0.6);
+        g.stroke();
+      } else {
+        // Glint spark: a tiny diamond of light.
+        g.globalCompositeOperation = 'lighter';
+        g.fillStyle = b.color;
+        const s = b.size + 1;
+        g.beginPath();
+        g.moveTo(cx, cy - s * 1.6);
+        g.lineTo(cx + s * 0.7, cy);
+        g.lineTo(cx, cy + s * 1.6);
+        g.lineTo(cx - s * 0.7, cy);
+        g.closePath();
+        g.fill();
+      }
       g.restore();
     }
   }
@@ -4143,6 +4373,10 @@ export class VFX {
     this.rushes.length = 0;
     this.comics.length = 0;
     this.clouds.length = 0;
+    for (const b of this.farmBits) b.on = false;
+    this.farmActive = 0;
+    this.ropes.length = 0;
+    this.glints.length = 0;
     this.sakeDrops.length = 0;
     this.groundRings.length = 0;
     this.wisps.length = 0;

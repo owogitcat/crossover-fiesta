@@ -46,6 +46,12 @@ export function validatePack(id = packId, override = null) {
   if (raw.tag !== 'GATEKEEPER OF THE SCARLET GATE' && id === 'meiling') err('tag must be "GATEKEEPER OF THE SCARLET GATE"');
   const pal = raw.palette || {};
   for (const k of ['body', 'shade', 'edge', 'joint', 'dark', 'accent', 'ghost']) req(pal, k, 'palette');
+  // Generic pony body block: when a pack carries one, its core measurements
+  // must be present.
+  if (raw.body !== undefined) {
+    if (!isObj(raw.body)) warn('body: must be an object');
+    else for (const k of ['hurtW', 'hurtH', 'crouchH', 'pushW', 'renderScale']) req(raw.body, k, 'body');
+  }
   req(raw.theme || {}, 'backdrop', 'theme');
   req(raw.theme || {}, 'glow', 'theme');
   // Older packs name a theme backdrop drawn by the legacy intro/cinematic
@@ -279,7 +285,7 @@ export function validatePack(id = packId, override = null) {
         if (m.ammoCost === undefined && m.volley.useAllAmmo === undefined) warn(`move ${mid}.volley: needs ammoCost on the move`);
       }
     }
-    if (m.projectile && m.projectile.onHitFx && !['gazeHit', 'burst', 'ring', 'hitSpark', 'explosion'].includes(m.projectile.onHitFx)) warn(`move ${mid}.projectile.onHitFx: unknown effect "${m.projectile.onHitFx}"`);
+    if (m.projectile && m.projectile.onHitFx && !['gazeHit', 'burst', 'ring', 'hitSpark', 'explosion', 'juiceSplash'].includes(m.projectile.onHitFx)) warn(`move ${mid}.projectile.onHitFx: unknown effect "${m.projectile.onHitFx}"`);
   }
   if (raw.statuses !== undefined) {
     if (!Array.isArray(raw.statuses)) warn('statuses: must be a list');
@@ -352,7 +358,7 @@ export function validatePack(id = packId, override = null) {
           });
         }
         if (Array.isArray(m.armor.excludes)) {
-          const ok = new Set(['multi', 'super', 'throw']);
+          const ok = new Set(['multi', 'super', 'throw', 'grab']);
           for (const ex of m.armor.excludes) if (!ok.has(ex)) warn(`move ${mid}.armor.excludes: unknown exclusion "${ex}"`);
         }
       }
@@ -522,6 +528,20 @@ export function validatePack(id = packId, override = null) {
     req(raw.glide, 'frames', 'glide');
     req(raw.glide, 'fallSpeed', 'glide');
     req(raw.glide, 'drift', 'glide');
+  }
+  // AI move hints and debug-lab move drawings must name real moves.
+  for (const key of ['lasso', 'antiCrossup', 'antiAir', 'stomp', 'toss']) {
+    const ref = raw.ai && raw.ai[key];
+    if (typeof ref === 'string' && !moveIds.has(ref) && !builtIds.has(ref)) warn(`ai.${key}: unknown move id \"${ref}\"`);
+  }
+  const lab = (raw.vfxProfile && raw.vfxProfile.fxLab) || [];
+  if (Array.isArray(lab)) {
+    for (let i = 0; i < lab.length; i++) {
+      const e = lab[i] || {};
+      if (typeof e.move === 'string' && !moveIds.has(e.move) && !builtIds.has(e.move)) {
+        warn(`vfxProfile.fxLab[${i}] (${e.id || '?'}): unknown move id \"${e.move}\"`);
+      }
+    }
   }
   // Drive cost overrides.
   for (const [kind, v] of Object.entries(raw.driveCosts || {})) {

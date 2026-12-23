@@ -101,6 +101,103 @@ function drawStanceGlyph(g, cx, cy, kind, color) {
 
 // Four-segment rainbow resource gauge. Exported so the debug gallery can show
 // the exact HUD widget at any size (x, y, w, h in HD coordinates).
+// One apple pip for the basket gauge. `filled` draws a red apple with a leaf
+// and a shine; an empty slot is a dark outline of the same shape. `pop` makes
+// the icon swell when the apple is freshly gained.
+function drawAppleIcon(g, cx, cy, r, filled, cols, pop = 0) {
+  const s = 1 + pop * 0.38;
+  g.save();
+  g.translate(cx, cy);
+  g.scale(s, s);
+  if (filled) {
+    g.shadowColor = cols.fill || '#e5382e';
+    g.shadowBlur = 6 + pop * 8;
+    // Two lobes give the apple its wide shoulders.
+    g.fillStyle = cols.fill || '#e5382e';
+    g.beginPath();
+    g.arc(-r * 0.3, 0, r * 0.72, 0, Math.PI * 2);
+    g.arc(r * 0.3, 0, r * 0.72, 0, Math.PI * 2);
+    g.fill();
+    g.shadowBlur = 0;
+    // Lower shade so the pip reads as round.
+    g.fillStyle = 'rgba(60,10,10,0.28)';
+    g.beginPath();
+    g.ellipse(0, r * 0.42, r * 0.72, r * 0.3, 0, 0, Math.PI * 2);
+    g.fill();
+    // Leaf, stem and shine.
+    g.fillStyle = cols.leaf || '#7bc043';
+    g.beginPath();
+    g.ellipse(r * 0.42, -r * 0.9, r * 0.42, r * 0.2, -0.55, 0, Math.PI * 2);
+    g.fill();
+    g.strokeStyle = '#5a3a1c';
+    g.lineWidth = 1.2;
+    g.beginPath();
+    g.moveTo(0, -r * 0.55);
+    g.lineTo(r * 0.12, -r * 1.08);
+    g.stroke();
+    g.fillStyle = cols.shine || '#ffd34d';
+    g.globalAlpha = 0.85;
+    g.beginPath();
+    g.ellipse(-r * 0.46, -r * 0.24, r * 0.18, r * 0.32, 0.45, 0, Math.PI * 2);
+    g.fill();
+  } else {
+    const ec = cols.empty || '#3a2418';
+    g.strokeStyle = ec;
+    g.lineWidth = 1.4;
+    g.globalAlpha = 0.95;
+    g.beginPath();
+    g.arc(-r * 0.3, 0, r * 0.72, 0, Math.PI * 2);
+    g.stroke();
+    g.beginPath();
+    g.arc(r * 0.3, 0, r * 0.72, 0, Math.PI * 2);
+    g.stroke();
+    g.globalAlpha = 0.6;
+    g.beginPath();
+    g.ellipse(r * 0.42, -r * 0.9, r * 0.42, r * 0.2, -0.55, 0, Math.PI * 2);
+    g.stroke();
+  }
+  g.restore();
+}
+
+// Apple-basket resource gauge: up to three apple pips in the header band above
+// the health bar, plus the label. Data: resource.style === 'basket'.
+export function drawBasketGauge(g, f, mirror, pop = 0, popSeg = -1) {
+  if (!f || !(f.resourceMax > 0)) return;
+  const def = f.resourceDef || {};
+  const cols = def.colors || {};
+  const max = f.resourceMax;
+  const segs = Math.max(1, Math.round(def.segments || max));
+  const segMax = max / segs;
+  const have = clamp(f.resource, 0, max);
+  const word = have <= 1e-6 ? (def.emptyText || 'EMPTY') : (def.label || 'APPLES');
+  const r = 6;
+  const gap = 20;
+  const right = mirror ? 840 : 448;
+  const baseY = 11;
+  // A dark strip keeps the pips legible on bright backdrops.
+  const stripW = segs * gap + 64;
+  const sx = mirror ? right - stripW : right - 20 - stripW;
+  g.save();
+  g.fillStyle = 'rgba(8,6,4,0.34)';
+  rr(g, sx, 3, stripW, 16, 4);
+  g.fill();
+  g.restore();
+  for (let i = 0; i < segs; i++) {
+    const filled = have >= (i + 1) * segMax - 1e-6;
+    const cx = mirror ? right - 14 - i * gap : right - 20 - segs * gap + 8 + i * gap;
+    const p = filled && i === popSeg ? pop : 0;
+    drawAppleIcon(g, cx, baseY, r, filled, cols, p);
+  }
+  const lx = mirror ? right - 20 - segs * gap - 26 : right - 8;
+  const full = have >= max - 1e-6;
+  label(g, word, lx, 6, {
+    scale: 1,
+    align: mirror ? 'left' : 'right',
+    color: full ? (cols.label || '#ffd34d') : (have <= 1e-6 ? '#d98a7a' : C.dim),
+    shadow: '#000000',
+  });
+}
+
 export function drawResourceGauge(g, x, y, w, h, value, max, segments = 4, mirror = false, pulse = 0, pulseSeg = -1, labelText = 'QI') {
   if (!(max > 0)) return;
   const segs = Math.max(1, Math.round(segments));
@@ -633,6 +730,9 @@ export class HUD {
     // A pack with a resource gauge gets four rainbow segments above health.
     this.resourceBar(g, p1, false);
     this.resourceBar(g, p2, true);
+    // Brief cooldown icons for moves with a whiffHud block (a whiffed lasso).
+    this.whiffCooldown(g, p1, false);
+    this.whiffCooldown(g, p2, true);
     // Stance badge (icon, tint, timer ring and a ready glint for Flow Shift).
     drawStanceBadge(g, p1, false, game.frame || 0);
     drawStanceBadge(g, p2, true, game.frame || 0);
@@ -1197,6 +1297,11 @@ export class HUD {
       drawGourdGauge(g, mirror ? 582 : 150, 8, 228, 8, f, mirror, this.frame || 0, this.tierPop[side] || 0);
       return;
     }
+    // An apple basket: three apple pips that fill and pop.
+    if (f.resourceDef && f.resourceDef.style === 'basket') {
+      drawBasketGauge(g, f, mirror, this.resPulse[side] || 0, this.resPulseSeg[side]);
+      return;
+    }
     const segs = (f.resourceDef && f.resourceDef.segments) || 4;
     drawResourceGauge(
       g,
@@ -1212,6 +1317,52 @@ export class HUD {
       this.resPulseSeg[side],
       (f.resourceDef && f.resourceDef.label) || 'QI'
     );
+  }
+
+  // Brief cooldown markers for moves with a `whiffHud` block. The fighter
+  // stores frames left in moveCd[id]; the icon shows a small rope loop and a
+  // shrinking bar with the move label. Only packs with whiffHud data draw it.
+  whiffCooldown(g, f, mirror) {
+    if (!f || !f.moveCd || !f.char || !f.char.moves) return;
+    const ids = Object.keys(f.moveCd);
+    if (!ids.length) return;
+    const farm = (f.char.vfxProfile && f.char.vfxProfile.farm) || {};
+    const col = farm.rope || '#e8c06a';
+    let slot = 0;
+    for (const id of ids) {
+      const left = f.moveCd[id] | 0;
+      if (left <= 0) continue;
+      const m = f.char.moves[id];
+      const wh = m && m.whiffHud;
+      if (!wh) continue;
+      if (slot > 1) break;
+      const total = Math.max(1, wh.frames || 45);
+      const frac = clamp(left / total, 0, 1);
+      const bx = (mirror ? 708 : 250) + slot * 80;
+      const cy = 11;
+      // Rope loop icon.
+      g.save();
+      g.fillStyle = 'rgba(8,6,4,0.34)';
+      rr(g, bx, 3, 74, 16, 4);
+      g.fill();
+      g.strokeStyle = col;
+      g.lineWidth = 1.6;
+      g.beginPath();
+      g.ellipse(bx + 9, cy - 1, 5, 3.6, 0, 0, Math.PI * 2);
+      g.stroke();
+      g.beginPath();
+      g.moveTo(bx + 13, cy + 1);
+      g.quadraticCurveTo(bx + 16, cy + 4, bx + 19, cy + 2);
+      g.stroke();
+      // Shrinking cooldown bar.
+      g.fillStyle = 'rgba(0,0,0,0.55)';
+      g.fillRect(bx + 23, cy - 3, 28, 5);
+      g.fillStyle = left / total > 0.35 ? col : '#d98a7a';
+      g.fillRect(bx + 23, cy - 3, Math.round(28 * frac), 5);
+      g.restore();
+      label(g, wh.label || id, bx + 54, 6, { scale: 1, color: C.dim, shadow: '#000000' });
+      slot++;
+    }
   }
 
   // Pips for a pack's first status: filled ones are stacks, empty ones are

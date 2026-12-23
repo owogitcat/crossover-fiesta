@@ -2089,3 +2089,220 @@ register('bambooPyre', bambooPyre, [
   { key: 'dark', label: 'DARK', min: 0, max: 1, step: 0.05, def: 0.2 },
   { key: 'sway', label: 'SWAY', min: 0, max: 1, step: 0.05, def: 0.5 },
 ]);
+
+// ------------------------------------------------------------------ appleOrchard
+
+// A dawn orchard: warm sky and a low sun, rolling hills, a rail fence, grass
+// and dirt, and rows of apple trees drawn in world x so a pan passes them.
+// The front row has a tree every 160 px starting at x 800 (trunks at 800 and
+// 960 are the two trunks the sp3 shot bounces the foe between).
+// Params: dawn (sky warmth), dust (ochre stampede haze), warm (sun wash).
+function drawAppleTree(g, bx, by, th, r, tone, sway, alpha, t, seed) {
+  const leaf = tone === 0 ? ['#355f30', '#3f7037', '#4a8040'] : ['#3f7a36', '#4c8f3e', '#5aa347'];
+  const hi = tone === 0 ? '#5c8f4c' : '#86c25a';
+  g.save();
+  g.globalAlpha = alpha;
+  // Trunk and two boughs.
+  g.fillStyle = tone === 0 ? '#4a2f1e' : '#5a3a24';
+  g.beginPath();
+  g.moveTo(bx - 5 - th * 0.03, by);
+  g.lineTo(bx - 3, by - th * 0.62);
+  g.lineTo(bx - 2, by - th);
+  g.lineTo(bx + 2, by - th);
+  g.lineTo(bx + 3, by - th * 0.62);
+  g.lineTo(bx + 5 + th * 0.03, by);
+  g.closePath();
+  g.fill();
+  g.strokeStyle = tone === 0 ? '#4a2f1e' : '#5a3a24';
+  g.lineWidth = 2.2;
+  g.beginPath();
+  g.moveTo(bx, by - th * 0.72);
+  g.lineTo(bx - r * 0.5 + sway, by - th - r * 0.35);
+  g.moveTo(bx, by - th * 0.8);
+  g.lineTo(bx + r * 0.45 + sway, by - th - r * 0.5);
+  g.stroke();
+  // Canopy: four overlapping rounds.
+  const cx = bx + sway;
+  const cy = by - th - r * 0.55;
+  g.fillStyle = leaf[0];
+  g.beginPath();
+  g.ellipse(cx - r * 0.55, cy + r * 0.2, r * 0.72, r * 0.6, 0, 0, TAU);
+  g.ellipse(cx + r * 0.55, cy + r * 0.22, r * 0.72, r * 0.6, 0, 0, TAU);
+  g.fill();
+  g.fillStyle = leaf[1];
+  g.beginPath();
+  g.ellipse(cx, cy - r * 0.2, r * 0.92, r * 0.78, 0, 0, TAU);
+  g.ellipse(cx - r * 0.3, cy + r * 0.3, r * 0.62, r * 0.52, 0, 0, TAU);
+  g.fill();
+  g.fillStyle = leaf[2];
+  g.beginPath();
+  g.ellipse(cx + r * 0.22, cy - r * 0.34, r * 0.58, r * 0.46, 0, 0, TAU);
+  g.fill();
+  g.fillStyle = hi;
+  g.globalAlpha = alpha * 0.5;
+  g.beginPath();
+  g.ellipse(cx - r * 0.3, cy - r * 0.5, r * 0.34, r * 0.2, -0.4, 0, TAU);
+  g.fill();
+  g.globalAlpha = alpha;
+  // Apples on the boughs: red, green and gold, swaying with the leaves. A few
+  // drop away as the apples fall (t keeps them moving a little).
+  const cols = ['#e5382e', '#7bc043', '#ffd34d'];
+  const n = tone === 0 ? 4 : 6;
+  for (let k = 0; k < n; k++) {
+    const ang = k * 2.1 + seed;
+    const ax = cx + Math.cos(ang) * r * 0.62;
+    const ay = cy + Math.sin(ang) * r * 0.44 + Math.sin(t * 0.05 + k + seed) * 0.6;
+    g.fillStyle = cols[(k + seed) % 3];
+    g.beginPath();
+    g.arc(ax, ay, tone === 0 ? 2 : 2.8, 0, TAU);
+    g.fill();
+    g.fillStyle = 'rgba(255,255,255,0.5)';
+    g.beginPath();
+    g.arc(ax - 0.8, ay - 0.8, 0.8, 0, TAU);
+    g.fill();
+  }
+  g.restore();
+}
+
+function appleOrchard(g, game, t, p) {
+  const cam = camX(game);
+  const x0 = Math.round(cam - VIEW.w / 2 - 20);
+  const w = VIEW.w + 40;
+  const dawn = clamp01(p.dawn === undefined ? 0.9 : p.dawn);
+  const dust = clamp01(p.dust === undefined ? 0 : p.dust);
+  const warm = clamp01(p.warm === undefined ? 0.8 : p.warm);
+  const top = -170;
+  // Dawn sky: indigo overhead, rose and coral in the middle, straw at the rim.
+  const sTop = mixHex('#1c2140', '#5a3a6e', dawn);
+  const sMid = mixHex('#7a3b52', '#e0603e', dawn);
+  const sHor = mixHex('#e8a05a', '#ffe08a', dawn);
+  g.fillStyle = grad(g, `orchardSky|${sTop}|${sMid}|${sHor}`, 0, top, 0, F, [0, sTop, 0.42, sMid, 0.8, sHor, 1, '#ffe9a8']);
+  g.fillRect(x0, top, w, F - top + 2);
+
+  // Low sun with a warm halo, fixed at world x 420.
+  g.save();
+  g.translate(420, F - 96);
+  g.fillStyle = radial(g, `orchardSun|${dawn.toFixed(2)}`, 0, 170, [
+    0, 'rgba(255,248,214,0.9)',
+    0.25, `rgba(255,214,130,${0.5 + 0.2 * dawn})`,
+    0.6, `rgba(255,150,90,${0.18 + 0.1 * dawn})`,
+    1, 'rgba(255,120,80,0)',
+  ]);
+  g.fillRect(-170, -170, 340, 340);
+  g.fillStyle = '#fff6d0';
+  g.beginPath();
+  g.arc(0, 0, 26, 0, TAU);
+  g.fill();
+  g.restore();
+
+  // Long dawn clouds drifting slowly.
+  for (let i = 0; i < 6; i++) {
+    const cx = ((i * 271 + 90 - t * 0.14) % 1500 + 1500) % 1500 - 90;
+    if (cx < x0 - 140 || cx > x0 + w + 140) continue;
+    const cy = 26 + (i % 3) * 30 + Math.sin(t * 0.01 + i) * 2;
+    const rw = 64 + (i % 3) * 24;
+    g.fillStyle = `rgba(255,214,180,${0.22 + 0.28 * dawn})`;
+    g.beginPath();
+    g.ellipse(cx, cy, rw, 8, 0, 0, TAU);
+    g.ellipse(cx + rw * 0.4, cy - 5, rw * 0.52, 6, 0, 0, TAU);
+    g.fill();
+  }
+
+  // Distant hills, two layers.
+  for (let layer = 0; layer < 2; layer++) {
+    g.fillStyle = layer === 0 ? mixHex('#6b4458', '#a05a56', dawn) : mixHex('#4e3c3a', '#6e4a3e', dawn);
+    g.beginPath();
+    const base = F - (layer === 0 ? 78 : 58);
+    g.moveTo(x0 - 20, F);
+    for (let i = 0; i <= 14; i++) {
+      const hx = x0 - 20 + (i / 14) * (w + 40);
+      const hy = base - Math.sin(hx * 0.008 + layer * 2.1) * 20 - Math.sin(hx * 0.021 + layer) * 9;
+      g.lineTo(hx, hy);
+    }
+    g.lineTo(x0 + w + 20, F);
+    g.closePath();
+    g.fill();
+  }
+
+  // Grass and a dirt lane.
+  g.fillStyle = grad(g, 'orchardGrass', 0, F - 46, 0, F + 70, [0, '#7d9a3e', 0.5, '#5f7f30', 1, '#425f24']);
+  g.fillRect(x0, F - 46, w, 120);
+  g.fillStyle = 'rgba(185,138,82,0.5)';
+  g.fillRect(x0, F - 5, w, 13);
+
+  // Rail fence across the back of the field.
+  g.strokeStyle = 'rgba(104,68,38,0.75)';
+  g.lineWidth = 2;
+  const fs = Math.floor((x0 - 10) / 58) * 58;
+  for (let fx = fs; fx <= x0 + w + 58; fx += 58) {
+    g.beginPath();
+    g.moveTo(fx, F - 36);
+    g.lineTo(fx, F - 18);
+    g.stroke();
+  }
+  g.beginPath();
+  g.moveTo(x0, F - 31);
+  g.lineTo(x0 + w, F - 31);
+  g.moveTo(x0, F - 23);
+  g.lineTo(x0 + w, F - 23);
+  g.stroke();
+
+  // Back row of trees (small, darker), every 144 px.
+  for (let k = -2; k <= 10; k++) {
+    const bx = 720 + k * 144 + ((k * 37) % 23) - 11;
+    if (bx < x0 - 70 || bx > x0 + w + 70) continue;
+    const sway = Math.sin(t * 0.035 + k * 1.3) * 3;
+    drawAppleTree(g, bx, F - 32, 36, 20, 0, sway, 0.78, t, k * 3 + 1);
+  }
+
+  // Front row of trees: one every 160 px starting at x 800. Trunks 800 and 960
+  // frame the trunk-buck shot.
+  for (let k = -5; k <= 3; k++) {
+    const bx = 800 + k * 160;
+    if (bx < x0 - 110 || bx > x0 + w + 110) continue;
+    const sway = Math.sin(t * 0.03 + k * 1.7) * 5;
+    drawAppleTree(g, bx, F + 2, 68, 34, 1, sway, 1, t, k * 5 + 2);
+  }
+
+  // Grass tufts in the foreground.
+  g.strokeStyle = 'rgba(60,96,36,0.85)';
+  g.lineWidth = 1.6;
+  for (let i = 0; i < 22; i++) {
+    const gx = x0 + ((i * 47) % w);
+    const gy = F + 10 + ((i * 29) % 22);
+    g.beginPath();
+    g.moveTo(gx, gy + 5);
+    g.quadraticCurveTo(gx - 2, gy, gx - 4, gy - 5);
+    g.moveTo(gx, gy + 5);
+    g.quadraticCurveTo(gx + 1, gy, gx + 2, gy - 6);
+    g.moveTo(gx, gy + 5);
+    g.quadraticCurveTo(gx + 3, gy + 1, gx + 6, gy - 3);
+    g.stroke();
+  }
+
+  // Stampede haze: ochre dust over the far field, with rolling puffs.
+  if (dust > 0.01) {
+    g.fillStyle = `rgba(226,176,112,${0.36 * dust})`;
+    g.fillRect(x0, F - 76, w, 92);
+    for (let i = 0; i < 9; i++) {
+      const px2 = x0 + (((i * 97 + 60 - t * (1.1 + (i % 3) * 0.5)) % (w + 120)) + (w + 120)) % (w + 120) - 60;
+      const py2 = F - 14 - (i % 4) * 13;
+      g.fillStyle = `rgba(214,178,120,${0.26 * dust})`;
+      g.beginPath();
+      g.ellipse(px2, py2, 34 + (i % 3) * 14, 12 + (i % 2) * 5, 0, 0, TAU);
+      g.fill();
+    }
+  }
+
+  // Warm sun wash over the whole strip.
+  if (warm > 0.01) {
+    g.fillStyle = `rgba(255,150,64,${0.1 * warm})`;
+    g.fillRect(x0, top, w, F - top + 70);
+  }
+}
+
+register('appleOrchard', appleOrchard, [
+  { key: 'dawn', label: 'DAWN', min: 0, max: 1, step: 0.05, def: 0.9 },
+  { key: 'dust', label: 'DUST', min: 0, max: 1, step: 0.05, def: 0 },
+  { key: 'warm', label: 'WARM WASH', min: 0, max: 1, step: 0.05, def: 0.8 },
+]);

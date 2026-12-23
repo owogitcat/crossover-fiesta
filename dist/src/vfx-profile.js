@@ -126,6 +126,16 @@ export function profileEvent(game, owner, event, data) {
           vfx.burst && frame === m.startup && vfx.burst(tipX, tipY, 12, RAINBOW[frame % RAINBOW.length]);
         }
       }
+      // Farm kit: heavy swings kick up hay and dust at the strike tip. Fire
+      // moves (farm.fireMoves) also run through prof.fire above.
+      if (prof.farm && frame === m.startup) {
+        const farm = prof.farm;
+        const hay = farm.hayMoves || [];
+        if (hay.indexOf(m.id) !== -1) {
+          if (vfx.hayKick) vfx.hayKick(tipX, Math.max(8, tipY), dir, farm.hay, /H$/.test(m.id) || m.id === 'SP1' || m.id === 'SP2' ? 11 : 7);
+          if (vfx.dust) vfx.dust(owner.x, 0, dir, 5, farm.dust || '#e8c06a');
+        }
+      }
       break;
     }
     case 'stanceChange': {
@@ -199,6 +209,76 @@ export function profileEvent(game, owner, event, data) {
         if (vfx.burst) vfx.burst(foeX, 4, fx.burst || 10, fx.color || '#ffd25e');
         vfx.addLight(foeX, 8, 46, fx.color || '#ffd25e', 0.7, 8);
       }
+      // Farm kit: every clean hit throws hay and a splash of apple juice.
+      if (prof.farm) {
+        const farm = prof.farm;
+        const foeX = d.foeX === undefined ? owner.x + dir * 30 : d.foeX;
+        const hay = farm.hayMoves || [];
+        const big = !!(d.heavy || d.knockdown || d.launch || (d.moveId && hay.indexOf(d.moveId) !== -1));
+        const hy = Math.max(8, y);
+        if (vfx.hayKick) vfx.hayKick(foeX, hy, dir, farm.hay, big ? 12 : 6);
+        if (vfx.juiceSplash) vfx.juiceSplash(foeX, hy, dir, farm.juice);
+      }
+      break;
+    }
+    case 'chargeTick': {
+      // Stomp charge: rings pull inward at the hooves and a warm glow builds.
+      if (!prof.farm) break;
+      const farm = prof.farm;
+      const k = Math.min(1, (d.frame || 0) / Math.max(1, d.duration || 44));
+      const gy = Math.max(0, owner.y || 0);
+      if ((d.frame || 0) % 3 === 0 || d.frame === 0) {
+        vfx.ring(owner.x, gy + 8, k > 0.7 ? farm.glint || '#fff3c4' : farm.dust || '#e8c06a', 16 + k * 30);
+      }
+      if (vfx.dust && (d.frame || 0) % 4 === 0) vfx.dust(owner.x, gy, dir, 2, farm.dust || '#e8c06a');
+      if (vfx.addLight) vfx.addLight(owner.x + dir * 10, gy + 34, 34 + k * 44, farm.rim || '#ffb347', 0.35 + k * 0.45, 8);
+      break;
+    }
+    case 'chargeRelease': {
+      if (!prof.farm) break;
+      const farm = prof.farm;
+      const lv = d.level || 0;
+      const s = 1 + lv * 0.4;
+      const gy = Math.max(0, owner.y || 0);
+      vfx.ring(owner.x, gy + 8, farm.glint || '#fff3c4', 30 * s);
+      vfx.ring(owner.x + dir * 20, gy + 10, farm.rim || '#ffb347', 22 * s);
+      vfx.burst(owner.x + dir * 22, gy + 12, Math.round(10 * s), farm.dust || '#e8c06a');
+      if (vfx.hayKick) vfx.hayKick(owner.x + dir * 20, gy + 10, dir, farm.hay, Math.round(7 * s));
+      if (vfx.addLight) vfx.addLight(owner.x, gy + 16, 40 + 16 * s, farm.rim || '#ffb347', 0.8, 12);
+      break;
+    }
+    case 'stomp': {
+      // Stomp shockwave: dust and hay trail along the floor out to its range.
+      if (!prof.farm) break;
+      const farm = prof.farm;
+      const lv = d.level || 0;
+      const range = d.range === undefined ? 46 + lv * 100 : d.range;
+      const gy = Math.max(0, owner.y || 0);
+      const baseX = owner.x + dir * 20;
+      if (gy < 20) {
+        if (vfx.stompShock) vfx.stompShock(baseX, dir, 0.8 + lv * 0.35, { color: farm.rim || '#ffb347', dust: farm.dust || '#e8c06a' });
+        const steps = Math.min(6, 2 + lv);
+        const reach = Math.min(range, 520);
+        for (let i = 0; i < steps; i++) {
+          const px = owner.x + dir * (26 + ((i + 1) / steps) * reach);
+          vfx.dust(px, 2, dir, 2 + lv, farm.dust || '#e8c06a');
+          if (vfx.hayKick && i % 2 === 0) vfx.hayKick(px, 10, dir, farm.hay, 2 + lv);
+        }
+      }
+      vfx.ring(owner.x + dir * (20 + Math.min(range, 520) * 0.45), gy + 12, farm.rim || '#ffb347', 24 + lv * 10);
+      if (vfx.addLight) vfx.addLight(owner.x + dir * 30, gy + 14, 46 + lv * 10, farm.rim || '#ffb347', 0.7, 10);
+      break;
+    }
+    case 'whiff': {
+      // A whiffed lasso leaves one thin broken ring at the rope tip.
+      if (!prof.farm) break;
+      const farm = prof.farm;
+      if (vfx.faintRing) vfx.faintRing(x, y, farm.rope || '#e8c06a', 44);
+      break;
+    }
+    case 'warpArrive': {
+      // Hat-tip dodge: a warm glint as she lands from the sidestep warp.
+      if (prof.farm && vfx.hatGlint) vfx.hatGlint(owner.x, (owner.y || 0) + 54, prof.farm.glint || '#fff3c4', owner.facing);
       break;
     }
     case 'counter': {
@@ -447,6 +527,10 @@ export function updateProfileVfx(game, frozen) {
         }
         if (blackout && f.animClock % 8 === 0) vfx.ring(f.x, f.y + 60, aura.blackoutColor || '#8a4fd0', 46);
       }
+    }
+    // Farm kit: a warm rim light that follows the fighter. Visual only.
+    if (prof.farm && vfx.addLight && f.state !== 'ko' && f.animClock % 4 === 0) {
+      vfx.addLight(f.x - f.facing * 6, (f.y || 0) + 46, 40, prof.farm.rim || '#ffb347', 0.3, 8);
     }
     // The spirit half gets its own quiet orbit, so the pair reads as two bodies.
     if (petals) for (const fam of f.familiars || []) {

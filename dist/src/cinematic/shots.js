@@ -14,6 +14,7 @@ import { MEILING_SP3 } from '../cinematics/meiling-sp3.js';
 import { YUUKA_SP3 } from '../cinematics/yuuka-sp3.js';
 import { REISEN_SP3 } from '../cinematics/reisen-sp3.js';
 import { MOKOU_SP3, MOKOU_SP3_PHOENIX } from '../cinematics/mokou-sp3.js';
+import { APPLEJACK_SP3 } from '../cinematics/applejack-sp3.js';
 
 const SHOTS = {
   'reimu-sp3': REIMU_SP3,
@@ -36,6 +37,8 @@ const SHOTS = {
   'undying-flame': MOKOU_SP3,
   'mokou-sp3-phoenix': MOKOU_SP3_PHOENIX,
   'undying-phoenix': MOKOU_SP3_PHOENIX,
+  'applejack-sp3': APPLEJACK_SP3,
+  'sweet-apple-acres': APPLEJACK_SP3,
 };
 
 // The default level 3 per character and move, when the pack says nothing.
@@ -49,6 +52,7 @@ const DEFAULT = {
   'yuuka:SP3': 'yuuka-sp3',
   'reisen:SP3': 'reisen-sp3',
   'mokou:SP3': 'mokou-sp3',
+  'applejack:SP3': 'applejack-sp3',
 };
 
 // The debug replay list. A replay starts the shot with the current fighters.
@@ -63,6 +67,7 @@ export const REPLAYS = [
   { id: 'reisen-sp3', label: 'REISEN SP3  LUNATIC RED EYES' },
   { id: 'mokou-sp3', label: 'MOKOU SP3  UNDYING FLAME' },
   { id: 'mokou-sp3-phoenix', label: 'MOKOU SP3  UNDYING PHOENIX' },
+  { id: 'applejack-sp3', label: 'APPLEJACK SP3  SWEET APPLE ACRES STAMPEDE' },
 ];
 
 export function getShot(id) {

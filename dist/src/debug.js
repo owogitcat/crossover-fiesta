@@ -9,6 +9,114 @@ import { REPLAYS, getShot } from './cinematic/shots.js';
 import { hurtboxOf, waveBoxes } from './entities.js';
 import { addStatus, clearStatuses, consumeStatus, statusStacks } from './status.js';
 import { armStates, tryActivateState } from './charstate.js';
+import { profileEvent } from './vfx-profile.js';
+
+// FX LAB: run one entry of a pack's `vfxProfile.fxLab` list on the live match.
+// Each entry is { id, kind, ... } and every pack with that list gets the lab.
+// Returns the entry id. Safe headless (no DOM, stub vfx).
+export function runFxLab(game, char, index) {
+  const p1 = game && game.p1;
+  const p2 = game && game.p2;
+  if (!p1) return null;
+  const prof = (char && char.vfxProfile) || (p1.char && p1.char.vfxProfile) || {};
+  const list = Array.isArray(prof.fxLab) ? prof.fxLab : [];
+  if (!list.length) return null;
+  const i = (((index | 0) % list.length) + list.length) % list.length;
+  const e = list[i] || {};
+  const dir = p1.facing || 1;
+  const farm = prof.farm || {};
+  const gy = p1.y || 0;
+  const vfx = game.vfx || {};
+  const ex = p1.x + dir * (e.dx === undefined ? 0 : e.dx);
+  const ey = e.y === undefined ? gy + 48 : gy + e.y;
+  const move = e.move && p1.char && p1.char.moves ? p1.char.moves[e.move] : null;
+  const kind = e.kind || 'profile';
+  if (kind === 'profile') {
+    const ev = e.event || 'hit';
+    if (ev === 'slash') {
+      // A swing: emit the startup attackTick (hay at the strike tip) and the slash.
+      if (move) {
+        profileEvent(game, p1, 'attackTick', { move, frame: move.startup });
+        const d = { move, x: ex, y: gy, dir };
+        if (move.box) {
+          d.reach = move.box.x + move.box.w * 0.6;
+          d.height = move.box.y + move.box.h * 0.5;
+        }
+        profileEvent(game, p1, 'slash', d);
+      }
+    } else {
+      const data = {
+        x: ex,
+        y: ey,
+        dir,
+        move,
+        frame: e.frame === undefined ? (move ? move.startup : 0) : e.frame,
+        heavy: !!e.heavy,
+        level: e.level,
+        range: e.range,
+      };
+      if (ev === 'hit') {
+        data.foeX = ex;
+        data.moveId = e.move;
+        data.heavy = true;
+      } else if (ev === 'chargeTick' || ev === 'chargeRelease') {
+        data.duration = (move && move.charge && move.charge.max) || 44;
+        if (ev === 'chargeRelease' && e.level === undefined && move && move.charge && move.charge.levels) {
+          let lv = 0;
+          for (let k = 0; k < move.charge.levels.length; k++) if (move.charge.levels[k].at <= (e.frame || 0)) lv = k;
+          data.level = lv;
+        }
+      } else if (ev === 'stomp') {
+        data.range = e.range === undefined ? (move && move.events && move.events[0] && move.events[0].wave ? move.events[0].wave.range : 46) : e.range;
+      }
+      profileEvent(game, p1, ev, data);
+    }
+  } else if (kind === 'vfx') {
+    if (e.call === 'juiceSplash' && vfx.juiceSplash) vfx.juiceSplash(ex, ey, dir, farm.juice);
+    else if (e.call === 'hatGlint' && vfx.hatGlint) vfx.hatGlint(ex, ey, farm.glint, dir);
+    else if (e.call === 'hayKick' && vfx.hayKick) vfx.hayKick(ex, ey, dir, farm.hay, 10);
+    else if (e.call === 'lassoPull' && vfx.lassoPull) {
+      const target = { x: p1.x + dir * (e.dx === undefined ? 90 : e.dx), y: gy, facing: -dir, char: p2 && p2.char };
+      vfx.lassoPull({ x: p1.x, y: gy, facing: dir, char: p1.char }, target, e.frames === undefined ? 18 : e.frames);
+    }
+  } else if (kind === 'move') {
+    if (move) {
+      const total = (move.startup || 0) + (move.active || 0);
+      for (let f = 0; f <= total; f++) profileEvent(game, p1, 'attackTick', { move, frame: f });
+      // A projectile move also throws its shot, so the apple can be watched.
+      if (move.projectile && game.spawnProjectile) game.spawnProjectile(p1, move.projectile);
+      // A stomp move plays its shockwave effect right away.
+      for (const evn of move.events || []) {
+        if (evn && evn.stomp) {
+          profileEvent(game, p1, 'stomp', {
+            x: p1.x, y: gy, dir, move, level: 0,
+            range: evn.wave ? evn.wave.range : 46,
+            wave: evn.wave,
+          });
+        }
+      }
+    }
+  } else if (kind === 'hud') {
+    const act = e.action;
+    if (act === 'basketFull') {
+      if (p1.resourceMax) p1.resource = p1.resourceMax;
+    } else if (act === 'basketHalf') {
+      if (p1.resourceMax) p1.resource = Math.max(1, Math.round(p1.resourceMax / 3));
+    } else if (act === 'basketEmpty') {
+      p1.resource = 0;
+      if (p1.startMove && p1.state === 'idle' && p1.grounded !== false) p1.startMove('236S_EMPTY', { ignoreStance: true });
+    } else if (act === 'ropeCd') {
+      if (!p1.moveCd) p1.moveCd = {};
+      const wh = p1.char && p1.char.moves && p1.char.moves['214S'] && p1.char.moves['214S'].whiffHud;
+      p1.moveCd['214S'] = (wh && wh.frames) || 45;
+    }
+    // warmRim: the rim light is always on; nothing to set.
+  } else if (kind === 'sp3') {
+    if (game.replayCinematic) game.replayCinematic('applejack-sp3');
+    else if (game.startCinematic) game.startCinematic(p1, p2, 3);
+  }
+  return e.id || null;
+}
 
 const KIND_COLOR = {
   ATK: '#ffd25e',
@@ -278,6 +386,9 @@ export class LiveSuperLab {
     this.trailIndex = 0;
     this.spellPack = null;
     this.spellIndex = 0;
+    // FX LAB: the first pack with a non-empty `vfxProfile.fxLab` list.
+    this.fxPack = null;
+    this.fxIndex = 0;
     this.trailAutoIdx = 0;
     this.trailTimer = 0;
     this.beamFoeBeh = 0;
@@ -366,6 +477,7 @@ export class LiveSuperLab {
     }
     this.trailPack = packs.find((c) => c.companion) || null;
     this.spellPack = packs.find((c) => c && c.companion && c.resource) || null;
+    this.fxPack = packs.find((c) => c && c.vfxProfile && Array.isArray(c.vfxProfile.fxLab) && c.vfxProfile.fxLab.length) || null;
     this.kinds = [];
     if (this.live) this.kinds.push('LIVE SUPER');
     if (this.beamPack) this.kinds.push('BEAM LAB');
@@ -374,6 +486,7 @@ export class LiveSuperLab {
     if (this.parkourPack) this.kinds.push('PARKOUR LAB');
     if (this.trailPack) this.kinds.push('TRAIL LAB');
     if (this.spellPack) this.kinds.push('SPELL LAB');
+    if (this.fxPack) this.kinds.push('FX LAB');
     if (!this.kinds.length) this.kinds.push('LIVE SUPER');
     if (this.kind >= this.kinds.length) this.kind = 0;
     // Default foe list for the live super pack. restart() recomputes it for
@@ -424,6 +537,7 @@ export class LiveSuperLab {
     if (kind === 'BEAM LAB') return this.beamPack;
     if (kind === 'TRAIL LAB') return this.trailPack;
     if (kind === 'SPELL LAB') return this.spellPack;
+    if (kind === 'FX LAB') return this.fxPack;
     return null;
   }
 
@@ -516,6 +630,13 @@ export class LiveSuperLab {
       game.setTutorialDummy(0);
       p1.meter = 500;
       this.msg = 'USE THE BUTTONS. Z STEPS ONE FRAME IN STEP MODE.';
+    } else if (kind === 'FX LAB') {
+      game.setTutorialDummy(0);
+      if (p1.resourceMax) p1.resource = p1.resourceMax;
+      p1.meter = 500;
+      p1.drive = 600;
+      this.fxIndex = 0;
+      this.msg = 'FX LAB: PICK AN EFFECT, THEN PRESS LEFT/RIGHT ON TRIGGER';
     }
   }
 
@@ -998,6 +1119,39 @@ export class LiveSuperLab {
         value: this.foeBlock ? 'HOLDS GUARD' : 'OFF',
         change: (d, g) => this.setBlock(g),
       });
+    } else if (kind === 'FX LAB') {
+      const list = (pack && pack.vfxProfile && pack.vfxProfile.fxLab) || [];
+      const n = list.length || 1;
+      const i = ((this.fxIndex % n) + n) % n;
+      out.push({
+        label: 'EFFECT',
+        value: list.length ? list[i].id : '-',
+        change: (d) => {
+          if (!list.length) return;
+          this.fxIndex = (((this.fxIndex + d) % list.length) + list.length) % list.length;
+        },
+      });
+      out.push({
+        label: 'TRIGGER',
+        value: 'PRESS LEFT/RIGHT',
+        change: (d, g) => {
+          const id = runFxLab(g, pack, i);
+          this.msg = 'FX LAB: ' + (id || 'NOTHING');
+        },
+      });
+      out.push(foeRow);
+      out.push({
+        label: 'HUD RESET',
+        value: 'REFILL BASKET',
+        change: (d, g) => {
+          const p1 = g && g.p1;
+          if (p1) {
+            if (p1.resourceMax) p1.resource = p1.resourceMax;
+            if (p1.moveCd) p1.moveCd = {};
+            this.msg = 'FX LAB: RESET';
+          }
+        },
+      });
     } else if (kind === 'PARKOUR LAB') {
       out.push(foeRow);
       out.push({
@@ -1101,6 +1255,15 @@ export class LiveSuperLab {
         'EFFECT picks a HUD/VFX effect; TRIGGER (left/right) plays it on the live match.',
         'Covers mana bar + markers, LOW MANA, DRAINED flash, teleport pips, charge ring, barrier icon and shield, all spells and the cosmic hit burst/ring.',
         'EFFECT is driven by the pack data (companion + resource blocks), so any pack with those blocks gets the lab.',
+        'STEP: Z advances one frame. AUTO: real time.',
+      ];
+    }
+    if (kind === 'FX LAB') {
+      return [
+        'EFFECT picks a pack effect from vfxProfile.fxLab; TRIGGER (left/right) plays it.',
+        'Covers hay, juice, glint, apple bounce, rope, stomp, charge, fire, basket and rope cooldown.',
+        'The list is data in the pack, so any pack with a vfxProfile.fxLab array gets this lab.',
+        'HUD RESET refills the basket and clears the rope cooldown.',
         'STEP: Z advances one frame. AUTO: real time.',
       ];
     }

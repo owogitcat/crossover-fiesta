@@ -559,6 +559,10 @@ function hitFrom(move, extra = {}, id = 0) {
     // knockback and turn her velocity, then her position, into NaN.
     push: Number.isFinite(extra.push) ? extra.push : Number.isFinite(move.push) ? move.push : 0.6,
     pull: extra.pull !== undefined ? extra.pull : move.pull,
+    // A pull that travels over frames (a lasso), and a second box behind the
+    // fighter (a rear kick). Both are optional.
+    pullFrames: extra.pullFrames !== undefined ? extra.pullFrames : move.pullFrames,
+    backBox: extra.backBox !== undefined ? extra.backBox : move.backBox,
     launch: extra.launch || (extra.at !== undefined && extra.at > 0 ? null : move.launch || null),
     knockdown: extra.knockdown !== undefined ? extra.knockdown : !!move.knockdown,
     chip: extra.chip !== undefined ? extra.chip : move.chip,
