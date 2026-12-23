@@ -130,10 +130,10 @@
     "scale": 0.25,
     "flip": true,
     "portrait": [
-      20,
-      28,
+      40,
+      30,
       180,
-      112
+      180
     ],
     "sources": {
       "idle": {
